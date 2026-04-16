@@ -1,0 +1,116 @@
+# =========================
+# 🔹 GENERAL
+# =========================
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# 🔹 NODE / FRONTEND
+# =========================
+node_modules/
+dist/
+build/
+out/
+.next/
+coverage/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# 🔹 ENV FILES (IMPORTANT)
+# =========================
+.env
+.env.*
+*.env
+
+# =========================
+# 🔹 PYTHON
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.ipynb_checkpoints/
+
+venv/
+env/
+.venv/
+
+# =========================
+# 🔹 DJANGO
+# =========================
+db.sqlite3
+*.sqlite3
+
+# =========================
+# 🔹 ML / DATA (IMPORTANT)
+# =========================
+
+# datasets (large files)
+*.csv
+*.tsv
+*.xlsx
+
+# images (ONLY dataset images)
+ml_training/**/*.jpg
+ml_training/**/*.jpeg
+ml_training/**/*.png
+ml_training/**/*.gif
+
+# archives
+*.zip
+*.rar
+*.tar
+*.gz
+
+# model files
+*.pkl
+*.h5
+*.pt
+*.pth
+*.onnx
+
+# ML dataset folders
+ml_training/train/
+ml_training/valid/
+ml_training/test/
+ml_training/train_images/
+ml_training/models/
+
+# backend dataset
+backend/backend/data/
+
+# generic models folder
+models/
+
+# =========================
+# 🔹 CACHE / BUILD
+# =========================
+.cache/
+.pytest_cache/
+
+# =========================
+# 🔹 EDITOR
+# =========================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# =========================
+# 🔹 PROJECT SPECIFIC
+# =========================
+backend/backup.json
+allfiles.txt
