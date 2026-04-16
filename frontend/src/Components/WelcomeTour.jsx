@@ -19,7 +19,7 @@ const steps = [
   {
     title: "Collision Assessment",
     subtitle: "Step 2 of 5",
-    body: "After clicking a satellite on the globe:\n\n1. You will see its orbital parameters — Altitude, Velocity, Inclination, Period\n\n2. Click RUN COLLISION ASSESSMENT to get a real-time ML prediction\n\n3. Our Logistic Regression model will return:\n   • Risk Level — HIGH / MEDIUM / LOW\n   • PC — Probability of Collision\n   • Risk Score\n\nPC above 1×10⁻⁴ means a maneuver is required.",
+    body: "After clicking a satellite on the globe:\n\n1. You will see its orbital parameters — Altitude, Velocity, Inclination, Period\n\n2. Click RUN COLLISION ASSESSMENT to get  ML prediction\n\n3. Our Logistic Regression model will return:\n   • Risk Level — HIGH / MEDIUM / LOW\n   • PC — Probability of Collision\n   • Risk Score\n\nPC above 1×10⁻⁴ means a maneuver is required.",
     highlight: "Dashboard",
   },
   {
