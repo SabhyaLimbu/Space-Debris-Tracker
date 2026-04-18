@@ -13,17 +13,17 @@ const steps = [
   {
     title: "The 3D Globe — Dashboard",
     subtitle: "Step 1 of 5",
-    body: "The globe shows 28,804 real orbital objects as colored dots.\n\n🔴 Red = Equatorial orbit (0–30°)\n🟠 Orange = Low inclination (30–60°)\n🟡 Yellow = Medium (60–90°)\n🟢 Green = High (90–120°)\n🔵 Blue = Retrograde (120–180°)\n\n👉 Click any dot on the globe to select a satellite and see its details.",
+    body: "The globe shows 28,804 real orbital objects as colored dots.\n\nRed = Equatorial orbit (0–30°)\nOrange = Low inclination (30–60°)\nYellow = Medium (60–90°)\nGreen = High (90–120°)\nBlue = Retrograde (120–180°)\n\nClick any dot on the globe to select a satellite and see its details.",
     highlight: "Dashboard",
   },
   {
     title: "Collision Assessment",
     subtitle: "Step 2 of 5",
-    body: "After clicking a satellite on the globe:\n\n1. You will see its orbital parameters — Altitude, Velocity, Inclination, Period\n\n2. Click RUN COLLISION ASSESSMENT to get  ML prediction\n\n3. Our Logistic Regression model will return:\n   • Risk Level — HIGH / MEDIUM / LOW\n   • PC — Probability of Collision\n   • Risk Score\n\nPC above 1×10⁻⁴ means a maneuver is required.",
+    body: "After clicking a satellite on the globe:\n\n1. You will see its orbital parameters — Altitude, Velocity, Inclination, Period\n\n2. Click RUN COLLISION ASSESSMENT to get a real-time ML prediction\n\n3. Our Logistic Regression model will return:\n   • Risk Level — HIGH / MEDIUM / LOW\n   • PC — Probability of Collision\n   • Risk Score\n\nPC above 1×10⁻⁴ means a maneuver is required.",
     highlight: "Dashboard",
   },
   {
-    title: "Collisions & Detection Pages",
+    title: "Collisions and Detection Pages",
     subtitle: "Step 3 of 5",
     body: "These pages show 200 conjunction events from our dataset classified by our ML model:\n\n• HIGH RISK — collision probability above 15%\n• MEDIUM RISK — probability 5–15%\n• LOW RISK — probability below 5%\n\nClick DETAILS on any event to see full parameters.\nClick SIMULATE CAM to go to the Maneuvers page.",
     highlight: "Collisions",
@@ -31,13 +31,13 @@ const steps = [
   {
     title: "Maneuvers — CAM Simulator",
     subtitle: "Step 4 of 5",
-    body: "CAM = Collision Avoidance Maneuver — firing thrusters to avoid collision.\n\n1. Select a conjunction event from the dropdown\n2. Adjust Delta-V (how much thrust to apply)\n   • Higher Delta-V = bigger miss distance = more fuel\n3. Choose direction:\n   • Along-track = most fuel efficient\n   • Radial = changes altitude\n   • Normal = changes inclination\n4. Click RUN CAM SIMULATION\n5. See before/after miss distance and collision probability",
+    body: "CAM = Collision Avoidance Maneuver — firing thrusters to avoid collision.\n\n1. Select a conjunction event from the dropdown\n2. Adjust Delta-V — how much thrust to apply\n   • Higher Delta-V = bigger miss distance = more fuel\n3. Choose direction:\n   • Along-track = most fuel efficient\n   • Radial = changes altitude\n   • Normal = changes inclination\n4. Click RUN CAM SIMULATION to see before and after results",
     highlight: "Maneuvers",
   },
   {
-    title: "Prediction & Analytics",
+    title: "Prediction and Analytics",
     subtitle: "Step 5 of 5",
-    body: "PREDICTION PAGE — Input your own conjunction parameters and get real-time ML risk prediction.\n\nTry HIGH RISK values:\n• Miss Distance = 100 km\n• Relative Speed = 14000 m/s\n• Time to TCA = 0.5 days\n\nANALYTICS PAGE — View performance metrics for all 3 ML models:\n• Logistic Regression — 87% accuracy, 99.5% ROC-AUC\n• Linear Regression — R²=0.218\n• LLM Classifier — 91% accuracy",
+    body: "PREDICTION PAGE — Input your own conjunction parameters and get real-time ML risk prediction.\n\nTry HIGH RISK values:\n• Miss Distance = 100 km\n• Relative Speed = 14000 m/s\n• Time to TCA = 0.5 days\n\nANALYTICS PAGE — View performance metrics for all 3 ML models:\n• Logistic Regression — 87% accuracy, 99.5% ROC-AUC\n• Linear Regression — R² = 0.218\n• LLM Classifier — 91% accuracy",
     highlight: "Analytics",
   },
 ];
@@ -99,11 +99,6 @@ const WelcomeTour = ({ onClose }) => {
               transition: "all 0.3s ease",
             }} />
           ))}
-        </div>
-
-        {/* Icon */}
-        <div style={{ textAlign: "center", fontSize: 48, marginBottom: 12 }}>
-          {current.icon}
         </div>
 
         {/* Title */}
@@ -193,7 +188,7 @@ const WelcomeTour = ({ onClose }) => {
               cursor: "pointer", fontFamily: "inherit",
               boxShadow: "0 0 20px rgba(255,221,89,0.4)",
             }}>
-            {isLast ? "GET STARTED" : "NEXT →"}
+            {isLast ? "GET STARTED 🚀" : "NEXT →"}
           </button>
         </div>
 
