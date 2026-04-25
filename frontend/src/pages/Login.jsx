@@ -22,7 +22,7 @@ const Login = () => {
         window.google.accounts.id.initialize({
           client_id:"133751148687-7sffe4lnvvam5svcqjnqe92ihrmhoslj.apps.googleusercontent.com",
           callback: handleGoogleResponse,
-          ux_mode: "popup", // 🔥 prevents COOP/403 issues
+          ux_mode: "popup", // prevents COOP/403 issues
         });
 
         const btn = document.getElementById("googleBtn");

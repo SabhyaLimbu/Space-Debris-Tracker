@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
 import Stars from "../Components/Stars";
-import ForgotPasswordModal from "./ForgotPasswordModal"; 
+import ForgotPasswordModal from "./ForgotPasswordModal";
 
-const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
+const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => {
   const [form, setForm] = useState({ username: "", password: "" });
   const [showForgot, setShowForgot] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Floating stars animation styles
   useEffect(() => {
     const style = document.createElement("style");
     style.innerHTML = `
@@ -18,22 +17,25 @@ const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
     return () => document.head.removeChild(style);
   }, []);
 
-  /* GOOGLE LOGIN TEMPORARILY DISABLED
   useEffect(() => {
     const initGoogle = () => {
       if (window.google && window.google.accounts) {
         window.google.accounts.id.initialize({
-          client_id: "YOUR_CLIENT_ID",
+          client_id: "133751148687-4atncj6bcvsli07pm1kjqhh8rri9aldv.apps.googleusercontent.com",
           callback: async (response) => {
-            await googleLogin(response.credential);
-            onClose();
+            try {
+              await loginWithGoogle(response.credential);
+              onClose();
+            } catch (err) {
+              alert("Google login failed. Please try again.");
+            }
           },
           ux_mode: "popup",
         });
 
         window.google.accounts.id.renderButton(
           document.getElementById("googleLoginBtn"),
-          { theme: "outline", size: "large", width: 350 }
+          { theme: "filled_black", size: "large", width: 350, text: "continue_with" }
         );
       }
     };
@@ -41,7 +43,6 @@ const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
     const timer = setTimeout(initGoogle, 500);
     return () => clearTimeout(timer);
   }, []);
-  */
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -49,7 +50,6 @@ const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
     const result = await login(form.username, form.password);
 
     if (result.ok) {
-      alert("Login successful!");
       onClose();
     } else {
       const messages = Object.values(result.errors).flat().join("\n");
@@ -91,7 +91,6 @@ const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
             required
           />
 
-          {/* Password with Eye Toggle */}
           <div className="relative w-full">
             <input
               className="w-full py-3.5 px-5 pr-12 my-2.5 rounded-lg border border-gray-700 bg-gray-950 text-white text-base"
@@ -105,7 +104,7 @@ const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
               className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#ffdd59]"
               onClick={() => setShowPassword(!showPassword)}
             >
-              {showPassword ? "👁" : "👁"}
+              {showPassword ? "🙈" : "👁"}
             </span>
           </div>
 
@@ -125,7 +124,7 @@ const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
         </form>
 
         <p className="text-sm text-gray-400 mt-6">
-          Don’t have an account?{" "}
+          Don't have an account?{" "}
           <span
             className="text-[#ffdd59] cursor-pointer hover:underline"
             onClick={onSwitchToRegister}
@@ -134,12 +133,11 @@ const LoginModal = ({ onClose, login, onSwitchToRegister }) => {
           </span>
         </p>
 
-        {/* GOOGLE BUTTON TEMPORARILY DISABLED
-        <div className="text-center my-5 text-gray-400">OR</div>
+        <div className="text-center my-5 text-gray-400">— OR —</div>
+
         <div className="mt-2 w-full flex justify-center">
           <div id="googleLoginBtn" style={{ height: "48px" }}></div>
         </div>
-        */}
       </div>
 
       {showForgot && (

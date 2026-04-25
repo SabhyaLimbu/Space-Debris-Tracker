@@ -18,14 +18,14 @@ from .models import UserProfile
 from .serializers import RegisterSerializer, UserSerializer, UserProfileSerializer
 
 
-# ── Registration ─────────────────────────────────────────────
+#  Registration 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
 
-# ── Protected test endpoint ───────────────────────────────────
+#  Protected test endpoint 
 class ProtectedView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -100,7 +100,7 @@ def change_password(request):
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
 def google_login(request):
-    token = request.data.get("token")
+    token = request.data.get("access_token") or request.data.get("token")
 
     try:
         idinfo = id_token.verify_oauth2_token(

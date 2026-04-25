@@ -18,7 +18,7 @@ urlpatterns = [
     path('protected/', ProtectedView.as_view(), name='protected'),
     path('login/', CustomLoginView.as_view(), name='login'),
     path('user/', UserView.as_view(), name='user'),
-    path('auth/google/', google_login), 
+    path('google/login/', google_login),
     path("forgot-password", forgot_password),
     path("verify-reset-otp", verify_reset_otp),
     path("reset-password", reset_password),

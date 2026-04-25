@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Stars from "../Components/Stars";
 
-const RegisterModal = ({ onClose, signup, onSwitchToLogin }) => {
+const RegisterModal = ({ onClose, signup, loginWithGoogle, onSwitchToLogin }) => {
   const [form, setForm] = useState({
     username: "",
     email: "",
@@ -12,7 +12,6 @@ const RegisterModal = ({ onClose, signup, onSwitchToLogin }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Background animation styles
   useEffect(() => {
     const style = document.createElement("style");
     style.innerHTML = `
@@ -23,22 +22,25 @@ const RegisterModal = ({ onClose, signup, onSwitchToLogin }) => {
     return () => document.head.removeChild(style);
   }, []);
 
-  /*  GOOGLE SIGNUP TEMPORARILY DISABLED
   useEffect(() => {
     const initGoogle = () => {
       if (window.google && window.google.accounts) {
         window.google.accounts.id.initialize({
-          client_id: "YOUR_CLIENT_ID",
+          client_id: "133751148687-4atncj6bcvsli07pm1kjqhh8rri9aldv.apps.googleusercontent.com",
           callback: async (response) => {
-            await googleLogin(response.credential);
-            onClose();
+            try {
+              await loginWithGoogle(response.credential);
+              onClose();
+            } catch (err) {
+              alert("Google signup failed. Please try again.");
+            }
           },
           ux_mode: "popup",
         });
 
         window.google.accounts.id.renderButton(
           document.getElementById("googleSignupBtn"),
-          { theme: "outline", size: "large", width: 380 }
+          { theme: "filled_black", size: "large", width: 380, text: "signup_with" }
         );
       }
     };
@@ -46,7 +48,6 @@ const RegisterModal = ({ onClose, signup, onSwitchToLogin }) => {
     const timer = setTimeout(initGoogle, 500);
     return () => clearTimeout(timer);
   }, []);
-  */
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -115,7 +116,6 @@ const RegisterModal = ({ onClose, signup, onSwitchToLogin }) => {
             required
           />
 
-          {/* Password Field */}
           <div className="relative w-full">
             <input
               className="w-full py-3.5 px-5 pr-12 my-2.5 rounded-lg border border-gray-700 bg-gray-950 text-white"
@@ -129,11 +129,10 @@ const RegisterModal = ({ onClose, signup, onSwitchToLogin }) => {
               className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#ffdd59]"
               onClick={() => setShowPassword(!showPassword)}
             >
-              {showPassword ? "👁" : "👁"}
+              {showPassword ? "🙈" : "👁"}
             </span>
           </div>
 
-          {/* Confirm Password Field */}
           <div className="relative w-full">
             <input
               className="w-full py-3.5 px-5 pr-12 my-2.5 rounded-lg border border-gray-700 bg-gray-950 text-white"
@@ -169,12 +168,11 @@ const RegisterModal = ({ onClose, signup, onSwitchToLogin }) => {
           </span>
         </p>
 
-        {/* GOOGLE BUTTON TEMPORARILY DISABLED
-        <div className="text-center my-5 text-gray-400">OR</div>
+        <div className="text-center my-5 text-gray-400">— OR —</div>
+
         <div className="mt-2 w-full flex justify-center">
           <div id="googleSignupBtn" style={{ height: "48px" }}></div>
         </div>
-        */}
       </div>
     </div>
   );
