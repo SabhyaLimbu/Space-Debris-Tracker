@@ -13,6 +13,9 @@ from google.oauth2 import id_token
 import random
 import time
 from django.core.mail import send_mail
+from google.auth.transport import requests as google_requests 
+from google.oauth2 import id_token
+import requests  #  regular HTTP requests
 
 from .models import UserProfile
 from .serializers import RegisterSerializer, UserSerializer, UserProfileSerializer
@@ -100,34 +103,47 @@ def change_password(request):
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
 def google_login(request):
-    token = request.data.get("access_token") or request.data.get("token")
+    access_token = request.data.get("access_token") or request.data.get("token")
+
+    if not access_token:
+        return Response({"error": "Access token required"}, status=400)
 
     try:
-        idinfo = id_token.verify_oauth2_token(
-            token,
-            requests.Request(),
-            "133751148687-4atncj6bcvsli07pm1kjqhh8rri9aldv.apps.googleusercontent.com"
+        # Use regular requests to call Google userinfo
+        google_response = requests.get(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"}
         )
-        email = idinfo["email"]
-        name = idinfo.get("name", "")
+
+        if google_response.status_code != 200:
+            return Response({"error": "Invalid Google token"}, status=400)
+
+        google_data = google_response.json()
+        email = google_data.get("email")
+        name  = google_data.get("name", "")
+
+        if not email:
+            return Response({"error": "Email not found"}, status=400)
 
         user, created = User.objects.get_or_create(
             email=email,
-            defaults={"username": email.split("@")[0]}
+            defaults={
+                "username": email.split("@")[0],
+                "first_name": name.split(" ")[0] if name else "",
+                "last_name":  name.split(" ")[-1] if name and " " in name else "",
+            }
         )
 
         refresh = RefreshToken.for_user(user)
 
         return Response({
-            "access": str(refresh.access_token),
+            "access":  str(refresh.access_token),
             "refresh": str(refresh),
-            "user": UserSerializer(user).data,
-            "name": name,
-            "email": email,
+            "user":    UserSerializer(user).data,
         })
 
-    except ValueError:
-        return Response({"error": "Invalid Google token"}, status=400)
+    except Exception as e:
+        return Response({"error": str(e)}, status=400)
 
 
 # ── Password Reset with OTP ───────────────────────────────────

@@ -33,8 +33,7 @@ import "./index.css";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
-  const [message, setMessage] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(!!token);
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
 
@@ -48,6 +47,7 @@ function App() {
     }
   }, [token]);
 
+  // ── Normal signup ─────────────────────────────────────────
   const signup = async (username, email, password, password2) => {
     try {
       const res = await API.post("register/", { username, email, password, password2 });
@@ -55,19 +55,18 @@ function App() {
     } catch (error) {
       return {
         ok: false,
-        errors: error.response?.data || { detail: "Signup failed" },
+        errors: error.response?.data || { detail: ["Signup failed"] },
       };
     }
   };
 
+  // ── Normal login ──────────────────────────────────────────
   const login = async (username, password) => {
     try {
       const res = await API.post("login/", { username, password });
-
       if (!res.data?.access) {
         return { ok: false, errors: { detail: ["Invalid server response"] } };
       }
-
       setToken(res.data.access);
       return { ok: true };
     } catch (error) {
@@ -78,15 +77,13 @@ function App() {
     }
   };
 
-  // ── Google Login ──────────────────────────────────────────
-  const loginWithGoogle = async (googleAccessToken) => {
+  // ── Google login ──────────────────────────────────────────
+  // Now receives access_token (from oauth2) and optional userInfo
+  const loginWithGoogle = async (accessToken, userInfo) => {
     try {
-      console.log("Sending Google token to backend...");
       const res = await API.post("google/login/", {
-        access_token: googleAccessToken,
+        access_token: accessToken,
       });
-
-      console.log("Backend response:", res.data);
 
       if (!res.data?.access) {
         throw new Error("Invalid Google login response");
@@ -95,13 +92,13 @@ function App() {
       setToken(res.data.access);
     } catch (err) {
       console.error("Google login error:", err.response?.data || err.message);
-      throw err;
+      throw err; // re-throw so modal can show error
     }
   };
 
+  // ── Logout ────────────────────────────────────────────────
   const logout = () => {
     setToken(null);
-    setMessage("");
   };
 
   return (
@@ -137,21 +134,20 @@ function App() {
           <Route path="/objects"    element={isLoggedIn ? <ObjectsPage />       : <Navigate to="/" replace />} />
           <Route path="/profile"    element={isLoggedIn ? <Profile />           : <Navigate to="/" replace />} />
 
-          <Route path="/privacy-policy"            element={<Privacy />} />
-          <Route path="/terms-of-use"              element={<Terms />} />
-          <Route path="/privacy-settings"          element={<PrivacySettings />} />
-          <Route path="/privacy-history"           element={<PrivacyHistory />} />
-          <Route path="/vulnerability-disclosure"  element={<VulnerabilityDisclosure />} />
-          <Route path="/security"                  element={<Security />} />
-          <Route path="/awareness"                 element={<AwarenessModule />} />
-          <Route path="/mission"                   element={<MissionPage />} />
-          <Route path="/awareness/monitoring"      element={<MonitoringModule />} />
-          <Route path="/awareness/debris"          element={<DebrisModule />} />
-          <Route path="/awareness/risk"            element={<RiskModule />} />
-          <Route path="*"                          element={<Navigate to="/" replace />} />
+          <Route path="/privacy-policy"           element={<Privacy />} />
+          <Route path="/terms-of-use"             element={<Terms />} />
+          <Route path="/privacy-settings"         element={<PrivacySettings />} />
+          <Route path="/privacy-history"          element={<PrivacyHistory />} />
+          <Route path="/vulnerability-disclosure" element={<VulnerabilityDisclosure />} />
+          <Route path="/security"                 element={<Security />} />
+          <Route path="/awareness"                element={<AwarenessModule />} />
+          <Route path="/mission"                  element={<MissionPage />} />
+          <Route path="/awareness/monitoring"     element={<MonitoringModule />} />
+          <Route path="/awareness/debris"         element={<DebrisModule />} />
+          <Route path="/awareness/risk"           element={<RiskModule />} />
+          <Route path="*"                         element={<Navigate to="/" replace />} />
         </Routes>
 
-        {/* ── Login Modal ── */}
         {showLoginModal && (
           <LoginModal
             onClose={() => setShowLoginModal(false)}
@@ -164,7 +160,6 @@ function App() {
           />
         )}
 
-        {/* ── Register Modal ── */}
         {showRegisterModal && (
           <RegisterModal
             onClose={() => setShowRegisterModal(false)}
