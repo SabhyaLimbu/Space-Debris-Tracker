@@ -36,7 +36,7 @@ class ProtectedView(APIView):
         return Response({"message": f"Hello {request.user.username}, you are authenticated!"})
 
 
-# ── Current user ──────────────────────────────────────────────
+# Current user 
 class UserView(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = UserSerializer
@@ -45,7 +45,7 @@ class UserView(generics.RetrieveAPIView):
         return self.request.user
 
 
-# ── Login (returns access + refresh + user) ───────────────────
+#  Login (returns access + refresh + user) 
 class CustomLoginView(TokenObtainPairView):
     def post(self, request, *args, **kwargs):
         response = super().post(request, *args, **kwargs)
@@ -54,14 +54,14 @@ class CustomLoginView(TokenObtainPairView):
         return response
 
 
-# ── Home check ────────────────────────────────────────────────
+# Home check 
 @api_view(['GET'])
 @permission_classes([permissions.AllowAny])
 def home(request):
     return Response({"message": "Backend is working!"})
 
 
-# ── Profile (GET + PATCH with avatar upload) ──────────────────
+# Profile (GET + PATCH with avatar upload) 
 @api_view(['GET', 'PATCH'])
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser])
@@ -80,7 +80,7 @@ def user_profile(request):
     return Response(serializer.errors, status=400)
 
 
-# ── Change Password ───────────────────────────────────────────
+# Change Password 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def change_password(request):
@@ -99,7 +99,7 @@ def change_password(request):
     return Response({"detail": "Password updated successfully."})
 
 
-# ── Google Login ──────────────────────────────────────────────
+# Google Login 
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
 def google_login(request):
@@ -146,7 +146,7 @@ def google_login(request):
         return Response({"error": str(e)}, status=400)
 
 
-# ── Password Reset with OTP ───────────────────────────────────
+# Password Reset with OTP 
 reset_otp_store = {}
 
 @api_view(["POST"])
