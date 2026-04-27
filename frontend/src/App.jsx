@@ -47,7 +47,7 @@ function App() {
     }
   }, [token]);
 
-  // ── Normal signup ─────────────────────────────────────────
+  // Normal signup 
   const signup = async (username, email, password, password2) => {
     try {
       const res = await API.post("register/", { username, email, password, password2 });
@@ -60,7 +60,7 @@ function App() {
     }
   };
 
-  // ── Normal login ──────────────────────────────────────────
+  // Normal login 
   const login = async (username, password) => {
     try {
       const res = await API.post("login/", { username, password });
@@ -77,7 +77,7 @@ function App() {
     }
   };
 
-  // ── Google login ──────────────────────────────────────────
+  //  Google login 
   // Now receives access_token (from oauth2) and optional userInfo
   const loginWithGoogle = async (accessToken, userInfo) => {
     try {
@@ -96,7 +96,7 @@ function App() {
     }
   };
 
-  // ── Logout ────────────────────────────────────────────────
+  // Logout 
   const logout = () => {
     setToken(null);
   };
