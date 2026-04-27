@@ -214,7 +214,7 @@ const RegisterModal = ({ onClose, signup, loginWithGoogle, onSwitchToLogin }) =>
           <div className="flex-1 h-px bg-gray-700"></div>
         </div>
 
-        {/* ✅ Custom button that triggers REAL Google popup */}
+        {/* Custom button that triggers REAL Google popup */}
         <button
           onClick={handleGoogleClick}
           disabled={googleLoading}

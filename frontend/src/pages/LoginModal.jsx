@@ -92,7 +92,7 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
     try {
       const result = await login(form.username, form.password);
       if (result.ok) {
-        onClose(); // ✅ only close on success
+        onClose(); //  only close on success
       } else {
         const msg = Object.values(result.errors).flat().join(" ");
         setError(msg || "Invalid username or password.");
@@ -182,7 +182,7 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
           <div className="flex-1 h-px bg-gray-700"></div>
         </div>
 
-        {/* ✅ Custom button that triggers REAL Google popup */}
+        {/*  Custom button that triggers REAL Google popup */}
         <button
           onClick={handleGoogleClick}
           disabled={googleLoading}
