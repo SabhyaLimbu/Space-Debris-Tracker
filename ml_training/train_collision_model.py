@@ -48,7 +48,7 @@ X_train, X_val, y_train, y_val = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )
 
-# ================= APPLY SMOTE ON TRAIN ONLY =================
+#  APPLY SMOTE ON TRAIN ONLY 
 print("\nApplying SMOTE to balance training data...")
 
 # Impute missing values before SMOTE (SMOTE can't handle NaN)
@@ -63,7 +63,7 @@ X_train_bal, y_train_bal = smote.fit_resample(X_train_imp, y_train)
 print("Class distribution AFTER SMOTE:")
 print(pd.Series(y_train_bal).value_counts())
 
-# ================= MODEL PIPELINE (without imputer since already done) =================
+#  MODEL PIPELINE (without imputer since already done)
 print("\nTraining logistic regression with balanced data...")
 
 cls_pipeline = Pipeline([
@@ -101,7 +101,7 @@ model_path = os.path.join(MODEL_DIR, "collision_classifier.pkl")
 joblib.dump(full_pipeline, model_path)
 print(f"\nCollision classifier (SMOTE) saved at: {model_path}")
 
-# ================= VERIFY =================
+# VERIFY 
 loaded = joblib.load(model_path)
 sample = pd.DataFrame([{f: 0.0 for f in FEATURE_COLUMNS}])
 prob   = loaded.predict_proba(sample)[0][1]

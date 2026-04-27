@@ -9,7 +9,7 @@ from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 
-# ================= PATHS =================
+# PATHS 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(BASE_DIR, "models")
 os.makedirs(MODEL_DIR, exist_ok=True)
@@ -17,7 +17,7 @@ os.makedirs(MODEL_DIR, exist_ok=True)
 CSV_PATH = os.path.join(BASE_DIR, "train_classification.csv")
 IMAGE_DIR = os.path.join(BASE_DIR, "train_images")
 
-# ================= IMAGE FEATURE EXTRACTION =================
+#  IMAGE FEATURE EXTRACTION 
 def extract_image_features(path):
     try:
         img = Image.open(path).convert("L")
@@ -35,7 +35,7 @@ def extract_image_features(path):
 
 print("Training image anomaly detection model...")
 
-# ================= LOAD DATA =================
+#  LOAD DATA
 df = pd.read_csv(CSV_PATH)
 
 # Parse bounding boxes (kept for traceability, not labels)
@@ -45,12 +45,12 @@ df["image_path"] = df["ImageID"].apply(
     lambda x: os.path.join(IMAGE_DIR, f"{x}.png")
 )
 
-# ================= FEATURE EXTRACTION =================
+#  FEATURE EXTRACTION 
 X = np.vstack(df["image_path"].apply(extract_image_features))
 
 print(f"Total images used for training: {X.shape[0]}")
 
-# ================= MODEL =================
+# MODEL
 pipeline = Pipeline([
     ("scaler", StandardScaler()),
     ("model", IsolationForest(

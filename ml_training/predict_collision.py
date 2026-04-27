@@ -6,13 +6,13 @@ import numpy as np
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = r"D:\SpaceDebrisTracker\ml_training\models"
 
-# ── Load all 4 models once at import time 
+#  Load all 4 models once at import time 
 collision_classifier     = joblib.load(os.path.join(MODEL_DIR, "collision_classifier.pkl"))
 risk_regression          = joblib.load(os.path.join(MODEL_DIR, "risk_regression.pkl"))
 collision_risk_classifier = joblib.load(os.path.join(MODEL_DIR, "collision_risk_classifier.pkl"))
 collision_risk_regression = joblib.load(os.path.join(MODEL_DIR, "collision_risk_regression.pkl"))
 
-# ── Feature lists (must match training) 
+#  Feature lists (must match training) 
 FEATURES_16 = [
     "time_to_tca", "miss_distance", "relative_speed", "mahalanobis_distance",
     "relative_position_r", "relative_position_t", "relative_position_n",

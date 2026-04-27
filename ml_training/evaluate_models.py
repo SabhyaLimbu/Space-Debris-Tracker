@@ -33,7 +33,7 @@ y_reg = df["risk"]
 df["collision"] = (df["miss_distance"] < 50).astype(int)
 y_cls = df["collision"]
 
-# ================= REGRESSION =================
+#  REGRESSION 
 print("\n=== Regression Performance ===")
 reg_pred = reg_model.predict(X)
 
@@ -47,7 +47,7 @@ plt.ylabel("Predicted Risk")
 plt.title("Actual vs Predicted Risk")
 plt.show()
 
-# ================= CLASSIFICATION =================
+#  CLASSIFICATION 
 print("\n=== Classification Performance ===")
 cls_probs = cls_model.predict_proba(X)[:, 1]
 

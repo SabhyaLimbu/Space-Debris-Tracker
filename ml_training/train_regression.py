@@ -41,7 +41,7 @@ X_train, X_val, y_reg_train, y_reg_val, y_cls_train, y_cls_val = train_test_spli
     X, y_reg, y_cls, test_size=0.2, random_state=42
 )
 
-# ================= REGRESSION =================
+#  REGRESSION 
 print("\nTraining regression model...")
 reg_pipeline = Pipeline([
     ("imputer", SimpleImputer(strategy="median")),
@@ -59,7 +59,7 @@ print("R²  :", r2_score(y_reg_val, reg_pred))
 
 joblib.dump(reg_pipeline, os.path.join(MODEL_DIR, "risk_regression.pkl"))
 
-# ================= CLASSIFICATION =================
+# CLASSIFICATION 
 print("\nTraining collision classification model...")
 cls_pipeline = Pipeline([
     ("imputer", SimpleImputer(strategy="median")),
