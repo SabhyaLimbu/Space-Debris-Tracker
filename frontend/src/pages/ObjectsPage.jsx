@@ -9,7 +9,7 @@ import {
 
 const BASE = "http://127.0.0.1:8000/api/satellites";
 
-// ── Velocity from TLE ─────────────────────────────────────────────────────
+// Velocity from TLE 
 const velocityCache = {};
 function getVelocityFromTLE(obj) {
   const key = String(obj.norad_id || obj.id);
@@ -110,7 +110,7 @@ function dedupe(arr) {
   });
 }
 
-// ── Component ─────────────────────────────────────────────────────────────
+//  Component 
 const ObjectsPage = () => {
   const navigate  = useNavigate();
   const location  = useLocation();
@@ -140,7 +140,7 @@ const ObjectsPage = () => {
     if (q) { setSearchQuery(q); setShowTracked(false); }
   }, [location.search]);
 
-  // ── Fetch all types in parallel so every filter has data ─────────────
+  //  Fetch all types in parallel so every filter has data 
   useEffect(() => {
     if (showTracked) return;
     setLoading(true);
@@ -203,7 +203,7 @@ const ObjectsPage = () => {
 
   }, [searchQuery, showTracked]);
 
-  // ── Client-side filter ────────────────────────────────────────────────
+  //Client-side filter 
   const filteredObjects = allObjects.filter(obj => {
     const t    = (obj.object_type || "").toUpperCase();
     const name = (obj.name || "").toUpperCase();

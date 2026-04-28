@@ -13,7 +13,7 @@ const SettingCard = ({ title, description, checked, onChange, disabled }) => (
     <input
       type="checkbox"
       checked={checked}
-      onChange={(e) => onChange(e.target.checked)}   // 🔥 correct value handling
+      onChange={(e) => onChange(e.target.checked)}   // value handling
       disabled={disabled}
       className="w-6 h-6 accent-white cursor-pointer"
     />
@@ -29,7 +29,7 @@ const PrivacySettings = () => {
   const [marketing, setMarketing] = useState(false);
   const [security] = useState(true); // Always required
 
-  // 🔹 Load saved preferences
+  // Load saved preferences
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("privacyPrefs"));
     if (saved) {
@@ -40,7 +40,7 @@ const PrivacySettings = () => {
     }
   }, []);
 
-  // 🔹 Save preferences + history
+  // Save preferences + history
   const savePreferences = () => {
     console.log("Saving prefs:", {
       functional,

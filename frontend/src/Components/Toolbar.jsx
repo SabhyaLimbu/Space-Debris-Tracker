@@ -88,7 +88,7 @@ const ISettings = () => (
   </svg>
 );
 
-// ── Texture helpers ───────────────────────────────────────────────────────────
+// Texture helpers 
 const TEXTURES     = ["classic", "map", "4k"];
 const TEXTURE_LABEL = { classic: "Classic", map: "Map Style", "4k": "4K Imagery" };
 
@@ -183,7 +183,7 @@ function doScreenshot(viewer, onDone) {
   } catch (e) { console.warn("Screenshot failed:", e); }
 }
 
-// ── Tooltip ───────────────────────────────────────────────────────────────────
+//  Tooltip 
 function Tooltip({ text }) {
   if (!text) return null;
   return (
@@ -208,7 +208,7 @@ function Tooltip({ text }) {
   );
 }
 
-// ── Settings Panel ────────────────────────────────────────────────────────────
+//  Settings Panel 
 function SettingsPanel({ onClose, viewer }) {
   const [depthTest, setDepthTest] = useState(false);
   const [msaa, setMsaa]           = useState(false);
@@ -281,7 +281,7 @@ function SettingsPanel({ onClose, viewer }) {
   );
 }
 
-// ── Main Toolbar ──────────────────────────────────────────────────────────────
+// Main Toolbar 
 export default function Toolbar({ viewer }) {
   const [textureIdx,   setTextureIdx]   = useState(2);
   const [latLon,       setLatLon]       = useState(false);
@@ -313,7 +313,7 @@ export default function Toolbar({ viewer }) {
 
   if (!safe()) return null;
 
-  // ── Handlers ─────────────────────────────────────────────────────────────
+  // Handlers 
   const handleHome = () => {
     if (!safe()) return;
     try {
@@ -492,7 +492,7 @@ export default function Toolbar({ viewer }) {
   );
 }
 
-// ── Reusable Btn ──────────────────────────────────────────────────────────────
+// Reusable Btn 
 function Btn({ children, onClick, title, active = false, size = 34, style: extraStyle = {} }) {
   const [hover, setHover] = useState(false);
   return (

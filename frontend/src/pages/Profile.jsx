@@ -3,7 +3,7 @@ import api from "../api/axios";
 
 const TABS = ["Profile", "Edit", "Password"];
 
-// ── Theme tokens (matching login modal exactly) 
+//  Theme tokens (matching login modal exactly) 
 // bg:       #0a0b0f  (near-black with blue tint, same as modal backdrop)
 // panel:    linear-gradient(145deg, #0f1520, #0c1118)
 // input bg: #0d1420
@@ -121,7 +121,7 @@ export default function Profile() {
       <StarField />
       <div style={S.container}>
 
-        {/* ── Header card ── */}
+        {/* Header card */}
         <div style={S.card}>
           {/* Banner */}
           <div style={S.banner}>
@@ -178,7 +178,7 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* ── Tabs ── */}
+        {/* Tabs */}
         <div style={S.tabBar}>
           {TABS.map(tab => (
             <button
@@ -192,11 +192,11 @@ export default function Profile() {
           ))}
         </div>
 
-        {/* ── Alerts ── */}
+        {/* Alerts  */}
         {successMsg && <div style={S.alertOk}><span>✓</span>{successMsg}</div>}
         {errorMsg   && <div style={S.alertErr}><span>✕</span>{errorMsg}</div>}
 
-        {/* ── Content card ── */}
+        {/* Content card */}
         <div style={S.card}>
 
           {/* PROFILE */}
@@ -293,7 +293,7 @@ export default function Profile() {
   );
 }
 
-// ── Reusable primitives ──────────────────────────────────────
+//  Reusable primitives 
 
 function Sec({ title, children }) {
   return (
@@ -414,7 +414,7 @@ function GBtn({ children, onClick }) {
   );
 }
 
-// ── Decorative star dots (matching the modal bg dots) ────────
+// Decorative star dots (matching the modal bg dots) 
 function StarField() {
   const pts = [
     [6,10],[93,7],[4,52],[96,44],[2,87],[97,79],
@@ -436,7 +436,7 @@ function StarField() {
   );
 }
 
-// ── Icons ────────────────────────────────────────────────────
+//  Icons 
 function CameraIcon({ size=20, color="rgba(245,197,24,0.7)" }) {
   return (
     <svg width={size} height={size} fill="none" stroke={color} strokeWidth="1.5" viewBox="0 0 24 24" style={{ flexShrink:0 }}>
@@ -475,7 +475,7 @@ function EyeOffIcon() {
   );
 }
 
-// ── Injected global CSS ──────────────────────────────────────
+// Injected global CSS 
 function GlobalStyles() {
   return (
     <style>{`
@@ -528,7 +528,7 @@ function GlobalStyles() {
   );
 }
 
-// ── Style tokens ─────────────────────────────────────────────
+// Style tokens 
 const S = {
   page: {
     minHeight:"100vh",
@@ -545,7 +545,7 @@ const S = {
     animation:"fadeUp 0.35s ease both",
   },
 
-  // Card (same look as login modal panel) ──
+  // Card (same look as login modal panel) 
   card: {
     background:"linear-gradient(160deg, #0f1520 0%, #0c1118 100%)",
     border:"1px solid rgba(255,255,255,0.07)",

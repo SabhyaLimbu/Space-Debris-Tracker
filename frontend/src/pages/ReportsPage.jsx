@@ -45,7 +45,7 @@ const ReportsPage = () => {
       : "N/A",
   };
 
-  // ── Download helpers ───────────────────────────────────────────────────
+  //Download helpers
   const download = (filename, content, type) => {
     const blob = new Blob([content], { type });
     const url  = URL.createObjectURL(blob);

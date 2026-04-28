@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "recharts";
 
-// ── Radar sweep animation ─────────────────────────────────────────────────────
+// Radar sweep animation 
 function RadarAnim() {
   const ref = useRef(null);
   useEffect(()=>{
@@ -84,7 +84,7 @@ function RadarAnim() {
   return <canvas ref={ref} style={{width:"100%",height:"100%"}} />;
 }
 
-// ── Risk gauge animation ──────────────────────────────────────────────────────
+// Risk gauge animation
 function RiskGauge({value=0.963, label="HIGH RISK", color="#ef4444"}) {
   const ref = useRef(null);
   useEffect(()=>{
