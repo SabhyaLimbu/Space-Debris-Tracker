@@ -35,7 +35,7 @@ const ComparisonPage = () => {
       .catch(err => console.error(err));
   }, []);
 
-  // ── Real model metrics ─────────────────────────────────────────────────
+  //  Real model metrics
   const models = [
     {
       name: "Logistic Regression", short: "LogReg", color: "#00E5FF", type: "Classification",
@@ -73,7 +73,7 @@ const ComparisonPage = () => {
     { metric: "ROC-AUC",   LogReg: 95, LLM: 92 },
   ];
 
-  // ── Object comparison fields ───────────────────────────────────────────
+  // Object comparison fields 
   const objFields = [
     { label: "ID",                   keyA: "id",                   keyB: "id" },
     { label: "Primary Object",       keyA: "primary",              keyB: "primary" },
@@ -93,7 +93,7 @@ const ComparisonPage = () => {
     return "text-cyan-400";
   };
 
-  // ── Export functions ───────────────────────────────────────────────────
+  //  Export functions 
   const exportCSV = () => {
     if (activeTab === "objects" && objA && objB) {
       const rows = [
@@ -252,7 +252,7 @@ const ComparisonPage = () => {
           </div>
         </div>
 
-        {/* ── OBJECT COMPARISON TAB ── */}
+        {/* OBJECT COMPARISON TAB  */}
         {activeTab === "objects" && (
           <div id="comparison-content">
             {/* Object selector */}
@@ -326,7 +326,7 @@ const ComparisonPage = () => {
           </div>
         )}
 
-        {/* ── MODEL COMPARISON TAB ── */}
+        {/* MODEL COMPARISON TAB */}
         {activeTab === "models" && (
           <div id="comparison-content" className="space-y-4 md:space-y-6">
 

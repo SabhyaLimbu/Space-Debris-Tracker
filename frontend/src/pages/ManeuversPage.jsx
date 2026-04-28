@@ -25,7 +25,7 @@ const ManeuversPage = () => {
       .catch(err => console.error(err));
   }, []);
 
-  // ── CAM simulation math ────────────────────────────────────────────────
+  // CAM simulation math 
   const computeManeuver = () => {
     if (!selectedEvent) return null;
     const origMiss  = selectedEvent.miss_distance || 500;
@@ -39,7 +39,7 @@ const ManeuversPage = () => {
 
   const result = simulated ? computeManeuver() : null;
 
-  // ── Trend chart data ───────────────────────────────────────────────────
+  // Trend chart data 
   const trendData = selectedEvent ? (() => {
     const baseMiss  = selectedEvent.miss_distance || 500;
     const basePC    = selectedEvent.collision_probability || 0.001;
@@ -55,7 +55,7 @@ const ManeuversPage = () => {
     });
   })() : [];
 
-  // ── Mini 3D orbit canvas ───────────────────────────────────────────────
+  // Mini 3D orbit canvas 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;

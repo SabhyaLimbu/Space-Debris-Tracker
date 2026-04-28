@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
-// ── Debris field canvas ───────────────────────────────────────────────────────
+// Debris field canvas 
 function DebrisField() {
   const ref = useRef(null);
   useEffect(() => {
@@ -70,7 +70,7 @@ function DebrisField() {
   return <canvas ref={ref} style={{width:"100%",height:"100%"}} />;
 }
 
-// ── Collision risk animation ───────────────────────────────────────────────────
+// Collision risk animation 
 function CollisionAnim() {
   const ref = useRef(null);
   useEffect(() => {
