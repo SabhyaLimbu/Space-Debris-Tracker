@@ -406,7 +406,7 @@ function useInView(threshold = 0.1) {
   return [ref, inView];
 }
 
-/*COMPONENT: Stat card with animated counter*/
+/* COMPONENT: Stat card with animated counter */
 function StatCard({ value, suffix = "", label, sub, color, delay = 0 }) {
   const [ref, inView] = useInView(0.2);
   const num = useCounter(value, 2200, inView);
@@ -433,7 +433,7 @@ function StatCard({ value, suffix = "", label, sub, color, delay = 0 }) {
   );
 }
 
-/* COMPONENT: Section reveal wrapper*/
+/* COMPONENT: Section reveal wrapper */
 function Reveal({ children, delay = 0, direction = "up", className = "" }) {
   const [ref, inView] = useInView(0.08);
   const transforms = { up: "translateY(50px)", down: "translateY(-50px)", left: "translateX(-50px)", right: "translateX(50px)", scale: "scale(0.9)" };
@@ -448,7 +448,7 @@ function Reveal({ children, delay = 0, direction = "up", className = "" }) {
   );
 }
 
-/* MAIN COMPONENT*/
+/* MAIN COMPONENT */
 export default function AwarenessModule() {
   const navigate = useNavigate();
   const [mouseX, setMouseX] = useState(0.5);
@@ -553,7 +553,7 @@ export default function AwarenessModule() {
         </div>
       </div>
 
-      {/*  SECTION 1: HERO — Full screen cinematic*/}
+      {/*  SECTION 1: HERO — Full screen cinematic */}
       <section style={{ position: "relative", height: "100vh", minHeight: 700, overflow: "hidden", display: "flex", alignItems: "center" }}>
         {/* Real space background image */}
         <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
