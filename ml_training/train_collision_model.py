@@ -84,7 +84,7 @@ print("\nConfusion Matrix:\n", confusion_matrix(y_val, y_pred))
 print("\nClassification Report:\n", classification_report(y_val, y_pred, zero_division=0))
 
 # SAVE
-# Save pipeline WITH imputer so predict_collision.py works correctly
+# Save pipeline WITH imputer so predict_collision.py works 
 from imblearn.pipeline import Pipeline as ImbPipeline
 
 full_pipeline = Pipeline([
@@ -94,7 +94,7 @@ full_pipeline = Pipeline([
 ])
 
 # Fit full pipeline on balanced data for saving
-# (we already have the fitted model, just wrap it)
+
 full_pipeline.fit(X_train_bal, y_train_bal)
 
 model_path = os.path.join(MODEL_DIR, "collision_classifier.pkl")

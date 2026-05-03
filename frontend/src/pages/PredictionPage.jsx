@@ -137,7 +137,7 @@ const PredictionPage = () => {
         </div>
       </div>
 
-      {/* CONTENT */}
+      {/*  CONTENT */}
       <div className="p-4 md:p-6 space-y-4 md:space-y-6">
 
         {/* Model cards */}
