@@ -10,7 +10,7 @@ headers = {"Authorization": f"Bearer {HF_TOKEN}"}
 
 DATA_PATH = "test_data.csv"
 
-#  FUNCTION TO QUERY LLM 
+# FUNCTION TO QUERY LLM 
 def query_llm(prompt):
     try:
         response = requests.post(API_URL, headers=headers, json={"inputs": prompt})
@@ -32,7 +32,7 @@ def query_llm(prompt):
         print("Request failed:", e)
         return "LOW"
 
-#LOAD DATA 
+# LOAD DATA 
 df = pd.read_csv(DATA_PATH)
 
 # Create true label same way as logistic model

@@ -44,6 +44,7 @@ print(y.value_counts())
 #SPLIT FIRST (before SMOTE) 
 # IMPORTANT: always split BEFORE applying SMOTE
 # so test set is not contaminated with synthetic samples
+
 X_train, X_val, y_train, y_val = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )
