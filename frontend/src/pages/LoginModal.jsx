@@ -31,7 +31,7 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
     return () => document.head.removeChild(style);
   }, []);
 
-  // Initialize Google OAuth2 token client (NOT id — this is the correct one for custom buttons)
+  // Initialize Google OAuth2 token client (NOT id — this is the correct one for custom buttons
   useEffect(() => {
     const tryInit = () => {
       if (!window.google?.accounts?.oauth2) return false;
