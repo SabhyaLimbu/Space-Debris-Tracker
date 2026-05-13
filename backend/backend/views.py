@@ -32,7 +32,7 @@ def _get_predictor():
     spec.loader.exec_module(mod)
     return mod
 
-#  ORIGINAL VIEWS (do not remove) 
+#  ORIGINAL VIEWS 
 
 @api_view(["POST"])
 def process_fits_file(request, file_name):
