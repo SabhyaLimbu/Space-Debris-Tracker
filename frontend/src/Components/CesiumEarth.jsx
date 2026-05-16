@@ -33,12 +33,10 @@ export default function CesiumEarth({
     filterRef.current = { searchQuery, selectedFilters };
   }, [searchQuery, selectedFilters]);
 
-  // ── Safe viewer check ───────────────────────────────────────────────
-  const isViewerAlive = () => {
-    return viewerRef.current &&
-           !viewerRef.current.isDestroyed() &&
-           !destroyedRef.current;
-  };
+  const isViewerAlive = () =>
+    viewerRef.current &&
+    !viewerRef.current.isDestroyed() &&
+    !destroyedRef.current;
 
   useEffect(() => {
     destroyedRef.current = false;
@@ -72,9 +70,7 @@ export default function CesiumEarth({
     viewerRef.current = viewer;
 
     // Resize handling
-    const handleResize = () => {
-      if (isViewerAlive()) viewer.resize();
-    };
+    const handleResize = () => { if (isViewerAlive()) viewer.resize(); };
     setTimeout(handleResize, 300);
     window.addEventListener("resize", handleResize);
 
@@ -83,48 +79,18 @@ export default function CesiumEarth({
       viewer.cesiumWidget.creditContainer.style.display = "none";
     }
 
-    // Base imagery — Natural Earth II (blue Earth)
-    viewer.imageryLayers.removeAll();
-    try {
-      const baseLayer = viewer.imageryLayers.addImageryProvider(
-        new Cesium.IonImageryProvider({ assetId: 3812 })
-      );
-      baseLayer.hue        = 0.0;
-      baseLayer.saturation = 1.4;
-      baseLayer.brightness = 0.9;
-      baseLayer.contrast   = 1.2;
-      baseLayer._isBase    = true;
-    } catch (e) {
-      console.warn("Ion imagery failed, falling back to OSM:", e);
-      const fl = viewer.imageryLayers.addImageryProvider(
-        new Cesium.UrlTemplateImageryProvider({
-          url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", credit: "",
-        })
-      );
-      fl._isBase = true;
-    }
+    // ── Default Cesium Earth — no changes, no grid, no hue shifts ──
+    // Keep default imagery as-is (Cesium World Imagery)
+    // Just enable lighting and atmosphere for realistic look
 
-    // Scene styling
-    viewer.scene.backgroundColor               = Cesium.Color.fromCssColorString("#000008");
-    viewer.scene.globe.baseColor               = Cesium.Color.fromCssColorString("#1a4a8a");
-    viewer.scene.globe.showGroundAtmosphere    = false;
-    viewer.scene.globe.enableLighting          = false;
-    viewer.scene.skyAtmosphere.show            = true;
-    viewer.scene.skyAtmosphere.hueShift        = 0.0;
-    viewer.scene.skyAtmosphere.saturationShift = 0.0;
-    viewer.scene.skyAtmosphere.brightnessShift = 0.0;
+    viewer.scene.backgroundColor            = Cesium.Color.BLACK;
+    viewer.scene.globe.showGroundAtmosphere = true;
+    viewer.scene.globe.enableLighting       = false;
+    viewer.scene.skyAtmosphere.show         = true;
 
-    // Grid overlay
-    try {
-      const grid = new Cesium.GridImageryProvider({
-        cells:           12,
-        color:           Cesium.Color.fromCssColorString("#1a3a5c").withAlpha(0.25),
-        glowColor:       Cesium.Color.TRANSPARENT,
-        glowWidth:       0,
-        backgroundColor: Cesium.Color.TRANSPARENT,
-      });
-      viewer.imageryLayers.addImageryProvider(grid);
-    } catch (e) { console.warn("Grid provider failed:", e); }
+    // ── NO grid overlay ──
+    // ── NO brightness/saturation/hue/contrast changes ──
+    // ── NO SkyBox (causes decode errors) ──
 
     // Auto-rotate
     viewer.scene.postRender.addEventListener(() => {
@@ -153,7 +119,7 @@ export default function CesiumEarth({
     handler.setInputAction(() => { rotateRef.current = false; }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
     handler.setInputAction(() => { rotateRef.current = true;  }, Cesium.ScreenSpaceEventType.LEFT_UP);
 
-    // Signal toolbar ready after short delay
+    // Signal toolbar ready
     setTimeout(() => {
       if (!destroyedRef.current) setViewerReady(true);
     }, 600);
@@ -221,17 +187,17 @@ export default function CesiumEarth({
 
     return data.filter(sat => {
       if (q) {
-        const nameMatch  = (sat.name  || "").toLowerCase().includes(q);
-        const idMatch    = (sat.id    || "").toString().includes(q);
+        const nameMatch  = (sat.name     || "").toLowerCase().includes(q);
+        const idMatch    = (sat.id       || "").toString().includes(q);
         const noradMatch = (sat.norad_id || "").toString().includes(q);
         if (!nameMatch && !idMatch && !noradMatch) return false;
       }
       if (noneSelected) return true;
       const t = (sat.type || sat.object_type || "").trim().toLowerCase();
       return (
-        (filters?.activeSatellites && t === "satellite")   ||
-        (filters?.debris           && t === "debris")       ||
-        (filters?.rocketBodies     && t === "rocket body")  ||
+        (filters?.activeSatellites && t === "satellite")    ||
+        (filters?.debris           && t === "debris")        ||
+        (filters?.rocketBodies     && t === "rocket body")   ||
         (filters?.unknown          && (!t || t === "unknown"))
       );
     });
@@ -240,16 +206,14 @@ export default function CesiumEarth({
   async function renderSatellites(sats) {
     if (!isViewerAlive()) return;
     const viewer = viewerRef.current;
-    const lib = await import("satellite.js");
+    const lib    = await import("satellite.js");
 
     if (destroyedRef.current) return;
 
     clearInterval(posIntervalRef.current);
 
     renderedRef.current.forEach(({ entity }) => {
-      try {
-        if (isViewerAlive()) viewer.entities.remove(entity);
-      } catch {}
+      try { if (isViewerAlive()) viewer.entities.remove(entity); } catch {}
     });
     renderedRef.current = [];
 
@@ -262,7 +226,6 @@ export default function CesiumEarth({
       if (!isViewerAlive()) return;
       const pos = computePosition(lib, sat._satrec, now);
       if (!pos) return;
-
       try {
         const entity = viewer.entities.add({
           name:     sat.name,
@@ -341,8 +304,7 @@ export default function CesiumEarth({
   function createGlowCanvas(cesiumColor) {
     const size = 128;
     const c    = document.createElement("canvas");
-    c.width    = size;
-    c.height   = size;
+    c.width    = size; c.height = size;
     const ctx  = c.getContext("2d");
     const cx   = size / 2;
     const r    = Math.round(cesiumColor.red   * 255);
@@ -353,22 +315,16 @@ export default function CesiumEarth({
     grad.addColorStop(0.45, `rgba(${r},${g},${b},0.15)`);
     grad.addColorStop(1,    `rgba(${r},${g},${b},0.0)`);
     ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(cx, cx, cx, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cx, cx, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = `rgba(${r},${g},${b},0.9)`;
     ctx.lineWidth   = 2;
     ctx.shadowColor = `rgba(${r},${g},${b},1)`;
     ctx.shadowBlur  = 6;
-    ctx.beginPath();
-    ctx.arc(cx, cx, cx * 0.52, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cx, cx * 0.52, 0, Math.PI * 2); ctx.stroke();
     ctx.shadowBlur  = 8;
     ctx.shadowColor = "#ffffff";
     ctx.fillStyle   = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(cx, cx, 5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cx, 5, 0, Math.PI * 2); ctx.fill();
     return c.toDataURL();
   }
 
@@ -402,9 +358,7 @@ export default function CesiumEarth({
     selectedEntityRef.current = entity;
 
     let pos;
-    try {
-      pos = entity.position?.getValue(Cesium.JulianDate.now());
-    } catch {}
+    try { pos = entity.position?.getValue(Cesium.JulianDate.now()); } catch {}
 
     const dotColor = getDotColor(sat);
 
@@ -413,9 +367,8 @@ export default function CesiumEarth({
         glowEntityRef.current = viewer.entities.add({
           position: pos,
           billboard: {
-            image:    createGlowCanvas(dotColor),
-            width:    52,
-            height:   52,
+            image:  createGlowCanvas(dotColor),
+            width:  52, height: 52,
             disableDepthTestDistance: Number.POSITIVE_INFINITY,
             scaleByDistance: new Cesium.NearFarScalar(8.0e5, 3.0, 2.5e7, 0.7),
           },
@@ -528,12 +481,10 @@ export default function CesiumEarth({
     <div className="relative w-full h-full">
       <div id="cesiumContainer" className="w-full h-full" />
 
-      {/* Toolbar only renders when viewer is fully ready */}
       {viewerReady && isViewerAlive() && (
         <Toolbar viewer={viewerRef.current} />
       )}
 
-      {/* Zoom controls */}
       <div className="absolute bottom-6 right-6 flex flex-col gap-2 z-20">
         <button onClick={zoomIn}
           className="bg-black/80 border border-[#ffdd59]/30 text-[#ffdd59] w-10 h-10 rounded text-xl font-bold hover:bg-[#ffdd59]/10 transition-all">
@@ -544,7 +495,7 @@ export default function CesiumEarth({
           -
         </button>
         <button onClick={resetView} title="Reset view"
-          className="bg-black/80 border border-[#ffdd59]/30 text-[#ffdd59] w-10 h-10 rounded text-lg font-bold hover:bg-[#ffdd59]/10 transition-all">
+          className="bg-black/80 border border-[#ffdd59]/30 text-[#ffdd59] w-10 h-10 rounded text-xl font-bold hover:bg-[#ffdd59]/10 transition-all">
           =
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import * as Cesium from "cesium";
 
 const ic = { width: 18, height: 18, style: { display: "block", pointerEvents: "none" } };
 
@@ -88,192 +89,202 @@ const ISettings = () => (
   </svg>
 );
 
-// Texture helpers 
-const TEXTURES     = ["classic", "map", "4k"];
-const TEXTURE_LABEL = { classic: "Classic", map: "Map Style", "4k": "4K Imagery" };
+// ── Texture config ────────────────────────────────────────────────────────────
+// Index 0 = Classic (Ion 3845), 1 = Map (OSM), 2 = Default (original Cesium World Imagery)
+const TEXTURES      = ["classic", "map", "default"];
+const TEXTURE_LABEL = { classic: "Classic", map: "Map Style", default: "Default" };
 
-function applyTexture(viewer, style) {
-  if (!viewer || viewer.isDestroyed() || !window.Cesium) return;
-  const { IonImageryProvider, UrlTemplateImageryProvider } = window.Cesium;
+// ── helpers ───────────────────────────────────────────────────────────────────
+
+function isAlive(viewer) {
+  return viewer && typeof viewer.isDestroyed === "function" && !viewer.isDestroyed();
+}
+
+// Remove all non-grid, non-cloud layers then add the new base at index 0
+async function applyTexture(viewer, style) {
+  if (!isAlive(viewer)) return;
   try {
-    // Remove only the base layer, keep grid/clouds
-    for (let i = viewer.imageryLayers.length - 1; i >= 0; i--) {
-      const l = viewer.imageryLayers.get(i);
-      if (!l._isGrid && !l._isClouds) {
-        viewer.imageryLayers.remove(l);
-        break;
-      }
+    const layers = viewer.imageryLayers;
+
+    // Remove current base layer(s)
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const l = layers.get(i);
+      if (!l._isGrid && !l._isClouds) { layers.remove(l); break; }
     }
 
     let provider;
+
     if (style === "classic") {
-      provider = new IonImageryProvider({ assetId: 3845 });
+      // Ion assetId 3845 — older Cesium World Imagery style
+      provider = await Cesium.IonImageryProvider.fromAssetId(3845);
     } else if (style === "map") {
-      provider = new UrlTemplateImageryProvider({
-        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      provider = new Cesium.UrlTemplateImageryProvider({
+        url:    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         credit: "© OpenStreetMap contributors",
       });
     } else {
-      provider = new IonImageryProvider({ assetId: 3812 });
+      // "default" — restore original Cesium World Imagery (same as what CesiumEarth boots with)
+      provider = await Cesium.IonImageryProvider.fromAssetId(2);
     }
 
-    // Insert base layer at index 0 (bottom)
-    const newLayer = viewer.imageryLayers.addImageryProvider(provider, 0);
+    const newLayer = layers.addImageryProvider(provider, 0);
     newLayer._isBase = true;
 
+    // Colour grading per style
     if (style === "classic") {
-      newLayer.hue        = 0.0;
-      newLayer.saturation = 1.2;
-      newLayer.brightness = 0.85;
-      newLayer.contrast   = 1.1;
+      newLayer.saturation = 1.2; newLayer.brightness = 0.85; newLayer.contrast = 1.1;
     } else if (style === "map") {
-      newLayer.hue        = 0.0;
-      newLayer.saturation = 0.8;
-      newLayer.brightness = 0.6;
-      newLayer.contrast   = 1.2;
+      newLayer.saturation = 0.8; newLayer.brightness = 0.6;  newLayer.contrast = 1.2;
     } else {
-      newLayer.hue        = 0.0;
-      newLayer.saturation = 1.4;
-      newLayer.brightness = 0.9;
-      newLayer.contrast   = 1.2;
+      // default — no adjustments, match CesiumEarth initial state
+      newLayer.saturation = 1.0; newLayer.brightness = 1.0;  newLayer.contrast  = 1.0;
     }
-  } catch (e) { console.warn("Texture apply failed:", e); }
+  } catch (e) { console.warn("applyTexture:", e); }
 }
 
-let gridLayerRef = null;
+let _gridLayer = null;
 
 function toggleLatLonGrid(viewer, show) {
-  if (!viewer || viewer.isDestroyed() || !window.Cesium) return;
+  if (!isAlive(viewer)) return;
   try {
     if (!show) {
-      if (gridLayerRef) { viewer.imageryLayers.remove(gridLayerRef); gridLayerRef = null; }
+      if (_gridLayer) { viewer.imageryLayers.remove(_gridLayer); _gridLayer = null; }
       return;
     }
-    gridLayerRef = viewer.imageryLayers.addImageryProvider(
-      new window.Cesium.GridImageryProvider({
-        cells:    8,
-        color:    { red: 0.7, green: 0.7, blue: 1.0, alpha: 0.35 },
+    _gridLayer = viewer.imageryLayers.addImageryProvider(
+      new Cesium.GridImageryProvider({
+        cells:     8,
+        color:     new Cesium.Color(0.7, 0.7, 1.0, 0.35),
         glowWidth: 0,
       })
     );
-    gridLayerRef._isGrid = true;
-  } catch (e) { console.warn("Grid toggle failed:", e); }
+    _gridLayer._isGrid = true;
+  } catch (e) { console.warn("toggleLatLonGrid:", e); }
+}
+
+async function addCloudsLayer(viewer) {
+  if (!isAlive(viewer)) return null;
+  try {
+    // Use the async factory — works with both old and new Cesium versions
+    const provider = await Cesium.IonImageryProvider.fromAssetId(2288981);
+    const layer    = viewer.imageryLayers.addImageryProvider(provider);
+    layer._isClouds = true;
+    layer.alpha     = 0.6;
+    return layer;
+  } catch (e) { console.warn("addCloudsLayer:", e); return null; }
 }
 
 function doScreenshot(viewer, onDone) {
-  if (!viewer || viewer.isDestroyed()) return;
+  if (!isAlive(viewer)) return;
   try {
-    const removeListener = viewer.scene.postRender.addEventListener(() => {
-      removeListener();
-      try {
-        viewer.scene.canvas.toBlob((blob) => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const a   = Object.assign(document.createElement("a"), {
-            href: url, download: `space-debris-${Date.now()}.png`,
-          });
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          onDone?.();
-        }, "image/png");
-      } catch (e) { console.warn("Screenshot blob failed:", e); }
+    const off = viewer.scene.postRender.addEventListener(() => {
+      off();
+      viewer.scene.canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a   = Object.assign(document.createElement("a"), {
+          href: url, download: `space-debris-${Date.now()}.png`,
+        });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        onDone?.();
+      }, "image/png");
     });
-  } catch (e) { console.warn("Screenshot failed:", e); }
+  } catch (e) { console.warn("doScreenshot:", e); }
 }
 
-//  Tooltip 
+// ── Tooltip ───────────────────────────────────────────────────────────────────
+
 function Tooltip({ text }) {
   if (!text) return null;
   return (
     <div style={{
-      position:   "absolute",
-      bottom:     "calc(100% + 8px)",
-      left:       "50%",
-      transform:  "translateX(-50%)",
-      background: "rgba(0,0,0,0.92)",
-      border:     "1px solid rgba(255,255,255,0.15)",
-      borderRadius: 6,
-      padding:    "4px 10px",
-      fontSize:   11,
-      color:      "#ccc",
-      letterSpacing: "0.05em",
-      whiteSpace: "nowrap",
-      pointerEvents: "none",
-      zIndex:     9999,
-    }}>
-      {text}
-    </div>
+      position: "absolute", bottom: "calc(100% + 8px)", left: "50%",
+      transform: "translateX(-50%)",
+      background: "rgba(0,0,0,0.92)", border: "1px solid rgba(255,255,255,0.15)",
+      borderRadius: 6, padding: "4px 10px", fontSize: 11, color: "#ccc",
+      letterSpacing: "0.05em", whiteSpace: "nowrap", pointerEvents: "none", zIndex: 9999,
+    }}>{text}</div>
   );
 }
 
-//  Settings Panel 
-function SettingsPanel({ onClose, viewer }) {
-  const [depthTest, setDepthTest] = useState(false);
-  const [msaa, setMsaa]           = useState(false);
+// ── Settings Panel ────────────────────────────────────────────────────────────
+// Rendered via a portal-style fixed overlay so it's never clipped by overflow:auto
+
+function SettingsPanel({ onClose, viewer, depthTest, setDepthTest, msaa, setMsaa, anchorRef }) {
+  const [pos, setPos] = useState({ bottom: 0, right: 0 });
+
+  // Position above the settings button
+  useEffect(() => {
+    if (!anchorRef?.current) return;
+    const rect = anchorRef.current.getBoundingClientRect();
+    setPos({
+      bottom: window.innerHeight - rect.top + 8,
+      right:  window.innerWidth  - rect.right,
+    });
+  }, [anchorRef]);
+
+  const settings = [
+    {
+      label: "Depth Test Disable",
+      desc:  "Shows objects through Earth",
+      val:   depthTest,
+      set:   (v) => {
+        setDepthTest(v);
+        if (isAlive(viewer)) { try { viewer.scene.globe.depthTestAgainstTerrain = v; } catch {} }
+      },
+    },
+    {
+      label: "Anti-aliasing (MSAA)",
+      desc:  "Smoother edges",
+      val:   msaa,
+      set:   (v) => {
+        setMsaa(v);
+        if (isAlive(viewer)) { try { viewer.scene.msaaSamples = v ? 4 : 1; } catch {} }
+      },
+    },
+  ];
 
   return (
     <div style={{
-      position:   "absolute",
-      bottom:     "calc(100% + 12px)",
-      right:      0,
-      background: "rgba(4,8,20,0.97)",
-      border:     "1px solid rgba(255,255,255,0.15)",
+      position: "fixed",
+      bottom:   pos.bottom,
+      right:    pos.right,
+      background:   "rgba(4,8,20,0.97)",
+      border:       "1px solid rgba(255,255,255,0.15)",
       borderRadius: 12,
-      padding:    "14px 16px",
-      width:      220,
-      zIndex:     9999,
-      boxShadow:  "0 8px 32px rgba(0,0,0,0.7)",
+      padding:      "14px 16px",
+      width:        220,
+      zIndex:       99999,
+      boxShadow:    "0 8px 32px rgba(0,0,0,0.7)",
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <span style={{ color: "#fff", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em" }}>SETTINGS</span>
         <button onClick={onClose} style={{ color: "#888", background: "none", border: "none", cursor: "pointer", fontSize: 16, lineHeight: 1 }}>✕</button>
       </div>
-      {[
-        {
-          label: "Depth Test Disable",
-          desc:  "Shows objects through Earth",
-          val:   depthTest,
-          set:   (v) => {
-            setDepthTest(v);
-            try { if (!viewer.isDestroyed()) viewer.scene.globe.depthTestAgainstTerrain = v; } catch {}
-          },
-        },
-        {
-          label: "Anti-aliasing (MSAA)",
-          desc:  "Smoother edges",
-          val:   msaa,
-          set:   (v) => {
-            setMsaa(v);
-            try { if (!viewer.isDestroyed()) viewer.scene.msaaSamples = v ? 4 : 1; } catch {}
-          },
-        },
-      ].map(s => (
+
+      {settings.map(s => (
         <div key={s.label} style={{ marginBottom: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <div style={{ color: "#ccc", fontSize: 11, fontWeight: 600 }}>{s.label}</div>
               <div style={{ color: "#555", fontSize: 10 }}>{s.desc}</div>
             </div>
-            <div onClick={() => s.set(!s.val)}
-              style={{
-                width: 36, height: 20, borderRadius: 10, cursor: "pointer",
-                backgroundColor: s.val ? "#4a90e2" : "#333",
-                position: "relative", transition: "background 0.2s",
-              }}>
+            <div onClick={() => s.set(!s.val)} style={{
+              width: 36, height: 20, borderRadius: 10, cursor: "pointer",
+              backgroundColor: s.val ? "#4a90e2" : "#333",
+              position: "relative", transition: "background 0.2s", flexShrink: 0,
+            }}>
               <div style={{
-                position:   "absolute",
-                top:        2, left: s.val ? 18 : 2,
-                width:      16, height: 16,
-                borderRadius: "50%",
-                backgroundColor: "#fff",
-                transition: "left 0.2s",
+                position: "absolute", top: 2, left: s.val ? 18 : 2,
+                width: 16, height: 16, borderRadius: "50%",
+                backgroundColor: "#fff", transition: "left 0.2s",
               }} />
             </div>
           </div>
         </div>
       ))}
+
       <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", marginTop: 8, paddingTop: 8 }}>
         <div style={{ color: "#555", fontSize: 10, textAlign: "center" }}>Space Debris Tracker v1.0</div>
       </div>
@@ -281,9 +292,39 @@ function SettingsPanel({ onClose, viewer }) {
   );
 }
 
-// Main Toolbar 
+// ── Btn ───────────────────────────────────────────────────────────────────────
+
+function Btn({ children, onClick, title, active = false, size = 34, style: extraStyle = {} }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <button
+      onClick={onClick}
+      title={title}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        width: size, height: size,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        borderRadius: 8, padding: 0, cursor: "pointer", flexShrink: 0,
+        transition: "background 0.15s, border-color 0.15s",
+        border: active
+          ? "1px solid rgba(100,160,255,0.55)"
+          : hover ? "1px solid rgba(255,255,255,0.25)" : "1px solid rgba(255,255,255,0.12)",
+        background: active
+          ? "rgba(50,110,255,0.28)"
+          : hover ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,1)",
+        ...extraStyle,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+// ── Main Toolbar ──────────────────────────────────────────────────────────────
+
 export default function Toolbar({ viewer }) {
-  const [textureIdx,   setTextureIdx]   = useState(2);
+  const [textureIdx,   setTextureIdx]   = useState(2);   // 2 = default
   const [latLon,       setLatLon]       = useState(false);
   const [stars,        setStars]        = useState(true);
   const [lighting,     setLighting]     = useState(false);
@@ -292,12 +333,12 @@ export default function Toolbar({ viewer }) {
   const [tooltip,      setTooltip]      = useState("");
   const [ssFlash,      setSsFlash]      = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const tipTimer = useRef(null);
+  const [depthTest,    setDepthTest]    = useState(false);
+  const [msaa,         setMsaa]         = useState(false);
 
-  // Guard: don't do anything if viewer destroyed
-  const safe = useCallback(() => {
-    return viewer && !viewer.isDestroyed();
-  }, [viewer]);
+  const tipTimer       = useRef(null);
+  const cloudsLayerRef = useRef(null);
+  const settingsBtnRef = useRef(null);   // anchor for the settings panel position
 
   const tip = useCallback((msg) => {
     setTooltip(msg);
@@ -306,43 +347,52 @@ export default function Toolbar({ viewer }) {
   }, []);
 
   useEffect(() => {
-    if (safe() && viewer.scene?.skyBox) {
-      try { viewer.scene.skyBox.show = stars; } catch {}
-    }
-  }, [viewer, stars, safe]);
-
-  if (!safe()) return null;
-
-  // Handlers 
-  const handleHome = () => {
-    if (!safe()) return;
+    if (!isAlive(viewer)) return;
     try {
-      viewer.camera.flyHome(1.5);
-      tip("Home view");
-    } catch (e) { console.warn(e); }
+      if (viewer.scene?.skyBox)        viewer.scene.skyBox.show        = stars;
+      if (viewer.scene?.skyAtmosphere) viewer.scene.skyAtmosphere.show = stars;
+    } catch {}
+  }, [viewer, stars]);
+
+  // Close settings when clicking outside
+  useEffect(() => {
+    if (!showSettings) return;
+    const handler = (e) => {
+      if (settingsBtnRef.current && !settingsBtnRef.current.contains(e.target)) {
+        setShowSettings(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [showSettings]);
+
+  // ── handlers ──────────────────────────────────────────────────────────────
+
+  const handleHome = () => {
+    if (!isAlive(viewer)) return;
+    try { viewer.camera.flyHome(1.5); tip("Home view"); }
+    catch (e) { console.warn(e); }
   };
 
   const handleRecenter = () => {
-    if (!safe()) return;
+    if (!isAlive(viewer)) return;
     try {
       viewer.camera.flyTo({
-        destination: window.Cesium.Cartesian3.fromDegrees(0, 0, 20000000),
-        duration:    1.2,
+        destination: Cesium.Cartesian3.fromDegrees(0, 0, 20_000_000),
+        duration: 1.2,
       });
       tip("Recentered");
     } catch (e) { console.warn(e); }
   };
 
   const cycleTexture = () => {
-    if (!safe()) return;
     const next = (textureIdx + 1) % TEXTURES.length;
     setTextureIdx(next);
-    applyTexture(viewer, TEXTURES[next]);
+    applyTexture(viewer, TEXTURES[next]);   // async but fire-and-forget is fine
     tip(TEXTURE_LABEL[TEXTURES[next]]);
   };
 
   const handleLatLon = () => {
-    if (!safe()) return;
     const next = !latLon;
     setLatLon(next);
     toggleLatLonGrid(viewer, next);
@@ -350,179 +400,155 @@ export default function Toolbar({ viewer }) {
   };
 
   const handleStars = () => {
-    if (!safe()) return;
     const next = !stars;
     setStars(next);
-    try {
-      if (viewer.scene.skyBox)        viewer.scene.skyBox.show        = next;
-      if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.show = next;
-    } catch {}
+    if (isAlive(viewer)) {
+      try {
+        if (viewer.scene.skyBox)        viewer.scene.skyBox.show        = next;
+        if (viewer.scene.skyAtmosphere) viewer.scene.skyAtmosphere.show = next;
+      } catch {}
+    }
     tip(`Stars: ${next ? "ON" : "OFF"}`);
   };
 
   const handleLighting = () => {
-    if (!safe()) return;
     const next = !lighting;
     setLighting(next);
-    try { viewer.scene.globe.enableLighting = next; } catch {}
+    if (isAlive(viewer)) {
+      try { viewer.scene.globe.enableLighting = next; } catch {}
+    }
     tip(`Sun Lighting: ${next ? "ON" : "OFF"}`);
   };
 
   const handleClouds = () => {
-    if (!safe()) return;
     const next = !clouds;
     setClouds(next);
-    try {
-      if (next) {
-        const provider = new window.Cesium.IonImageryProvider({ assetId: 2288981 });
-        const layer    = viewer.imageryLayers.addImageryProvider(provider);
-        layer._isClouds = true;
-        layer.alpha     = 0.6;
+    if (!isAlive(viewer)) return;
+
+    if (next) {
+      // Add async, store ref when resolved
+      addCloudsLayer(viewer).then(layer => {
+        cloudsLayerRef.current = layer;
+      });
+    } else {
+      // Remove whatever layer we stored
+      if (cloudsLayerRef.current) {
+        try { viewer.imageryLayers.remove(cloudsLayerRef.current); } catch {}
+        cloudsLayerRef.current = null;
       } else {
+        // Fallback: scan and remove any _isClouds layer
         for (let i = viewer.imageryLayers.length - 1; i >= 1; i--) {
           const l = viewer.imageryLayers.get(i);
           if (l._isClouds) { viewer.imageryLayers.remove(l); break; }
         }
       }
-    } catch (e) { console.warn("Clouds error:", e); }
+    }
     tip(`Clouds: ${next ? "ON" : "OFF"}`);
   };
 
   const handleScreenshot = () => {
-    if (!safe()) return;
+    if (!isAlive(viewer)) return;
     setSsFlash(true);
     doScreenshot(viewer, () => setSsFlash(false));
     tip("Screenshot saved");
   };
 
   const handleFps = () => {
-    if (!safe()) return;
     const next = !fpsOn;
     setFpsOn(next);
-    try { viewer.scene.debugShowFramesPerSecond = next; } catch {}
+    if (isAlive(viewer)) {
+      try { viewer.scene.debugShowFramesPerSecond = next; } catch {}
+    }
     tip(`FPS Counter: ${next ? "ON" : "OFF"}`);
   };
 
-  const TextureIcon = [IGlobeClassic, IGlobeMap, IGlobePhoto][textureIdx];
+  // ── render ────────────────────────────────────────────────────────────────
 
-  // Detect mobile
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
-  const btnSize  = isMobile ? 28 : 34;
-  const gap      = isMobile ? 2  : 4;
+  const TextureIcon = [IGlobeClassic, IGlobeMap, IGlobePhoto][textureIdx];
+  const isMobile    = typeof window !== "undefined" && window.innerWidth < 640;
+  const btnSize     = isMobile ? 28 : 34;
+  const gap         = isMobile ? 2  : 4;
 
   return (
-    <div style={{
-      position:      "absolute",
-      bottom:        isMobile ? 10 : 20,
-      left:          "50%",
-      transform:     "translateX(-50%)",
-      zIndex:        50,
-      display:       "flex",
-      flexDirection: "column",
-      alignItems:    "center",
-      userSelect:    "none",
-      maxWidth:      "calc(100vw - 100px)",
-    }}>
+    <>
       <div style={{
-        position:             "relative",
-        display:              "flex",
-        alignItems:           "center",
-        gap,
-        background:           "rgba(4,8,20,0.92)",
-        backdropFilter:       "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        padding:              isMobile ? "4px 6px" : "6px 8px",
-        borderRadius:         14,
-        border:               "1px solid rgba(255,255,255,0.13)",
-        boxShadow:            "0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05)",
-        overflowX:            "auto",
-        flexWrap:             "nowrap",
+        position: "absolute", bottom: isMobile ? 10 : 20,
+        left: "50%", transform: "translateX(-50%)",
+        zIndex: 50, display: "flex", flexDirection: "column", alignItems: "center",
+        userSelect: "none", maxWidth: "calc(100vw - 100px)",
       }}>
-
-        <Tooltip text={tooltip} />
-
-        <Btn size={btnSize} title="Home View"     onClick={handleHome}><IHome /></Btn>
-        <Btn size={btnSize} title="Recenter"      onClick={handleRecenter}><IRecenter /></Btn>
-        <Btn size={btnSize} title={`Map Style: ${TEXTURE_LABEL[TEXTURES[textureIdx]]} — click to cycle`} onClick={cycleTexture} active={textureIdx !== 2}>
-          <TextureIcon />
-        </Btn>
-        <Btn size={btnSize} title={`Lat/Lon Grid: ${latLon ? "ON" : "OFF"}`}  onClick={handleLatLon}   active={latLon}><ILatLon /></Btn>
-        <Btn size={btnSize} title={`Stars & Sky: ${stars ? "ON" : "OFF"}`}    onClick={handleStars}    active={stars}><ISparkles /></Btn>
-        <Btn size={btnSize} title={`Sun Lighting: ${lighting ? "ON" : "OFF"}`} onClick={handleLighting} active={lighting}><ISun /></Btn>
-        <Btn size={btnSize} title={`Cloud Layer: ${clouds ? "ON" : "OFF"}`}   onClick={handleClouds}   active={clouds}><ICloud /></Btn>
-        <Btn size={btnSize} title="Save Screenshot" onClick={handleScreenshot} active={ssFlash}><ICamera /></Btn>
-
-        {/* Settings */}
-        <div style={{ position: "relative" }}>
-          <Btn size={btnSize} title="Settings" onClick={() => setShowSettings(s => !s)} active={showSettings}>
-            <ISettings />
-          </Btn>
-          {showSettings && (
-            <SettingsPanel viewer={viewer} onClose={() => setShowSettings(false)} />
-          )}
+        {/* Tooltip sits above the bar, outside overflow container */}
+        <div style={{ position: "relative", width: "100%" }}>
+          <Tooltip text={tooltip} />
         </div>
 
-        {/* Divider */}
-        <div style={{ width: 1, height: 20, background: "rgba(255,255,255,0.1)", margin: "0 2px", flexShrink: 0 }} />
+        <div style={{
+          display: "flex", alignItems: "center", gap,
+          background: "rgba(4,8,20,0.92)",
+          backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
+          padding: isMobile ? "4px 6px" : "6px 8px",
+          borderRadius: 14, border: "1px solid rgba(255,255,255,0.13)",
+          boxShadow: "0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05)",
+          // NO overflowX here — that was clipping the settings panel
+        }}>
+          <Btn size={btnSize} title="Home View" onClick={handleHome}><IHome /></Btn>
+          <Btn size={btnSize} title="Recenter"  onClick={handleRecenter}><IRecenter /></Btn>
 
-        {/* FPS */}
-        <button onClick={handleFps} title={`FPS Counter: ${fpsOn ? "ON" : "OFF"}`}
-          style={{
-            height:        btnSize,
-            minWidth:      isMobile ? 36 : 44,
-            padding:       "0 6px",
-            display:       "flex",
-            flexDirection: "column",
-            alignItems:    "center",
-            justifyContent: "center",
-            borderRadius:  8,
-            border:        `1px solid ${fpsOn ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.15)"}`,
-            background:    fpsOn ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,1)",
-            cursor:        "pointer",
-            lineHeight:    1,
-            gap:           1,
-            transition:    "background 0.15s, border-color 0.15s",
-            flexShrink:    0,
-          }}>
-          <span style={{ fontSize: isMobile ? 11 : 14, fontWeight: 700, color: "#fff", fontFamily: "monospace", lineHeight: 1 }}>60</span>
-          <span style={{ fontSize: 8, letterSpacing: "0.15em", color: "rgba(255,255,255,0.5)", fontFamily: "monospace" }}>FPS</span>
-        </button>
+          <Btn
+            size={btnSize}
+            title={`Map Style: ${TEXTURE_LABEL[TEXTURES[textureIdx]]} — click to cycle`}
+            onClick={cycleTexture}
+            active={textureIdx !== 2}
+          >
+            <TextureIcon />
+          </Btn>
+
+          <Btn size={btnSize} title={`Lat/Lon Grid: ${latLon ? "ON" : "OFF"}`}   onClick={handleLatLon}   active={latLon}><ILatLon /></Btn>
+          <Btn size={btnSize} title={`Stars & Sky: ${stars ? "ON" : "OFF"}`}     onClick={handleStars}    active={stars}><ISparkles /></Btn>
+          <Btn size={btnSize} title={`Sun Lighting: ${lighting ? "ON" : "OFF"}`} onClick={handleLighting} active={lighting}><ISun /></Btn>
+          <Btn size={btnSize} title={`Cloud Layer: ${clouds ? "ON" : "OFF"}`}    onClick={handleClouds}   active={clouds}><ICloud /></Btn>
+          <Btn size={btnSize} title="Save Screenshot" onClick={handleScreenshot}  active={ssFlash}><ICamera /></Btn>
+
+          {/* Settings button — ref used to anchor the panel */}
+          <div ref={settingsBtnRef} style={{ position: "relative", flexShrink: 0 }}>
+            <Btn
+              size={btnSize}
+              title="Settings"
+              onClick={() => setShowSettings(s => !s)}
+              active={showSettings}
+            >
+              <ISettings />
+            </Btn>
+          </div>
+
+          <div style={{ width: 1, height: 20, background: "rgba(255,255,255,0.1)", margin: "0 2px", flexShrink: 0 }} />
+
+          <button onClick={handleFps} title={`FPS Counter: ${fpsOn ? "ON" : "OFF"}`}
+            style={{
+              height: btnSize, minWidth: isMobile ? 36 : 44, padding: "0 6px",
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+              borderRadius: 8,
+              border: `1px solid ${fpsOn ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.15)"}`,
+              background: fpsOn ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,1)",
+              cursor: "pointer", lineHeight: 1, gap: 1,
+              transition: "background 0.15s, border-color 0.15s", flexShrink: 0,
+            }}>
+            <span style={{ fontSize: isMobile ? 11 : 14, fontWeight: 700, color: "#fff", fontFamily: "monospace", lineHeight: 1 }}>60</span>
+            <span style={{ fontSize: 8, letterSpacing: "0.15em", color: "rgba(255,255,255,0.5)", fontFamily: "monospace" }}>FPS</span>
+          </button>
+        </div>
       </div>
-    </div>
-  );
-}
 
-// Reusable Btn 
-function Btn({ children, onClick, title, active = false, size = 34, style: extraStyle = {} }) {
-  const [hover, setHover] = useState(false);
-  return (
-    <button onClick={onClick} title={title}
-      style={{
-        width:      size,
-        height:     size,
-        display:    "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: 8,
-        padding:    0,
-        cursor:     "pointer",
-        flexShrink: 0,
-        transition: "background 0.15s, border-color 0.15s",
-        border: active
-          ? "1px solid rgba(100,160,255,0.55)"
-          : hover
-            ? "1px solid rgba(255,255,255,0.25)"
-            : "1px solid rgba(255,255,255,0.12)",
-        background: active
-          ? "rgba(50,110,255,0.28)"
-          : hover
-            ? "rgba(255,255,255,0.1)"
-            : "rgba(15,23,42,1)",
-        ...extraStyle,
-      }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}>
-      {children}
-    </button>
+      {/* Settings panel rendered at fixed position — never clipped */}
+      {showSettings && (
+        <SettingsPanel
+          viewer={viewer}
+          onClose={() => setShowSettings(false)}
+          depthTest={depthTest} setDepthTest={setDepthTest}
+          msaa={msaa}           setMsaa={setMsaa}
+          anchorRef={settingsBtnRef}
+        />
+      )}
+    </>
   );
 }
