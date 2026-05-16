@@ -6,7 +6,7 @@ const Homepage = ({ onGetStarted }) => {
   const navigate = useNavigate();
   const canvasRef = useRef(null);
 
-  // ── News state ────────────────────────────────────────────
+  // News state 
   const [news, setNews]       = useState([]);
   const [newsLoading, setNewsLoading] = useState(true);
   const [newsError, setNewsError]     = useState(false);
@@ -29,7 +29,7 @@ useEffect(() => {
     });
 }, []);
 
-  // ── Starfield canvas ──────────────────────────────────────
+  //  Starfield canvas 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -60,7 +60,7 @@ useEffect(() => {
     return () => { cancelAnimationFrame(animId); window.removeEventListener("resize", resize); };
   }, []);
 
-  // ── Scroll reveal ─────────────────────────────────────────
+  // Scroll reveal 
   useEffect(() => {
     const observe = () => {
       const els = document.querySelectorAll(".reveal");
@@ -96,7 +96,7 @@ useEffect(() => {
       {/* Fixed starfield */}
       <canvas ref={canvasRef} style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none" }} />
 
-      {/* ── HERO ── */}
+      {/*  HERO  */}
       <section style={{
         position: "relative", zIndex: 10, minHeight: "100vh",
         display: "grid", gridTemplateColumns: "1fr 1fr",
@@ -137,7 +137,7 @@ useEffect(() => {
       {/* DIVIDER */}
       <div style={{ position: "relative", zIndex: 10, height: "1px", background: "rgba(255,221,89,0.08)", margin: "0 48px" }} />
 
-      {/* ── OUR MISSION ── */}
+      {/* OUR MISSION */}
       <section style={{ position: "relative", zIndex: 10, padding: "120px 48px", maxWidth: "1200px", margin: "0 auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "center" }}>
           <div {...R(0)}>
@@ -172,7 +172,7 @@ useEffect(() => {
       {/* DIVIDER */}
       <div style={{ position: "relative", zIndex: 10, height: "1px", background: "rgba(255,221,89,0.08)", margin: "0 48px" }} />
 
-      {/* ── GLOBAL AWARENESS ── */}
+      {/*  GLOBAL AWARENESS  */}
       <section style={{ position: "relative", zIndex: 10, padding: "120px 48px", maxWidth: "1200px", margin: "0 auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "center" }}>
           <div {...R(0)}>
@@ -208,7 +208,7 @@ useEffect(() => {
       <div style={{ position: "relative", zIndex: 10, height: "1px", background: "rgba(255,221,89,0.08)", margin: "0 48px" }} />
 
 
-      {/* ── HOW IT WORKS ── */}
+      {/*  HOW IT WORKS  */}
       <section style={{ position: "relative", zIndex: 10, padding: "100px 48px", borderTop: "1px solid rgba(255,221,89,0.08)", borderBottom: "1px solid rgba(255,221,89,0.08)", backgroundColor: "rgba(255,221,89,0.015)" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
           <div {...R(0)} style={{ ...(R(0).style), textAlign: "center", marginBottom: "72px" }}>
@@ -235,7 +235,7 @@ useEffect(() => {
         </div>
       </section>
 
-            {/* ── LATEST SPACE NEWS ── */}
+            {/* LATEST SPACE NEWS */}
       <section style={{ position: "relative", zIndex: 10, padding: "120px 48px", maxWidth: "1200px", margin: "0 auto" }}>
 
         {/* Section header */}
@@ -362,7 +362,7 @@ useEffect(() => {
       {/* DIVIDER */}
       <div style={{ position: "relative", zIndex: 10, height: "1px", background: "rgba(255,221,89,0.08)", margin: "0 48px" }} />
 
-      {/* ── CTA ── */}
+      {/* CTA  */}
       <section style={{ position: "relative", zIndex: 10, padding: "140px 48px", textAlign: "center" }}>
         <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: "600px", height: "600px", background: "radial-gradient(circle, rgba(255,221,89,0.04) 0%, transparent 65%)", borderRadius: "50%", pointerEvents: "none" }} />
         <div {...R(0)} style={{ ...(R(0).style), position: "relative", zIndex: 1 }}>
@@ -383,7 +383,7 @@ useEffect(() => {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
+      {/*  FOOTER  */}
       <footer style={{ position: "relative", zIndex: 10, borderTop: "1px solid rgba(255,221,89,0.1)", padding: "32px 48px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px", backgroundColor: "rgba(0,0,0,0.9)" }}>
         <div style={{ display: "flex", gap: "28px" }} />
       </footer>
