@@ -187,7 +187,7 @@ const Homepage = ({ onGetStarted }) => {
         position: "relative", zIndex: 10,
         minHeight: "100vh",
         display: "grid",
-        gridTemplateColumns: "1fr 1fr",
+        gridTemplateColumns: "55% 45%",
         overflow: "hidden",
       }} className="hero-grid">
 

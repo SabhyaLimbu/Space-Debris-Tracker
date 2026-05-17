@@ -20,7 +20,7 @@ export default function RotatingEarth() {
           pointerEvents: "none",
         }}
       />
-
+      {/*Video*/}
       <video
         src="/images/RotatingEarth.mp4"
         autoPlay
@@ -37,7 +37,6 @@ export default function RotatingEarth() {
         userSelect: "none",
         filter: "brightness(1.4) contrast(1.1) saturate(1.2)",
         }}
-
       />
     </div>
   );
