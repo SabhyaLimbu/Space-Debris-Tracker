@@ -28,6 +28,7 @@ import MonitoringModule from "./pages/MonitoringModule";
 import DebrisModule from "./pages/DebrisModule";
 import RiskModule from "./pages/RiskModule";
 import AwarenessModule from "./pages/AwarenessModule";
+import HelpPage from "./pages/HelpPage";
 import Profile from "./pages/Profile";
 import "./index.css";
 
@@ -115,7 +116,7 @@ function App() {
                   onRegisterClick={() => setShowRegisterModal(true)}
                   onLogoutClick={logout}
                 />
-                <div className="flex-1 mt-24">
+                <div className="flex-1">
                   <Homepage onGetStarted={() => setShowRegisterModal(true)} />
                 </div>
                 <Footer />
@@ -145,6 +146,7 @@ function App() {
           <Route path="/awareness/monitoring"     element={<MonitoringModule />} />
           <Route path="/awareness/debris"         element={<DebrisModule />} />
           <Route path="/awareness/risk"           element={<RiskModule />} />
+          <Route path="/help"                     element={<HelpPage />} />
           <Route path="*"                         element={<Navigate to="/" replace />} />
         </Routes>
 

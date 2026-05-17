@@ -11,6 +11,17 @@ export const Navbar = ({
   const isHome    = location.pathname === "/";
   const isTracker = location.pathname === "/tracking";
 
+  // Pages that have their own navbar — hide global navbar on these
+  const hideNavbar = [
+    "/help",
+    "/awareness",
+    "/awareness/monitoring",
+    "/awareness/debris",
+    "/awareness/risk",
+  ].includes(location.pathname);
+
+  if (hideNavbar) return null;
+
   return (
     <nav style={{
       position:        "fixed",
@@ -37,7 +48,6 @@ export const Navbar = ({
         {/* Right side links */}
         <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
 
-          {/* Nav text links — shown always */}
           {isLoggedIn && isHome && (
             <NavLink onClick={() => navigate("/tracking")}>Tracker</NavLink>
           )}
@@ -47,9 +57,13 @@ export const Navbar = ({
 
           <NavLink onClick={() => navigate("/awareness")}>Awareness</NavLink>
 
+          {/* Help link */}
+          <NavLink onClick={() => navigate("/help")}>Help</NavLink>
+
           {isLoggedIn ? (
             <>
-              <Link to="/profile" style={{ color: "#6b7280", fontSize: 12, letterSpacing: "0.08em", fontWeight: 500, textDecoration: "none", transition: "color 0.2s", cursor: "pointer" }}
+              <Link to="/profile"
+                style={{ color: "#6b7280", fontSize: 12, letterSpacing: "0.08em", fontWeight: 500, textDecoration: "none", transition: "color 0.2s", cursor: "pointer" }}
                 onMouseEnter={e => e.target.style.color = "#ffdd59"}
                 onMouseLeave={e => e.target.style.color = "#6b7280"}>
                 My Profile
@@ -59,7 +73,6 @@ export const Navbar = ({
           ) : (
             <>
               <NavLink onClick={onLoginClick}>Login</NavLink>
-              {/* Register as a highlighted link */}
               <span onClick={onRegisterClick}
                 style={{
                   color:           "#000",
@@ -87,7 +100,6 @@ export const Navbar = ({
   );
 };
 
-//  Plain text nav link 
 function NavLink({ children, onClick }) {
   return (
     <span onClick={onClick}
@@ -99,7 +111,6 @@ function NavLink({ children, onClick }) {
   );
 }
 
-// Keep export for compatibility
 export const navButtonStyle = {
   backgroundColor: "#ffdd59",
   color:           "#000",
