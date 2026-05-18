@@ -582,8 +582,7 @@ const Homepage = ({ onGetStarted }) => {
       <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
       {/* ════════════════════════════════════════════════
-          FINAL CTA
-          ════════════════════════════════════════════════ */}
+          FINAL CTA*/}
       <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "148px 72px", textAlign: "center", overflow: "hidden" }}>
         {[1, 2, 3].map(i => (
           <div key={i} style={{ position: "absolute", top: "50%", left: "50%", width: `${i * 260}px`, height: `${i * 260}px`, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.07)", animation: `rippleOut ${i * 1.6 + 0.8}s ease-out ${i * 0.4}s infinite`, pointerEvents: "none" }} />
