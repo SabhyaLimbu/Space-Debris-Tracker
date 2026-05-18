@@ -6,12 +6,11 @@ export const Navbar = ({
   onRegisterClick,
   onLogoutClick,
 }) => {
-  const navigate  = useNavigate();
-  const location  = useLocation();
-  const isHome    = location.pathname === "/";
-  const isTracker = location.pathname === "/tracking";
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isHome   = location.pathname === "/";
 
-  // Pages that have their own navbar — hide global navbar on these
+  // Pages with their own navbar — hide global navbar
   const hideNavbar = [
     "/help",
     "/awareness",
@@ -22,6 +21,10 @@ export const Navbar = ({
 
   if (hideNavbar) return null;
 
+  // On homepage — fully transparent, no background, no border, no logo box
+  // On other pages — solid dark navbar
+  const onHomepage = isHome;
+
   return (
     <nav style={{
       position:        "fixed",
@@ -29,69 +32,108 @@ export const Navbar = ({
       left:            0,
       right:           0,
       zIndex:          1000,
-      backgroundColor: "rgba(0,0,0,0.82)",
-      backdropFilter:  "blur(20px)",
-      borderBottom:    "1px solid rgba(255,221,89,0.15)",
-      fontFamily:      "'Inter', 'Helvetica Neue', Arial, sans-serif",
+      backgroundColor: onHomepage ? "transparent" : "rgba(0,0,0,0.82)",
+      backdropFilter:  onHomepage ? "none"         : "blur(20px)",
+      borderBottom:    onHomepage ? "none"         : "1px solid rgba(255,221,89,0.12)",
+      fontFamily: "'Montserrat','Helvetica Neue',Arial,sans-serif",
+      transition:      "all 0.3s ease",
     }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 40px" }}>
+      <div style={{
+        display:        "flex",
+        alignItems:     "center",
+        justifyContent: "space-between",
+        padding:        onHomepage ? "20px 48px" : "14px 40px",
+      }}>
 
-        {/* Logo */}
-        <div onClick={() => navigate("/")}
-          style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-          <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#ffdd59", boxShadow: "0 0 10px rgba(255,221,89,0.9)", flexShrink: 0 }} />
-          <span style={{ color: "#ffdd59", fontWeight: 700, fontSize: 14, letterSpacing: "0.12em", whiteSpace: "nowrap" }}>
-            SPACE DEBRIS TRACKER
-          </span>
-        </div>
+        {/* Logo — hidden on homepage, visible on other pages */}
+        {!onHomepage && (
+          <div onClick={() => navigate("/")}
+            style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+            <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#ffdd59", boxShadow: "0 0 10px rgba(255,221,89,0.9)", flexShrink: 0 }} />
+            <span style={{ color: "#ffdd59", fontWeight: 700, fontSize: 14, letterSpacing: "0.12em", whiteSpace: "nowrap" }}>
+              SPACE DEBRIS TRACKER
+            </span>
+          </div>
+        )}
+
+        {/* On homepage — logo on left but minimal */}
+        {onHomepage && (
+          <div onClick={() => navigate("/")} style={{ cursor: "pointer" }}>
+            <span style={{
+              color:          "#ffffff",
+              fontWeight:     600,
+              fontSize:       11,
+              letterSpacing:  "0.2em",
+              fontFamily:     "'Orbitron',sans-serif",
+              opacity:        0.6,
+              whiteSpace:     "nowrap",
+              transition:     "opacity 0.2s",
+            }}
+            onMouseEnter={e => e.target.style.opacity = "1"}
+            onMouseLeave={e => e.target.style.opacity = "0.6"}>
+              SPACE DEBRIS TRACKER
+            </span>
+          </div>
+        )}
 
         {/* Right side links */}
-        <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: onHomepage ? 40 : 32 }}>
 
-          {isLoggedIn && isHome && (
-            <NavLink onClick={() => navigate("/tracking")}>Tracker</NavLink>
-          )}
-          {isLoggedIn && isTracker && (
-            <NavLink onClick={() => navigate("/")}>Home</NavLink>
+          {/* HOME link — only on non-home pages */}
+          {!onHomepage && (
+            <NavLink onClick={() => navigate("/")} transparent={onHomepage}>Home</NavLink>
           )}
 
-          <NavLink onClick={() => navigate("/awareness")}>Awareness</NavLink>
+          {/* Awareness */}
+          <NavLink onClick={() => navigate("/awareness")} transparent={onHomepage}>
+            {onHomepage ? "AWARENESS" : "Awareness"}
+          </NavLink>
 
-          {/* Help link */}
-          <NavLink onClick={() => navigate("/help")}>Help</NavLink>
+          {/* Help */}
+          <NavLink onClick={() => navigate("/help")} transparent={onHomepage}>
+            {onHomepage ? "HELP" : "Help"}
+          </NavLink>
 
           {isLoggedIn ? (
             <>
+              {/* Tracker — only on homepage when logged in */}
+              {onHomepage && (
+                <NavLink onClick={() => navigate("/tracking")} transparent={onHomepage}>
+                  TRACKER
+                </NavLink>
+              )}
+
               <Link to="/profile"
-                style={{ color: "#6b7280", fontSize: 12, letterSpacing: "0.08em", fontWeight: 500, textDecoration: "none", transition: "color 0.2s", cursor: "pointer" }}
-                onMouseEnter={e => e.target.style.color = "#ffdd59"}
-                onMouseLeave={e => e.target.style.color = "#6b7280"}>
-                My Profile
+                style={{
+                  color:          onHomepage ? "rgba(255,255,255,0.75)" : "#6b7280",
+                  fontSize:       onHomepage ? 11 : 12,
+                  letterSpacing:  onHomepage ? "0.15em" : "0.08em",
+                  fontWeight:     onHomepage ? 600 : 500,
+                  textDecoration: "none",
+                  transition:     "color 0.2s",
+                  cursor:         "pointer",
+                  fontFamily:     onHomepage ? "'Orbitron',sans-serif" : "inherit",
+                }}
+                onMouseEnter={e => e.target.style.color = onHomepage ? "#fff" : "#ffdd59"}
+                onMouseLeave={e => e.target.style.color = onHomepage ? "rgba(255,255,255,0.75)" : "#6b7280"}>
+                {onHomepage ? "PROFILE" : "My Profile"}
               </Link>
-              <NavLink onClick={onLogoutClick}>Logout</NavLink>
+
+              <NavLink onClick={onLogoutClick} transparent={onHomepage}>
+                {onHomepage ? "LOGOUT" : "Logout"}
+              </NavLink>
             </>
           ) : (
             <>
-              <NavLink onClick={onLoginClick}>Login</NavLink>
-              <span onClick={onRegisterClick}
-                style={{
-                  color:           "#000",
-                  backgroundColor: "#ffdd59",
-                  padding:         "8px 20px",
-                  borderRadius:    4,
-                  fontSize:        12,
-                  fontWeight:      700,
-                  letterSpacing:   "0.1em",
-                  cursor:          "pointer",
-                  boxShadow:       "0 0 20px rgba(255,221,89,0.35)",
-                  transition:      "all 0.2s",
-                  userSelect:      "none",
-                  whiteSpace:      "nowrap",
-                }}
-                onMouseEnter={e => { e.target.style.boxShadow = "0 0 32px rgba(255,221,89,0.6)"; e.target.style.transform = "translateY(-1px)"; }}
-                onMouseLeave={e => { e.target.style.boxShadow = "0 0 20px rgba(255,221,89,0.35)"; e.target.style.transform = "translateY(0)"; }}>
-                Register
-              </span>
+              <NavLink onClick={onLoginClick} transparent={onHomepage}>
+                {onHomepage ? "LOGIN" : "Login"}
+              </NavLink>
+
+              {/* Register button */}
+             {/* Register — plain text link */}
+            <NavLink onClick={onRegisterClick} transparent={onHomepage}>
+              {onHomepage ? "REGISTER" : "Register"}
+            </NavLink>
             </>
           )}
         </div>
@@ -100,12 +142,23 @@ export const Navbar = ({
   );
 };
 
-function NavLink({ children, onClick }) {
+/* Nav link component */
+function NavLink({ children, onClick, transparent = false }) {
   return (
     <span onClick={onClick}
-      style={{ color: "#6b7280", fontSize: 12, letterSpacing: "0.08em", fontWeight: 500, cursor: "pointer", transition: "color 0.2s", userSelect: "none", whiteSpace: "nowrap" }}
-      onMouseEnter={e => e.target.style.color = "#ffdd59"}
-      onMouseLeave={e => e.target.style.color = "#6b7280"}>
+      style={{
+        color:         transparent ? "rgba(255,255,255,0.75)" : "#6b7280",
+        fontSize:      transparent ? 11 : 12,
+        letterSpacing: transparent ? "0.15em" : "0.08em",
+        fontWeight:    transparent ? 600 : 500,
+        cursor:        "pointer",
+        transition:    "color 0.2s",
+        userSelect:    "none",
+        whiteSpace:    "nowrap",
+       fontFamily: "'Montserrat','Helvetica Neue',Arial,sans-serif",
+      }}
+      onMouseEnter={e => e.target.style.color = "#ffffff"}
+      onMouseLeave={e => e.target.style.color = transparent ? "rgba(255,255,255,0.75)" : "#6b7280"}>
       {children}
     </span>
   );

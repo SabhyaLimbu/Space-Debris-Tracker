@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RotatingEarth from "../Components/RotatingEarth";
+import MissionVideo from "../Components/MissionVideo";
+import AwarenessVideo from "../Components/AwarenessVideo";
 
 /* ═══════════════════════════════════════════════════
    STARFIELD
@@ -15,20 +17,33 @@ function StarfieldCanvas() {
     const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
     resize();
     window.addEventListener("resize", resize, { passive: true });
-    const stars = Array.from({ length: 280 }, () => ({
-      x: Math.random(), y: Math.random(),
-      r: Math.random() * 1.2 + 0.2,
-      t: Math.random() * Math.PI * 2,
-      s: Math.random() * 0.005 + 0.002,
-    }));
+    const stars = Array.from({ length: 220 }, () => {
+      const bright = Math.random() > 0.92;
+      return {
+        x: Math.random(), y: Math.random(),
+        r: bright ? Math.random() * 1.8 + 0.8 : Math.random() * 1.1 + 0.15,
+        t: Math.random() * Math.PI * 2,
+        s: Math.random() * 0.004 + 0.001,
+        a: bright ? Math.random() * 0.55 + 0.35 : Math.random() * 0.28 + 0.08,
+        glow: bright,
+      };
+    });
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       stars.forEach(s => {
         s.t += s.s;
-        const op = Math.max(0, 0.08 + Math.sin(s.t) * 0.16);
+        const twinkle = s.a + Math.sin(s.t) * (s.glow ? 0.12 : 0.05);
+        const x = s.x * canvas.width;
+        const y = s.y * canvas.height;
+        if (s.glow) {
+          ctx.beginPath();
+          ctx.arc(x, y, s.r * 4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(140,190,255,${twinkle * 0.06})`;
+          ctx.fill();
+        }
         ctx.beginPath();
-        ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${op})`;
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${twinkle})`;
         ctx.fill();
       });
       raf = requestAnimationFrame(draw);
@@ -65,7 +80,7 @@ function useReveal(deps = []) {
   }, deps);
 }
 
-const R = (delay = 0) => ({
+const Rv = (delay = 0) => ({
   className: "reveal",
   style: {
     opacity: 0,
@@ -100,19 +115,18 @@ const Homepage = ({ onGetStarted }) => {
     <div style={{
       backgroundColor: "#000",
       color: "#fff",
-      fontFamily: "'Inter','Helvetica Neue',Arial,sans-serif",
+      fontFamily: "'Jost','Helvetica Neue',Arial,sans-serif",
       overflowX: "hidden",
       position: "relative",
     }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@200;300;400;500;600;700&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
 
         @keyframes heroTagUp  { from{opacity:0;transform:translateY(16px);}  to{opacity:1;transform:translateY(0);} }
         @keyframes heroH1Up   { from{opacity:0;transform:translateY(28px);}  to{opacity:1;transform:translateY(0);} }
         @keyframes heroFadeIn { from{opacity:0;}                              to{opacity:1;} }
-        @keyframes glowPulse  { 0%,100%{text-shadow:0 0 30px rgba(255,221,89,0.35);} 50%{text-shadow:0 0 60px rgba(255,221,89,0.7),0 0 110px rgba(255,221,89,0.2);} }
         @keyframes spin       { to{transform:rotate(360deg);} }
         @keyframes badgePulse { 0%,100%{opacity:0.7;} 50%{opacity:1;} }
         @keyframes rippleOut  { 0%{transform:translate(-50%,-50%) scale(1);opacity:.35;} 100%{transform:translate(-50%,-50%) scale(2.8);opacity:0;} }
@@ -125,52 +139,80 @@ const Homepage = ({ onGetStarted }) => {
 
         .btn-primary {
           display: inline-block;
-          background: linear-gradient(135deg, #ffdd59, #f5c518);
-          color: #000; border: none;
-          padding: 15px 48px; border-radius: 4px;
-          font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
-          cursor: pointer; box-shadow: 0 0 36px rgba(255,221,89,0.45);
-          transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
-          font-family: 'Orbitron', sans-serif; user-select: none; white-space: nowrap;
+          background: transparent;
+          color: rgba(255,255,255,0.85);
+          border: 1px solid rgba(255,255,255,0.28);
+          padding: 14px 52px;
+          border-radius: 2px;
+          font-size: 10px;
+          font-weight: 400;
+          letter-spacing: 0.25em;
+          text-transform: uppercase;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          font-family: 'Jost', sans-serif;
+          user-select: none;
+          white-space: nowrap;
         }
-        .btn-primary:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 70px rgba(255,221,89,0.75); }
+        .btn-primary:hover {
+          background: rgba(255,255,255,0.07);
+          border-color: rgba(255,255,255,0.55);
+          color: #fff;
+          transform: translateY(-2px);
+        }
 
         .btn-secondary {
-          display: inline-block; background: transparent; color: #9ca3af;
-          border: 1px solid rgba(255,255,255,0.18);
-          padding: 14px 32px; border-radius: 4px;
-          font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-          cursor: pointer; backdrop-filter: blur(10px);
+          display: inline-block;
+          background: transparent;
+          color: rgba(255,255,255,0.4);
+          border: 1px solid rgba(255,255,255,0.12);
+          padding: 14px 32px;
+          border-radius: 2px;
+          font-size: 10px;
+          font-weight: 400;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          cursor: pointer;
           transition: all 0.26s ease;
-          font-family: 'Orbitron', sans-serif; user-select: none;
+          font-family: 'Jost', sans-serif;
+          user-select: none;
         }
-        .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.35); color: #fff; transform: translateY(-2px); }
+        .btn-secondary:hover {
+          background: rgba(255,255,255,0.05);
+          border-color: rgba(255,255,255,0.3);
+          color: rgba(255,255,255,0.8);
+          transform: translateY(-2px);
+        }
 
         .text-link {
-          display: inline-flex; align-items: center; gap: 8px;
-          color: #ffdd59; font-size: 11px; letter-spacing: 0.12em;
-          cursor: pointer; font-weight: 700; transition: opacity 0.2s;
-          font-family: 'Orbitron', sans-serif; user-select: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: rgba(255,255,255,0.45);
+          font-size: 10px;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          cursor: pointer;
+          font-weight: 400;
+          transition: color 0.2s;
+          font-family: 'Jost', sans-serif;
+          user-select: none;
         }
-        .text-link:hover { opacity: 0.65; }
+        .text-link:hover { color: rgba(255,255,255,0.85); }
 
         .news-card { transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), border-color 0.3s, box-shadow 0.3s !important; }
-        .news-card:hover { transform: translateY(-7px) !important; border-color: rgba(255,221,89,0.35) !important; box-shadow: 0 0 40px rgba(255,221,89,0.1) !important; }
-
-        .img-card { transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s, border-color 0.35s !important; }
-        .img-card:hover { transform: translateY(-5px) scale(1.012) !important; box-shadow: 0 0 50px rgba(255,221,89,0.22) !important; border-color: rgba(255,221,89,0.4) !important; }
+        .news-card:hover { transform: translateY(-7px) !important; border-color: rgba(255,255,255,0.12) !important; box-shadow: 0 20px 60px rgba(0,0,0,0.5) !important; }
 
         ::-webkit-scrollbar { width: 3px; }
         ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,221,89,0.22); border-radius: 2px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
 
         @media (max-width: 900px) {
-          .hero-grid { grid-template-columns: 1fr !important; }
-          .hero-earth { height: 60vw !important; min-height: 300px !important; display: block !important; }
           .two-col  { grid-template-columns: 1fr !important; gap: 48px !important; }
           .three-col{ grid-template-columns: 1fr !important; }
           .four-col { grid-template-columns: 1fr 1fr !important; }
           .page-pad { padding-left: 24px !important; padding-right: 24px !important; }
+          .hero-text { padding: 100px 24px 60px !important; }
         }
         @media (max-width: 600px) {
           .four-col { grid-template-columns: 1fr !important; }
@@ -181,242 +223,350 @@ const Homepage = ({ onGetStarted }) => {
       <StarfieldCanvas />
 
       {/* ════════════════════════════════════════════════
-          HERO — SpaceX style with canvas rotating Earth
+          HERO — Full screen video background
           ════════════════════════════════════════════════ */}
       <section style={{
-        position: "relative", zIndex: 10,
-        minHeight: "100vh",
-        display: "grid",
-        gridTemplateColumns: "55% 45%",
-        overflow: "hidden",
-      }} className="hero-grid">
+        position:   "relative",
+        zIndex:     10,
+        minHeight:  "100vh",
+        overflow:   "hidden",
+        display:    "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}>
 
-        {/* LEFT — text */}
+        {/* Video background */}
+        <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+          <RotatingEarth />
+        </div>
+
+        {/* Dark overlay for better text legibility */}
         <div style={{
-          position: "relative", zIndex: 10,
-          display: "flex", flexDirection: "column", justifyContent: "center",
-          padding: "120px 0 80px 72px",
+          position: "absolute",
+          inset: 0,
+          zIndex: 1,
+          background: "linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.55) 100%)",
+          pointerEvents: "none",
+        }} />
+
+        {/* Text content — centered */}
+        <div className="hero-text" style={{
+          position:   "relative",
+          zIndex:     10,
+          padding:    "120px 48px 80px",
+          maxWidth:   760,
+          width:      "100%",
+          textAlign:  "center",
+          margin:     "0 auto",
         }}>
-          <div className="hero-tag" style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
-            <div style={{ width: 32, height: 1, background: "#ffdd59" }} />
-            <span style={{ color: "#ffdd59", fontSize: 9, letterSpacing: "0.3em", fontWeight: 700, fontFamily: "'Orbitron',sans-serif" }}>
-              ORBITAL AWARENESS PLATFORM
+
+          {/* Eyebrow */}
+          <div className="hero-tag" style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 14,
+            marginBottom: 32,
+          }}>
+            <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.25)" }} />
+            <span style={{
+              color: "rgba(255,255,255,0.45)",
+              fontSize: 9,
+              letterSpacing: "0.35em",
+              fontWeight: 400,
+              fontFamily: "'Jost',sans-serif",
+              textTransform: "uppercase",
+            }}>
+              Orbital Awareness Platform
             </span>
+            <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.25)" }} />
           </div>
 
-          <h1 className="hero-h1" style={{
-            fontSize: "clamp(42px, 5.5vw, 88px)",
-            fontWeight: 900, lineHeight: 1.0,
-            letterSpacing: "-0.04em", marginBottom: 28,
-            fontFamily: "'Space Grotesk','Inter',sans-serif", color: "#ffffff",
-          }}>
-            Monitoring<br />Earth's<br />
-            <span style={{
-              background: "linear-gradient(135deg,#ffdd59,#f5c518)",
-              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-              animation: "glowPulse 4s ease 1.2s infinite",
-            }}>
+          {/* H1 */}
+          <h1
+            className="hero-h1"
+            style={{
+              fontSize: "clamp(40px, 5.5vw, 80px)",
+              fontWeight: 300,
+              lineHeight: 1.06,
+              letterSpacing: "-0.01em",
+              marginBottom: 32,
+              fontFamily: "'Cormorant Garamond', serif",
+              color: "#ffffff",
+            }}
+          >
+            Monitoring Earth's
+            <br />
+            <span style={{ fontStyle: "italic", color: "rgba(255,255,255,0.78)", fontWeight: 300 }}>
               Orbital Space
             </span>
           </h1>
 
-          <p className="hero-sub" style={{ color: "#6b7280", fontSize: 14, lineHeight: 1.9, maxWidth: 380, marginBottom: 12, fontWeight: 400 }}>
-            AI-powered visualization of Earth's debris environment. Explore collision risks, orbital congestion, and space sustainability.
-          </p>
-          <p className="hero-sub" style={{ color: "#374151", fontSize: 10, marginBottom: 48, letterSpacing: "0.04em" }}>
-            Data: Space-Track.org · NASA ODPO · ESA · Educational use
+          {/* Subtext */}
+          <p
+            className="hero-sub"
+            style={{
+              color: "rgba(255,255,255,0.48)",
+              fontSize: 15,
+              lineHeight: 1.9,
+              maxWidth: 520,
+              margin: "0 auto 36px",
+              fontWeight: 300,
+              letterSpacing: "0.01em",
+              fontFamily: "'Jost', sans-serif",
+            }}
+          >
+            An AI-powered orbital awareness platform designed to visualize
+            space debris, monitor collision risks, and explore the growing
+            challenges of orbital congestion around Earth.
           </p>
 
-          <div className="hero-cta" style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-            <span className="btn-primary" onClick={onGetStarted}>GET STARTED</span>
-            <span className="btn-secondary" onClick={() => navigate("/awareness")}>LEARN MORE</span>
+          {/* CTA */}
+          <div className="hero-cta" style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+            <span className="btn-primary" onClick={onGetStarted}>Get Started</span>
           </div>
 
-          <div className="hero-stat" style={{ display: "flex", gap: 40, marginTop: 56, paddingTop: 28, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+          {/* Stats */}
+          <div className="hero-stat" style={{
+            display:        "flex",
+            gap:            48,
+            marginTop:      56,
+            paddingTop:     28,
+            borderTop:      "1px solid rgba(255,255,255,0.07)",
+            justifyContent: "center",
+          }}>
             {[
               { v: "28,804", l: "Tracked Objects"    },
               { v: "162K+",  l: "Conjunction Events"  },
               { v: "130M+",  l: "Est. Fragments"      },
             ].map((s, i) => (
-              <div key={i}>
-                <div style={{ fontSize: 22, fontWeight: 800, color: "#ffdd59", marginBottom: 4, fontFamily: "'Space Grotesk',sans-serif" }}>{s.v}</div>
-                <div style={{ fontSize: 9, color: "#374151", letterSpacing: "0.12em" }}>{s.l}</div>
+              <div key={i} style={{ textAlign: "center" }}>
+                <div style={{
+                  fontSize: 26,
+                  fontWeight: 400,
+                  color: "rgba(255,255,255,0.85)",
+                  marginBottom: 6,
+                  fontFamily: "'Cormorant Garamond', serif",
+                  letterSpacing: "0.02em",
+                }}>{s.v}</div>
+                <div style={{
+                  fontSize: 9,
+                  color: "rgba(255,255,255,0.28)",
+                  letterSpacing: "0.22em",
+                  textTransform: "uppercase",
+                  fontFamily: "'Jost', sans-serif",
+                  fontWeight: 300,
+                }}>{s.l}</div>
               </div>
             ))}
-          </div>
-        </div>
-
-        {/* RIGHT — Canvas rotating Earth, SpaceX style */}
-        <div className="hero-earth" style={{ position: "relative", overflow: "hidden" }}>
-
-          {/* Left fade — blends into text */}
-          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "25%", zIndex: 5, pointerEvents: "none", background: "linear-gradient(to right, #000 0%, transparent 100%)" }} />
-          {/* Top fade */}
-          <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "12%", zIndex: 5, pointerEvents: "none", background: "linear-gradient(to bottom, #000 0%, transparent 100%)" }} />
-          {/* Bottom fade */}
-          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "12%", zIndex: 5, pointerEvents: "none", background: "linear-gradient(to top, #000 0%, transparent 100%)" }} />
-
-          {/* Canvas rotating Earth — fills entire right half */}
-          <div style={{ position: "absolute", inset: 0, zIndex: 1 }}>
-            <RotatingEarth />
           </div>
         </div>
       </section>
 
       {/* ════════ DIVIDER ════════ */}
-      <div style={{ height: 1, background: "rgba(255,221,89,0.07)", margin: "0 72px", position: "relative", zIndex: 10 }} />
+      <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
       {/* ════════════════════════════════════════════════
           OUR MISSION
           ════════════════════════════════════════════════ */}
-      <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "120px 72px", maxWidth: 1200, margin: "0 auto" }}>
-        <div className="two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }}>
-          <div {...R(0)}>
-            <div style={{ width: 36, height: 1, background: "#ffdd59", marginBottom: 18 }} />
-            <p style={{ color: "#ffdd59", fontSize: 9, letterSpacing: "0.28em", marginBottom: 16, fontWeight: 700, fontFamily: "'Orbitron',sans-serif" }}>OUR MISSION</p>
-            <h2 style={{ fontSize: "clamp(24px,2.8vw,44px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 22, letterSpacing: "-0.02em", color: "#fff" }}>
-              Safeguarding<br />Earth's Orbital<br /><span style={{ color: "#ffdd59" }}>Environment</span>
+      <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "clamp(90px,10vw,120px) clamp(24px,5vw,60px)", minHeight: "90vh", display: "flex", alignItems: "center" }}>
+        <MissionVideo />
+
+        <div className="two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0, alignItems: "center", width: "100%" }}>
+          
+          <div {...Rv(0)} style={{ ...Rv(0).style, position: "relative", zIndex: 10, maxWidth: 700 }}>
+            
+            <div style={{ width: 34, height: 1, background: "rgba(255,255,255,0.22)", marginBottom: 24 }} />
+
+            <p style={{ color: "rgba(255,255,255,0.34)", fontSize: 10, letterSpacing: "0.32em", marginBottom: 22, fontWeight: 400, fontFamily: "'Jost',sans-serif", textTransform: "uppercase" }}>
+              Our Mission
+            </p>
+
+            <h2 style={{ fontSize: "clamp(42px,5vw,72px)", fontWeight: 300, lineHeight: 1.02, marginBottom: 34, letterSpacing: "-0.03em", color: "#fff", fontFamily: "'Cormorant Garamond', serif" }}>
+              Safeguarding<br />
+              Earth's Orbital<br />
+              <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.72)" }}>
+                Environment
+              </em>
             </h2>
-            <p style={{ color: "#6b7280", fontSize: 14, lineHeight: 1.88, marginBottom: 32 }}>
+
+            <p style={{ color: "rgba(255,255,255,0.68)", fontSize: "clamp(15px,1.3vw,17px)", lineHeight: 2, marginBottom: 40, fontFamily: "'Jost',sans-serif", fontWeight: 400, maxWidth: 700 }}>
               As space debris continues to grow, our platform provides an accessible, dataset-driven environment where students, researchers, and educators can explore orbital patterns, visualize debris distribution, and analyze potential collision risks.
             </p>
-            <span className="text-link" onClick={() => navigate("/mission")}>EXPLORE MISSION <span>→</span></span>
+
+            <span className="text-link" onClick={() => navigate("/mission")}>
+              Explore Mission <span>→</span>
+            </span>
+
           </div>
-          <div {...R(0.15)}>
-            <div className="img-card" style={{ borderRadius: 18, overflow: "hidden", aspectRatio: "4/3", position: "relative", border: "1px solid rgba(255,221,89,0.10)" }}>
-              <img src="/images/Our_Mission.png" alt="Our Mission"
-                style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.82, display: "block" }}
-                onError={e => { e.target.style.display = "none"; }} />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top,#000 0%,transparent 40%),linear-gradient(to bottom,#000 0%,transparent 22%),linear-gradient(to right,#000 0%,transparent 22%),linear-gradient(to left,#000 0%,transparent 22%)", pointerEvents: "none" }} />
-            </div>
-          </div>
+
+          <div {...Rv(0.15)} />
+
         </div>
       </section>
 
-      <div style={{ height: 1, background: "rgba(255,221,89,0.07)", margin: "0 72px", position: "relative", zIndex: 10 }} />
+      <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
       {/* ════════════════════════════════════════════════
           GLOBAL AWARENESS
           ════════════════════════════════════════════════ */}
-      <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "120px 72px", maxWidth: 1200, margin: "0 auto" }}>
-        <div className="two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }}>
-          <div {...R(0)}>
-            <div className="img-card" style={{ borderRadius: 18, overflow: "hidden", aspectRatio: "4/3", position: "relative", border: "1px solid rgba(255,221,89,0.10)" }}>
-              <img src="/images/satellite-wireframe.png" alt="Global Awareness"
-                style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.82, display: "block" }}
-                onError={e => { e.target.style.display = "none"; }} />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top,#000 0%,transparent 40%),linear-gradient(to bottom,#000 0%,transparent 22%),linear-gradient(to right,#000 0%,transparent 22%),linear-gradient(to left,#000 0%,transparent 22%)", pointerEvents: "none" }} />
-            </div>
-          </div>
-          <div {...R(0.15)}>
-            <div style={{ width: 36, height: 1, background: "#ffdd59", marginBottom: 18 }} />
-            <p style={{ color: "#ffdd59", fontSize: 9, letterSpacing: "0.28em", marginBottom: 16, fontWeight: 700, fontFamily: "'Orbitron',sans-serif" }}>GLOBAL AWARENESS</p>
-            <h2 style={{ fontSize: "clamp(24px,2.8vw,44px)", fontWeight: 800, lineHeight: 1.1, marginBottom: 22, letterSpacing: "-0.02em", color: "#fff" }}>
-              Dataset-Driven<br />Analysis of<br /><span style={{ color: "#ffdd59" }}>Orbital Space</span>
+     <section className="page-pad" style={{ position: "relative", overflow: "hidden", zIndex: 10, padding: "120px 72px", minHeight: "90vh", display: "flex", alignItems: "center" }}>
+
+        <AwarenessVideo />
+
+        <div className="two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center", width: "100%" }}>
+
+          <div
+            {...Rv(0.15)}
+            style={{
+              ...Rv(0.15).style,
+              position: "relative",
+              zIndex: 10,
+              maxWidth: 620,
+            }}
+          >
+
+            <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.2)", marginBottom: 20 }} />
+
+            <p style={{ color: "rgba(255,255,255,0.38)", fontSize: 9, letterSpacing: "0.3em", marginBottom: 18, fontWeight: 400, fontFamily: "'Jost',sans-serif", textTransform: "uppercase" }}>
+              Global Awareness
+            </p>
+
+            <h2 style={{ fontSize: "clamp(42px,5vw,72px)", fontWeight: 300, lineHeight: 1.02, marginBottom: 28, letterSpacing: "-0.02em", color: "#fff", fontFamily: "'Cormorant Garamond', serif" }}>
+              Dataset-Driven<br />
+              Analysis of<br />
+              <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.72)" }}>
+                Orbital Space
+              </em>
             </h2>
-            <p style={{ color: "#6b7280", fontSize: 14, lineHeight: 1.88, marginBottom: 32 }}>
+
+            <p style={{ color: "rgba(255,255,255,0.72)", fontSize: 15, lineHeight: 2, marginBottom: 32, fontFamily: "'Jost',sans-serif", fontWeight: 400 }}>
               A simulation-based platform for exploring Earth's orbital environment — enabling users to visualize debris distribution, understand collision risk dynamics, and engage with AI-assisted analysis.
             </p>
-            <span className="text-link" onClick={() => navigate("/awareness")}>VIEW AWARENESS MODULE <span>→</span></span>
-          </div>
-        </div>
-      </section>
 
-      <div style={{ height: 1, background: "rgba(255,221,89,0.07)", margin: "0 72px", position: "relative", zIndex: 10 }} />
+            <span className="text-link" onClick={() => navigate("/awareness")}>
+              View Awareness Module <span>→</span>
+            </span>
+
+          </div>
+
+        </div>
+
+      </section>
+      <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
       {/* ════════════════════════════════════════════════
-          HOW IT WORKS
-          ════════════════════════════════════════════════ */}
-      <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "112px 72px", background: "rgba(255,221,89,0.012)", borderTop: "1px solid rgba(255,221,89,0.07)", borderBottom: "1px solid rgba(255,221,89,0.07)" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <div {...R(0)} style={{ ...R(0).style, textAlign: "center", marginBottom: 72 }}>
-            <div style={{ width: 36, height: 1, background: "#ffdd59", margin: "0 auto 18px" }} />
-            <p style={{ color: "#ffdd59", fontSize: 9, letterSpacing: "0.28em", marginBottom: 14, fontWeight: 700, fontFamily: "'Orbitron',sans-serif" }}>HOW IT WORKS</p>
-            <h2 style={{ fontSize: "clamp(24px,2.8vw,44px)", fontWeight: 800, letterSpacing: "-0.02em", color: "#fff" }}>From Data to Decision</h2>
-          </div>
-          <div className="three-col" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 0 }}>
-            {[
-              { num: "01", title: "Data Collection", desc: "Orbital parameters from Space-Track TLE datasets — altitude, velocity, inclination, and proximity features for 28,804 tracked objects." },
-              { num: "02", title: "AI Prediction",   desc: "Logistic Regression and LLM-based classifiers analyze orbital data to estimate collision probability and identify debris behavior patterns." },
-              { num: "03", title: "Exploration",     desc: "Explore 3D orbital visualizations, view AI prediction results, simulate collision avoidance scenarios, and access educational modules." },
-            ].map((step, i) => (
-              <div key={i} {...R(i * 0.12)} style={{ ...R(i * 0.12).style, padding: "40px 44px", borderLeft: i > 0 ? "1px solid rgba(255,221,89,0.07)" : "none" }}>
-                <div style={{ fontSize: 38, fontWeight: 900, color: "rgba(255,221,89,0.08)", marginBottom: 20, fontFamily: "'Space Grotesk',sans-serif" }}>{step.num}</div>
-                <h3 style={{ color: "#fff", fontSize: 15, fontWeight: 700, marginBottom: 14 }}>{step.title}</h3>
-                <p style={{ color: "#6b7280", fontSize: 13, lineHeight: 1.85 }}>{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+    HOW IT WORKS
+    ════════════════════════════════════════════════ */}
+    <section className="page-pad" style={{ position: "relative", overflow: "hidden", zIndex: 10, padding: "140px 72px", background: "radial-gradient(circle at center, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.012) 40%, transparent 75%)", borderTop: "1px solid rgba(255,255,255,0.04)", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
 
+      <div style={{ maxWidth: 1250, margin: "0 auto" }}>
+        
+        <div {...Rv(0)} style={{ ...Rv(0).style, textAlign: "center", marginBottom: 110 }}>
+          <div style={{ width: 34, height: 1, background: "rgba(255,255,255,0.2)", margin: "0 auto 24px" }} />
+          <p style={{ color: "rgba(255,255,255,0.34)", fontSize: 9, letterSpacing: "0.32em", marginBottom: 18, fontWeight: 400, fontFamily: "'Jost',sans-serif", textTransform: "uppercase" }}>How It Works</p>
+          <h2 style={{ fontSize: "clamp(48px,5vw,72px)", fontWeight: 300, lineHeight: 1.05, letterSpacing: "-0.02em", color: "#fff", fontFamily: "'Cormorant Garamond', serif" }}>From Data to <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.62)" }}>Decision</em></h2>
+        </div>
+
+        <div className="three-col" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 0 }}>
+          {[
+            { num: "01", title: "Data Collection", desc: "Orbital parameters from Space-Track TLE datasets — altitude, velocity, inclination, and proximity features for 28,804 tracked objects." },
+            { num: "02", title: "AI Prediction", desc: "Logistic Regression and LLM-based classifiers analyze orbital data to estimate collision probability and identify debris behavior patterns." },
+            { num: "03", title: "Exploration", desc: "Explore 3D orbital visualizations, view AI prediction results, simulate collision avoidance scenarios, and access educational modules." },
+          ].map((step, i) => (
+            
+            <div key={i} {...Rv(i * 0.12)} style={{ ...Rv(i * 0.12).style, position: "relative", padding: "92px 48px 56px", borderLeft: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none", transition: "all 0.45s ease", backdropFilter: "blur(2px)" }}>
+              
+              <div style={{ position: "absolute", top: -15, left: 0, fontSize: 96, fontWeight: 300, color: "rgba(255,255,255,0.08)", textShadow: "0 0 30px rgba(255,255,255,0.04)", lineHeight: 1, fontFamily: "'Cormorant Garamond', serif", pointerEvents: "none", zIndex: 0 }}>
+                {step.num}
+              </div>
+
+              <h3 style={{ color: "rgba(255,255,255,0.92)", fontSize: 16, fontWeight: 400, marginBottom: 20, letterSpacing: "0.02em", fontFamily: "'Jost',sans-serif", position: "relative", zIndex: 2 }}>
+                {step.title}
+              </h3>
+
+              <p style={{ color: "rgba(255,255,255,0.42)", fontSize: 14, lineHeight: 2, fontFamily: "'Jost',sans-serif", fontWeight: 300, position: "relative", zIndex: 2 }}>
+                {step.desc}
+              </p>
+
+            </div>
+
+          ))}
+        </div>
+
+      </div>
+
+    </section>
+    
       {/* ════════════════════════════════════════════════
           LATEST SPACE NEWS
           ════════════════════════════════════════════════ */}
-      <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "120px 72px", maxWidth: 1200, margin: "0 auto" }}>
-        <div {...R(0)} style={{ ...R(0).style, textAlign: "center", marginBottom: 72 }}>
-          <div style={{ width: 36, height: 1, background: "#ffdd59", margin: "0 auto 18px" }} />
-          <p style={{ color: "#ffdd59", fontSize: 9, letterSpacing: "0.28em", marginBottom: 14, fontWeight: 700, fontFamily: "'Orbitron',sans-serif" }}>LIVE FEED</p>
-          <h2 style={{ fontSize: "clamp(24px,2.8vw,44px)", fontWeight: 800, letterSpacing: "-0.02em", color: "#fff", marginBottom: 10 }}>
-            Latest Space <span style={{ color: "#ffdd59" }}>News</span>
+      <section className="page-pad" style={{ position: "relative", zIndex: 10,padding: "80px 48px 56px", maxWidth: 1700, margin: "0 auto" }}>
+        <div {...Rv(0)} style={{ ...Rv(0).style, textAlign: "center", marginBottom: 72 }}>
+          <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.2)", margin: "0 auto 20px" }} />
+          <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 9, letterSpacing: "0.3em", marginBottom: 16, fontWeight: 400, fontFamily: "'Jost',sans-serif", textTransform: "uppercase" }}>Live Feed</p>
+          <h2 style={{ fontSize: "clamp(48px,5vw,72px)", fontWeight: 300, letterSpacing: "-0.01em", color: "#fff", fontFamily: "'Cormorant Garamond', serif", marginBottom: 10 }}>
+            Latest Space <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.55)" }}>News</em>
           </h2>
-          <p style={{ color: "#4b5563", fontSize: 12 }}>Spaceflight News API · updated on every visit</p>
         </div>
 
         {newsLoading && (
-          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "60px 0", color: "#4b5563" }}>
-            <div style={{ width: 18, height: 18, border: "2px solid #1a1a1a", borderTopColor: "#ffdd59", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-            <span style={{ fontSize: 12 }}>Fetching latest news...</span>
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "60px 0", color: "rgba(255,255,255,0.25)" }}>
+            <div style={{ width: 16, height: 16, border: "1px solid rgba(255,255,255,0.08)", borderTopColor: "rgba(255,255,255,0.5)", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+            <span style={{ fontSize: 11, fontFamily: "'Jost',sans-serif", fontWeight: 300, letterSpacing: "0.1em" }}>Fetching latest news...</span>
           </div>
         )}
         {newsError && (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#4b5563", fontSize: 12 }}>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "rgba(255,255,255,0.2)", fontSize: 22, fontFamily: "'Jost',sans-serif" }}>
             Could not load news. Please check your connection.
           </div>
         )}
 
         {!newsLoading && !newsError && news.length > 0 && (
-          <div className="four-col" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 22 }}>
+          <div className="four-col" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 20 }}>
             {news.map((article, i) => (
               <div key={article.id}
                 className="reveal news-card"
                 style={{
                   opacity: 0, transform: "translateY(36px)",
                   transition: `opacity 0.85s ease ${i * 0.1}s, transform 0.85s ease ${i * 0.1}s`,
-                  background: "linear-gradient(135deg,rgba(255,255,255,0.03) 0%,rgba(0,0,0,0) 100%)",
-                  border: "1px solid rgba(255,221,89,0.09)",
-                  borderRadius: 16, overflow: "hidden",
-                  cursor: "pointer", display: "flex", flexDirection: "column",
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  borderRadius: 4,
+                  overflow: "hidden",
+                  cursor: "pointer",
+                  display: "flex",
+                  flexDirection: "column",
                 }}
                 onClick={() => window.open(article.url, "_blank")}
               >
                 {article.image_url && (
                   <div style={{ height: 148, overflow: "hidden", position: "relative", flexShrink: 0 }}>
                     <img src={article.image_url} alt={article.title}
-                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transition: "transform 0.4s ease" }}
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transition: "transform 0.5s ease" }}
                       onError={e => { e.target.parentElement.style.display = "none"; }}
                       onMouseEnter={e => { e.target.style.transform = "scale(1.06)"; }}
                       onMouseLeave={e => { e.target.style.transform = "scale(1)"; }} />
-                    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top,rgba(0,0,0,0.65),transparent)", pointerEvents: "none" }} />
+                    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top,rgba(0,0,0,0.7),transparent)", pointerEvents: "none" }} />
                   </div>
                 )}
                 <div style={{ padding: "20px 22px", flex: 1, display: "flex", flexDirection: "column" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                    <span style={{ color: "#ffdd59", fontSize: 8, letterSpacing: "0.18em", fontWeight: 700 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                    <span style={{ color: "rgba(255,255,255,0.28)", fontSize: 10, letterSpacing: "0.2em", fontWeight: 400, fontFamily: "'Jost',sans-serif", textTransform: "uppercase" }}>
                       {article.news_site?.toUpperCase() || "SPACE NEWS"}
                     </span>
-                    <span style={{ color: "#374151", fontSize: 10 }}>
+                    <span style={{ color: "rgba(255,255,255,0.18)", fontSize: 10, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
                       {new Date(article.published_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                     </span>
                   </div>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, color: "#e4e4e7", lineHeight: 1.55, marginBottom: 10, flex: 1 }}>
+                  <h3 style={{ fontSize: 14, fontWeight: 400, color: "rgba(255,255,255,0.9)", lineHeight: 1.55, marginBottom: 10, flex: 1, fontFamily: "'Cormorant Garamond', serif" }}>
                     {article.title}
                   </h3>
-                  <p style={{ fontSize: 11, color: "#6b7280", lineHeight: 1.75, marginBottom: 16, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                  <p style={{ fontSize: 13, color: "rgba(255,255,255,0.28)", lineHeight: 1.8, marginBottom: 16, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
                     {article.summary}
                   </p>
-                  <div style={{ color: "#ffdd59", fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", fontFamily: "'Orbitron',sans-serif" }}>
-                    READ ARTICLE →
+                  <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 9, fontWeight: 400, letterSpacing: "0.18em", fontFamily: "'Jost',sans-serif", textTransform: "uppercase", transition: "color 0.2s" }}>
+                    Read Article →
                   </div>
                 </div>
               </div>
@@ -425,38 +575,37 @@ const Homepage = ({ onGetStarted }) => {
         )}
 
         {!newsLoading && !newsError && news.length === 0 && (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#4b5563", fontSize: 12 }}>No articles found.</div>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "rgba(255,255,255,0.2)", fontSize: 12, fontFamily: "'Jost',sans-serif" }}>No articles found.</div>
         )}
       </section>
 
-      <div style={{ height: 1, background: "rgba(255,221,89,0.07)", margin: "0 72px", position: "relative", zIndex: 10 }} />
+      <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
       {/* ════════════════════════════════════════════════
           FINAL CTA
           ════════════════════════════════════════════════ */}
       <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "148px 72px", textAlign: "center", overflow: "hidden" }}>
         {[1, 2, 3].map(i => (
-          <div key={i} style={{ position: "absolute", top: "50%", left: "50%", width: `${i * 260}px`, height: `${i * 260}px`, borderRadius: "50%", border: "1px solid rgba(255,221,89,0.05)", animation: `rippleOut ${i * 1.6 + 0.8}s ease-out ${i * 0.4}s infinite`, pointerEvents: "none" }} />
+          <div key={i} style={{ position: "absolute", top: "50%", left: "50%", width: `${i * 260}px`, height: `${i * 260}px`, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.07)", animation: `rippleOut ${i * 1.6 + 0.8}s ease-out ${i * 0.4}s infinite`, pointerEvents: "none" }} />
         ))}
-        <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 600, height: 600, background: "radial-gradient(circle,rgba(255,221,89,0.04) 0%,transparent 65%)", borderRadius: "50%", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 600, height: 600, background: "radial-gradient(circle,rgba(255,255,255,0.02) 0%,transparent 70%)", borderRadius: "50%", pointerEvents: "none" }} />
 
-        <div {...R(0)} style={{ ...R(0).style, position: "relative", zIndex: 1 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(255,221,89,0.08)", border: "1px solid rgba(255,221,89,0.20)", borderRadius: 100, padding: "6px 18px", marginBottom: 24 }}>
-            <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#ffdd59", animation: "badgePulse 2s ease infinite" }} />
-            <span style={{ fontFamily: "'Orbitron',sans-serif", color: "#ffdd59", fontSize: 9, fontWeight: 700, letterSpacing: "0.22em" }}>BEGIN EXPLORATION</span>
+        <div {...Rv(0)} style={{ ...Rv(0).style, position: "relative", zIndex: 1 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.04)" }}>
+            <span style={{ fontFamily: "'Jost',sans-serif", color: "rgba(255,255,255,0.4)", fontSize: 9, fontWeight: 400, letterSpacing: "0.28em", textTransform: "uppercase" }}>Begin Exploration</span>
           </div>
-          <h2 style={{ fontSize: "clamp(28px,3.8vw,60px)", fontWeight: 900, lineHeight: 1.08, marginBottom: 20, letterSpacing: "-0.03em", color: "#fff" }}>
+          <h2 style={{ fontSize: "clamp(64px,7vw,110px)", fontWeight: 300, lineHeight: 1.08, marginBottom: 20, letterSpacing: "-0.01em", color: "#fff", fontFamily: "'Cormorant Garamond', serif" }}>
             Explore Beyond<br />
-            <span style={{ background: "linear-gradient(135deg,#ffdd59,#f5c518)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.55)", fontWeight: 300 }}>
               the Atmosphere
-            </span>
+            </em>
           </h2>
-          <p style={{ color: "#6b7280", fontSize: 14, lineHeight: 1.85, maxWidth: 420, margin: "0 auto 48px" }}>
+          <p style={{ color: "rgba(255,255,255,0.52)", fontSize: 14, lineHeight: 1.85, maxWidth: 400, margin: "0 auto 48px", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
             Sign up or log in to access the full orbital visualization dashboard and AI-powered collision prediction analysis.
           </p>
           <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-            <span className="btn-primary" onClick={onGetStarted} style={{ padding: "16px 52px" }}>GET STARTED</span>
-            <span className="btn-secondary" onClick={() => navigate("/awareness")} style={{ padding: "15px 32px" }}>LEARN MORE</span>
+            <span className="btn-primary" onClick={onGetStarted} style={{ padding: "14px 56px" }}>Get Started</span>
+            <span className="btn-secondary" onClick={() => navigate("/awareness")} style={{ padding: "14px 32px" }}>Learn More</span>
           </div>
         </div>
       </section>

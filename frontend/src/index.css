@@ -77,3 +77,16 @@ html, body, #root {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 221, 89, 0.5);
 }
+
+/* ── LIGHT MODE OVERRIDES ── */
+html.light-mode {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Keep images and videos looking normal */
+html.light-mode img,
+html.light-mode video,
+html.light-mode canvas,
+html.light-mode .cesium-widget {
+  filter: invert(1) hue-rotate(180deg);
+}

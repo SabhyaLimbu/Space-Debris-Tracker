@@ -30,6 +30,8 @@ import RiskModule from "./pages/RiskModule";
 import AwarenessModule from "./pages/AwarenessModule";
 import HelpPage from "./pages/HelpPage";
 import Profile from "./pages/Profile";
+import AccessibilityToolbar from "./Components/AccessibilityToolbar";
+
 import "./index.css";
 
 function App() {
@@ -174,6 +176,7 @@ function App() {
           />
         )}
       </div>
+      <AccessibilityToolbar />
       <ScrollToTopButton />
     </Router>
   );
