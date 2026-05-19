@@ -24,9 +24,6 @@ import PrivacyHistory from "./pages/PrivacyHistory";
 import VulnerabilityDisclosure from "./pages/VulnerabilityDisclosure";
 import Security from "./pages/Security";
 import MissionPage from "./pages/MissionPage";
-import MonitoringModule from "./pages/MonitoringModule";
-import DebrisModule from "./pages/DebrisModule";
-import RiskModule from "./pages/RiskModule";
 import AwarenessModule from "./pages/AwarenessModule";
 import HelpPage from "./pages/HelpPage";
 import Profile from "./pages/Profile";
@@ -143,11 +140,9 @@ function App() {
           <Route path="/privacy-history"          element={<PrivacyHistory />} />
           <Route path="/vulnerability-disclosure" element={<VulnerabilityDisclosure />} />
           <Route path="/security"                 element={<Security />} />
-          <Route path="/awareness"                element={<AwarenessModule />} />
+          <Route path="/awareness" element={<AwarenessModule
+           isLoggedIn={isLoggedIn}onRegisterClick={() => setShowRegisterModal(true)}/>} />
           <Route path="/mission"                  element={<MissionPage />} />
-          <Route path="/awareness/monitoring"     element={<MonitoringModule />} />
-          <Route path="/awareness/debris"         element={<DebrisModule />} />
-          <Route path="/awareness/risk"           element={<RiskModule />} />
           <Route path="/help"                     element={<HelpPage />} />
           <Route path="*"                         element={<Navigate to="/" replace />} />
         </Routes>

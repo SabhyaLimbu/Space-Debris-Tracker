@@ -6,10 +6,8 @@ import { useNavigate } from "react-router-dom";
 const SECTIONS = [
   {
     id: "overview",
-    icon: "🌐",
     label: "Overview",
     title: "System Overview",
-    color: "#ffdd59",
     content: [
       {
         heading: "What is Space Debris Tracker?",
@@ -31,10 +29,8 @@ const SECTIONS = [
   },
   {
     id: "dashboard",
-    icon: "🌍",
     label: "Dashboard",
     title: "Dashboard — 3D Globe",
-    color: "#60a5fa",
     content: [
       {
         heading: "What does the globe show?",
@@ -68,10 +64,8 @@ const SECTIONS = [
   },
   {
     id: "objects",
-    icon: "🛰️",
     label: "Objects",
     title: "Objects — Catalog Browser",
-    color: "#a78bfa",
     content: [
       {
         heading: "What is the Objects page?",
@@ -97,10 +91,8 @@ const SECTIONS = [
   },
   {
     id: "collisions",
-    icon: "⚠️",
     label: "Collisions",
     title: "Collisions — Risk Alerts",
-    color: "#ef4444",
     content: [
       {
         heading: "What does the Collisions page show?",
@@ -134,10 +126,8 @@ const SECTIONS = [
   },
   {
     id: "maneuvers",
-    icon: "🚀",
     label: "Maneuvers",
     title: "Maneuvers — CAM Simulator",
-    color: "#f59e0b",
     content: [
       {
         heading: "What is a CAM?",
@@ -167,10 +157,8 @@ const SECTIONS = [
   },
   {
     id: "prediction",
-    icon: "🤖",
     label: "Prediction",
     title: "Prediction — ML Risk Tool",
-    color: "#22c55e",
     content: [
       {
         heading: "What is the Prediction page?",
@@ -196,10 +184,8 @@ const SECTIONS = [
   },
   {
     id: "analytics",
-    icon: "📊",
     label: "Analytics",
     title: "Analytics — Model Performance",
-    color: "#00E5FF",
     content: [
       {
         heading: "What does the Analytics page show?",
@@ -233,10 +219,8 @@ const SECTIONS = [
   },
   {
     id: "detection",
-    icon: "🔍",
     label: "Detection",
     title: "Detection — Historical Classification",
-    color: "#34d399",
     content: [
       {
         heading: "What is the Detection page?",
@@ -258,10 +242,8 @@ const SECTIONS = [
   },
   {
     id: "comparison",
-    icon: "⚖️",
     label: "Comparison",
     title: "Comparison — Side by Side",
-    color: "#fb923c",
     content: [
       {
         heading: "What is the Comparison page?",
@@ -279,10 +261,8 @@ const SECTIONS = [
   },
   {
     id: "reports",
-    icon: "📄",
     label: "Reports",
     title: "Reports — PDF Generator",
-    color: "#9B59B6",
     content: [
       {
         heading: "What does the Reports page do?",
@@ -300,10 +280,8 @@ const SECTIONS = [
   },
   {
     id: "awareness",
-    icon: "🌌",
     label: "Awareness",
     title: "Awareness Module",
-    color: "#f97316",
     content: [
       {
         heading: "What is the Awareness Module?",
@@ -311,11 +289,7 @@ const SECTIONS = [
       },
       {
         heading: "What sections does it cover?",
-        text: "The module has 9 sections:\n• Hero — introduction to the problem\n• Scale — animated stat counters with real data\n• Kessler Syndrome — chain reaction simulation\n• Orbital Zones — LEO, MEO, GEO, HEO explained\n• Debris Cloud — full-width particle visualization\n• Detection — radar animation + ML metrics\n• Mitigation — 4 key strategies\n• Global Guidelines — ESA, NASA, COPUOS, IADC\n• CTA — call to action",
-      },
-      {
-        heading: "What are the sub-pages?",
-        text: "• Monitoring — satellite tracker canvas, debris growth charts, orbit distribution\n• Debris Map — debris field visualization, collision animation, historical events\n• Risk Center — radar animation, risk gauge, PC trend charts, feature importance",
+        text: "The module has 9 sections:\n• Hero — introduction to the problem\n• Scale — animated stat counters with real data\n• Kessler Syndrome — chain reaction simulation\n• Orbital Zones — LEO, MEO, GEO, HEO explained\n• Debris Cloud — full-width particle visualization\n• Detection — radar animation and ML metrics\n• Mitigation — 4 key strategies\n• Global Guidelines — ESA, NASA, COPUOS, IADC\n• CTA — call to action",
       },
       {
         heading: "What is the Kessler Syndrome?",
@@ -325,10 +299,8 @@ const SECTIONS = [
   },
   {
     id: "account",
-    icon: "👤",
     label: "Account",
     title: "Account & Profile",
-    color: "#ec4899",
     content: [
       {
         heading: "How do I register?",
@@ -376,6 +348,7 @@ export default function HelpPage() {
   const [activeSection, setActiveSection] = useState("overview");
   const [openFaq, setOpenFaq] = useState(null);
   const [search, setSearch] = useState("");
+  const [scrollY, setScrollY] = useState(0);
 
   const current = SECTIONS.find(s => s.id === activeSection);
 
@@ -391,170 +364,337 @@ export default function HelpPage() {
     window.scrollTo(0, 0);
   }, [activeSection]);
 
+  useEffect(() => {
+    const onScroll = () => setScrollY(window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const allSections = [...SECTIONS, { id: "faq", label: "FAQ", title: "Frequently Asked Questions" }];
+
   return (
     <div style={{
       backgroundColor: "#000",
       color: "#fff",
       minHeight: "100vh",
-      fontFamily: "'Inter', 'Helvetica Neue', sans-serif",
+      fontFamily: "'Jost', 'Helvetica Neue', sans-serif",
     }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@200;300;400;500;600;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        ::-webkit-scrollbar { width: 4px; }
+        html { scroll-behavior: smooth; }
+
+        ::-webkit-scrollbar { width: 3px; }
         ::-webkit-scrollbar-track { background: #000; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,221,89,0.3); border-radius: 2px; }
-        @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-        .content-animate { animation: fadeIn 0.4s ease both; }
-        @media (max-width: 768px) {
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+        @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes spin   { to { transform: rotate(360deg); } }
+
+        .content-animate { animation: fadeUp 0.45s ease both; }
+
+        .sidebar-link {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 10px 20px;
+          background: transparent;
+          border: none;
+          border-left: 1px solid transparent;
+          color: rgba(255,255,255,0.3);
+          font-size: 11px;
+          font-weight: 300;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          cursor: pointer;
+          font-family: 'Jost', sans-serif;
+          text-align: left;
+          width: 100%;
+          transition: all 0.22s ease;
+        }
+        .sidebar-link:hover {
+          color: rgba(255,255,255,0.75);
+          border-left-color: rgba(255,255,255,0.18);
+        }
+        .sidebar-link.active {
+          color: rgba(255,255,255,0.88);
+          border-left-color: rgba(255,255,255,0.55);
+          background: rgba(255,255,255,0.03);
+        }
+
+        .card {
+          background: rgba(255,255,255,0.02);
+          border: 1px solid rgba(255,255,255,0.06);
+          padding: 28px 30px;
+          transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+        .card:hover {
+          border-color: rgba(255,255,255,0.12);
+          transform: translateX(5px);
+        }
+
+        .faq-card {
+          border: 1px solid rgba(255,255,255,0.06);
+          overflow: hidden;
+          transition: border-color 0.25s;
+        }
+        .faq-card.open {
+          border-color: rgba(255,255,255,0.14);
+        }
+
+        .search-input {
+          width: 100%;
+          padding: 11px 18px;
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.08);
+          color: rgba(255,255,255,0.8);
+          font-size: 12px;
+          font-family: 'Jost', sans-serif;
+          font-weight: 300;
+          letter-spacing: 0.05em;
+          outline: none;
+          transition: border-color 0.25s;
+        }
+        .search-input:focus {
+          border-color: rgba(255,255,255,0.2);
+        }
+        .search-input::placeholder {
+          color: rgba(255,255,255,0.2);
+          letter-spacing: 0.08em;
+        }
+
+        @media (max-width: 820px) {
           .help-layout { flex-direction: column !important; }
-          .help-sidebar { width: 100% !important; position: relative !important; height: auto !important; border-right: none !important; border-bottom: 1px solid rgba(255,221,89,0.1) !important; flex-direction: row !important; flex-wrap: wrap !important; gap: 8px !important; padding: 16px !important; }
-          .help-main { padding: 24px 16px !important; }
+          .help-sidebar {
+            width: 100% !important;
+            position: relative !important;
+            height: auto !important;
+            border-right: none !important;
+            border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            gap: 4px !important;
+            padding: 16px !important;
+          }
+          .sidebar-link { width: auto !important; padding: 8px 14px !important; border-left: none !important; border-bottom: 1px solid transparent !important; }
+          .sidebar-link.active { border-left: none !important; border-bottom-color: rgba(255,255,255,0.55) !important; }
+          .help-main { padding: 32px 20px !important; }
         }
       `}</style>
 
-      {/* ── Top bar ── */}
-      <div style={{
-        borderBottom: "1px solid rgba(255,221,89,0.12)",
-        padding: "16px 32px",
-        display: "flex",
-        alignItems: "center",
+      {/* ── Navbar — matches homepage style ── */}
+      <nav style={{
+        position:       "fixed",
+        top:            0, left: 0, right: 0,
+        zIndex:         1000,
+        background:     scrollY > 40 ? "rgba(0,0,0,0.88)" : "transparent",
+        backdropFilter: scrollY > 40 ? "blur(20px)" : "none",
+        borderBottom:   scrollY > 40 ? "1px solid rgba(255,255,255,0.06)" : "none",
+        transition:     "all 0.4s ease",
+        padding:        "20px 52px",
+        display:        "flex",
         justifyContent: "space-between",
-        background: "rgba(0,0,0,0.9)",
-        backdropFilter: "blur(12px)",
-        position: "sticky",
-        top: 0,
-        zIndex: 100,
+        alignItems:     "center",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <button onClick={() => navigate(-1)}
-            style={{ background: "transparent", border: "1px solid rgba(255,221,89,0.2)", color: "#ffdd59", borderRadius: 6, padding: "7px 14px", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", cursor: "pointer", fontFamily: "inherit" }}>
-            ← BACK
+        {/* Logo */}
+        <span
+          onClick={() => navigate("/")}
+          style={{
+            fontFamily: "'Jost', sans-serif",
+            color: "rgba(255,255,255,0.45)",
+            fontSize: 11,
+            fontWeight: 300,
+            letterSpacing: "0.22em",
+            textTransform: "uppercase",
+            cursor: "pointer",
+            transition: "color 0.2s",
+          }}
+          onMouseEnter={e => e.target.style.color = "rgba(255,255,255,0.85)"}
+          onMouseLeave={e => e.target.style.color = "rgba(255,255,255,0.45)"}
+        >
+          Space Debris Tracker
+        </span>
+
+        {/* Right side */}
+        <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+          <span
+            style={{
+              fontFamily: "'Jost', sans-serif",
+              color: "rgba(255,255,255,0.3)",
+              fontSize: 10,
+              fontWeight: 300,
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+            }}
+          >
+            Help Center
+          </span>
+          <button
+            onClick={() => navigate(-1)}
+            style={{
+              background: "transparent",
+              color: "rgba(255,255,255,0.45)",
+              border: "1px solid rgba(255,255,255,0.12)",
+              padding: "8px 22px",
+              fontSize: 10,
+              fontWeight: 300,
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              cursor: "pointer",
+              fontFamily: "'Jost', sans-serif",
+              transition: "all 0.25s ease",
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.color = "rgba(255,255,255,0.85)";
+              e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)";
+              e.currentTarget.style.background = "rgba(255,255,255,0.04)";
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.color = "rgba(255,255,255,0.45)";
+              e.currentTarget.style.borderColor = "rgba(255,255,255,0.12)";
+              e.currentTarget.style.background = "transparent";
+            }}
+          >
+            Back
           </button>
-          <div>
-            <div style={{ fontFamily: "'Orbitron', sans-serif", color: "#ffdd59", fontSize: 13, fontWeight: 900, letterSpacing: "0.15em" }}>
-              SPACE DEBRIS TRACKER
-            </div>
-            <div style={{ color: "#4b5563", fontSize: 9, letterSpacing: "0.2em", fontFamily: "'Orbitron', sans-serif" }}>
-              HELP CENTER
-            </div>
-          </div>
         </div>
-        <button onClick={() => navigate("/tracking")}
-          style={{ background: "linear-gradient(135deg,#ffdd59,#f59e0b)", color: "#000", border: "none", borderRadius: 6, padding: "8px 18px", fontSize: 10, fontWeight: 900, letterSpacing: "0.1em", cursor: "pointer", fontFamily: "'Orbitron', sans-serif" }}>
-          OPEN TRACKER
-        </button>
-      </div>
+      </nav>
 
       {/* ── Layout ── */}
-      <div className="help-layout" style={{ display: "flex", minHeight: "calc(100vh - 60px)" }}>
+      <div className="help-layout" style={{ display: "flex", minHeight: "100vh", paddingTop: 68 }}>
 
         {/* ── Sidebar ── */}
-        <div className="help-sidebar" style={{
-          width: 220,
-          borderRight: "1px solid rgba(255,221,89,0.08)",
-          padding: "24px 0",
-          position: "sticky",
-          top: 60,
-          height: "calc(100vh - 60px)",
-          overflowY: "auto",
-          flexShrink: 0,
-          display: "flex",
-          flexDirection: "column",
-          gap: 2,
-        }}>
-          <div style={{ padding: "0 16px 12px", color: "#374151", fontSize: 9, letterSpacing: "0.2em", fontFamily: "'Orbitron', sans-serif", fontWeight: 700 }}>
-            SECTIONS
+        <div
+          className="help-sidebar"
+          style={{
+            width: 230,
+            borderRight: "1px solid rgba(255,255,255,0.05)",
+            paddingTop: 48,
+            paddingBottom: 32,
+            position: "sticky",
+            top: 68,
+            height: "calc(100vh - 68px)",
+            overflowY: "auto",
+            flexShrink: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+          }}
+        >
+          <div style={{
+            padding: "0 20px 16px",
+            color: "rgba(255,255,255,0.18)",
+            fontSize: 9,
+            letterSpacing: "0.3em",
+            fontFamily: "'Jost', sans-serif",
+            fontWeight: 400,
+            textTransform: "uppercase",
+          }}>
+            Sections
           </div>
 
           {SECTIONS.map(s => (
-            <button key={s.id} onClick={() => { setActiveSection(s.id); setSearch(""); }}
-              style={{
-                display: "flex", alignItems: "center", gap: 10,
-                padding: "10px 16px",
-                background: activeSection === s.id
-                  ? `linear-gradient(to right, ${s.color}15, transparent)`
-                  : "transparent",
-                border: "none",
-                borderLeft: activeSection === s.id ? `2px solid ${s.color}` : "2px solid transparent",
-                color: activeSection === s.id ? s.color : "#6b7280",
-                fontSize: 11, fontWeight: activeSection === s.id ? 700 : 500,
-                letterSpacing: "0.04em",
-                cursor: "pointer",
-                fontFamily: "'Inter', sans-serif",
-                textAlign: "left",
-                width: "100%",
-                transition: "all 0.2s",
-              }}>
-              <span style={{ fontSize: 14 }}>{s.icon}</span>
+            <button
+              key={s.id}
+              className={`sidebar-link${activeSection === s.id ? " active" : ""}`}
+              onClick={() => { setActiveSection(s.id); setSearch(""); }}
+            >
               {s.label}
             </button>
           ))}
 
-          <div style={{ margin: "12px 16px 4px", height: 1, background: "rgba(255,255,255,0.05)" }} />
+          <div style={{ margin: "16px 20px 12px", height: 1, background: "rgba(255,255,255,0.05)" }} />
 
-          <button onClick={() => { setActiveSection("faq"); setSearch(""); }}
-            style={{
-              display: "flex", alignItems: "center", gap: 10,
-              padding: "10px 16px",
-              background: activeSection === "faq" ? "rgba(255,221,89,0.08)" : "transparent",
-              border: "none",
-              borderLeft: activeSection === "faq" ? "2px solid #ffdd59" : "2px solid transparent",
-              color: activeSection === "faq" ? "#ffdd59" : "#6b7280",
-              fontSize: 11, fontWeight: activeSection === "faq" ? 700 : 500,
-              cursor: "pointer",
-              fontFamily: "'Inter', sans-serif",
-              textAlign: "left", width: "100%",
-            }}>
-            <span style={{ fontSize: 14 }}>❓</span> FAQ
+          <button
+            className={`sidebar-link${activeSection === "faq" ? " active" : ""}`}
+            onClick={() => { setActiveSection("faq"); setSearch(""); }}
+          >
+            FAQ
           </button>
         </div>
 
         {/* ── Main content ── */}
-        <div className="help-main" style={{ flex: 1, padding: "40px 48px", maxWidth: 900, overflowY: "auto" }}>
+        <div
+          className="help-main"
+          style={{
+            flex: 1,
+            padding: "52px 64px",
+            maxWidth: 880,
+            overflowY: "auto",
+          }}
+        >
 
+          {/* ── FAQ ── */}
           {activeSection === "faq" ? (
             <div className="content-animate" key="faq">
-              <div style={{ marginBottom: 32 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-                  <span style={{ fontSize: 28 }}>❓</span>
-                  <h1 style={{ fontFamily: "'Orbitron', sans-serif", fontSize: 22, fontWeight: 900, color: "#ffdd59", letterSpacing: "0.06em" }}>
-                    Frequently Asked Questions
-                  </h1>
-                </div>
-                <p style={{ color: "#6b7280", fontSize: 14, lineHeight: 1.7 }}>
+
+              {/* Header */}
+              <div style={{ marginBottom: 52, paddingBottom: 32, borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.2)", marginBottom: 18 }} />
+                <p style={{ color: "rgba(255,255,255,0.28)", fontSize: 9, letterSpacing: "0.32em", marginBottom: 16, fontFamily: "'Jost',sans-serif", fontWeight: 400, textTransform: "uppercase" }}>
+                  Help Center
+                </p>
+                <h1 style={{
+                  fontFamily: "'Cormorant Garamond', serif",
+                  fontSize: "clamp(32px, 4vw, 52px)",
+                  fontWeight: 300,
+                  color: "#fff",
+                  letterSpacing: "-0.02em",
+                  lineHeight: 1.06,
+                  marginBottom: 14,
+                }}>
+                  Frequently Asked{" "}
+                  <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.55)", fontWeight: 300 }}>Questions</em>
+                </h1>
+                <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 13, lineHeight: 1.75, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
                   Common questions about the Space Debris Tracker system.
                 </p>
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {FAQ.map((item, i) => (
-                  <div key={i}
-                    style={{
-                      border: `1px solid ${openFaq === i ? "rgba(255,221,89,0.3)" : "rgba(255,255,255,0.07)"}`,
-                      borderRadius: 12,
-                      overflow: "hidden",
-                      transition: "border-color 0.2s",
-                    }}>
-                    <button onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  <div
+                    key={i}
+                    className={`faq-card${openFaq === i ? " open" : ""}`}
+                  >
+                    <button
+                      onClick={() => setOpenFaq(openFaq === i ? null : i)}
                       style={{
-                        width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center",
-                        padding: "16px 20px",
-                        background: openFaq === i ? "rgba(255,221,89,0.05)" : "rgba(255,255,255,0.02)",
-                        border: "none", cursor: "pointer",
-                        color: openFaq === i ? "#ffdd59" : "#e4e4e7",
-                        fontSize: 13, fontWeight: 600,
-                        fontFamily: "'Inter', sans-serif",
-                        textAlign: "left", gap: 16,
-                      }}>
+                        width: "100%",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "18px 22px",
+                        background: openFaq === i ? "rgba(255,255,255,0.03)" : "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        color: openFaq === i ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.55)",
+                        fontSize: 13,
+                        fontWeight: 400,
+                        fontFamily: "'Jost', sans-serif",
+                        textAlign: "left",
+                        gap: 16,
+                        letterSpacing: "0.01em",
+                        transition: "color 0.2s, background 0.2s",
+                      }}
+                    >
                       <span>{item.q}</span>
-                      <span style={{ fontSize: 16, flexShrink: 0, color: "#ffdd59", opacity: openFaq === i ? 1 : 0.4 }}>
+                      <span style={{
+                        fontSize: 18,
+                        flexShrink: 0,
+                        color: "rgba(255,255,255,0.25)",
+                        fontWeight: 300,
+                        lineHeight: 1,
+                      }}>
                         {openFaq === i ? "−" : "+"}
                       </span>
                     </button>
                     {openFaq === i && (
-                      <div style={{ padding: "0 20px 16px", background: "rgba(255,221,89,0.02)" }}>
-                        <p style={{ color: "#9ca3af", fontSize: 13, lineHeight: 1.8 }}>{item.a}</p>
+                      <div style={{ padding: "0 22px 20px" }}>
+                        <p style={{ color: "rgba(255,255,255,0.38)", fontSize: 13, lineHeight: 1.9, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
+                          {item.a}
+                        </p>
                       </div>
                     )}
                   </div>
@@ -563,96 +703,83 @@ export default function HelpPage() {
             </div>
 
           ) : current ? (
+
+            /* ── Section content ── */
             <div className="content-animate" key={activeSection}>
 
               {/* Section header */}
-              <div style={{ marginBottom: 32, paddingBottom: 24, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
-                  <div style={{
-                    width: 48, height: 48, borderRadius: 12,
-                    background: `${current.color}18`,
-                    border: `1px solid ${current.color}40`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 22, flexShrink: 0,
-                  }}>
-                    {current.icon}
-                  </div>
-                  <div>
-                    <h1 style={{
-                      fontFamily: "'Orbitron', sans-serif",
-                      fontSize: 20, fontWeight: 900,
-                      color: current.color, letterSpacing: "0.06em",
-                      marginBottom: 4,
-                    }}>
-                      {current.title}
-                    </h1>
-                    <p style={{ color: "#4b5563", fontSize: 11, letterSpacing: "0.1em", fontFamily: "'Orbitron', sans-serif" }}>
-                      {current.content.length} TOPICS
-                    </p>
-                  </div>
-                </div>
+              <div style={{ marginBottom: 48, paddingBottom: 32, borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.2)", marginBottom: 18 }} />
+                <p style={{ color: "rgba(255,255,255,0.28)", fontSize: 9, letterSpacing: "0.32em", marginBottom: 16, fontFamily: "'Jost',sans-serif", fontWeight: 400, textTransform: "uppercase" }}>
+                  Help Center
+                </p>
+                <h1 style={{
+                  fontFamily: "'Cormorant Garamond', serif",
+                  fontSize: "clamp(28px, 3.5vw, 48px)",
+                  fontWeight: 300,
+                  color: "#fff",
+                  letterSpacing: "-0.02em",
+                  lineHeight: 1.06,
+                  marginBottom: 20,
+                }}>
+                  {current.title.includes("—") ? (
+                    <>
+                      {current.title.split("—")[0].trim()}
+                      <br />
+                      <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.52)", fontWeight: 300 }}>
+                        — {current.title.split("—")[1].trim()}
+                      </em>
+                    </>
+                  ) : (
+                    current.title
+                  )}
+                </h1>
 
-                {/* Search within section */}
+                {/* Search */}
                 <input
+                  className="search-input"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder={`Search in ${current.label}...`}
-                  style={{
-                    width: "100%", padding: "10px 16px",
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: 8, color: "#fff",
-                    fontSize: 13, fontFamily: "'Inter', sans-serif",
-                    outline: "none",
-                  }}
                 />
               </div>
 
-              {/* Content cards */}
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              {/* Cards */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 {filteredContent?.length === 0 && (
-                  <p style={{ color: "#4b5563", fontSize: 13, textAlign: "center", padding: "40px 0" }}>
+                  <p style={{ color: "rgba(255,255,255,0.2)", fontSize: 13, textAlign: "center", padding: "48px 0", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
                     No results found for "{search}"
                   </p>
                 )}
 
                 {filteredContent?.map((item, i) => (
-                  <div key={i} style={{
-                    background: "linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0) 100%)",
-                    border: `1px solid rgba(255,255,255,0.07)`,
-                    borderRadius: 14,
-                    padding: "22px 24px",
-                    transition: "border-color 0.2s, transform 0.2s",
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.borderColor = `${current.color}30`;
-                    e.currentTarget.style.transform = "translateX(4px)";
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)";
-                    e.currentTarget.style.transform = "translateX(0)";
-                  }}>
-                    {/* Heading */}
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                      <div style={{ width: 4, height: 18, borderRadius: 2, background: current.color, flexShrink: 0 }} />
+                  <div key={i} className="card">
+                    {/* Heading row */}
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: 14, marginBottom: 14 }}>
+                      <div style={{ width: 1, height: 18, background: "rgba(255,255,255,0.2)", flexShrink: 0, marginTop: 3 }} />
                       <h3 style={{
-                        fontSize: 14, fontWeight: 700,
-                        color: "#e4e4e7", letterSpacing: "0.02em",
+                        fontSize: 14,
+                        fontWeight: 400,
+                        color: "rgba(255,255,255,0.82)",
+                        letterSpacing: "0.02em",
+                        fontFamily: "'Jost', sans-serif",
+                        lineHeight: 1.4,
                       }}>
                         {item.heading}
                       </h3>
                     </div>
 
-                    {/* Text — handle line breaks and bullet points */}
-                    <div style={{ paddingLeft: 14 }}>
+                    {/* Body text with line-break handling */}
+                    <div style={{ paddingLeft: 15 }}>
                       {item.text.split("\n").map((line, li) => (
                         <p key={li} style={{
-                          color: line.startsWith("•") ? "#d1d5db" : "#9ca3af",
+                          color: line.startsWith("•") ? "rgba(255,255,255,0.52)" : "rgba(255,255,255,0.32)",
                           fontSize: 13,
-                          lineHeight: 1.85,
-                          marginBottom: line === "" ? 8 : 0,
-                          paddingLeft: line.startsWith("•") ? 8 : 0,
-                          fontWeight: line.startsWith("•") ? 400 : 400,
+                          lineHeight: 1.9,
+                          marginBottom: line === "" ? 6 : 0,
+                          paddingLeft: line.startsWith("•") ? 10 : 0,
+                          fontFamily: "'Jost', sans-serif",
+                          fontWeight: 300,
                         }}>
                           {line || "\u00A0"}
                         </p>
@@ -662,27 +789,41 @@ export default function HelpPage() {
                 ))}
               </div>
 
-              {/* Quick navigation to other sections */}
-              <div style={{ marginTop: 48, paddingTop: 24, borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                <p style={{ color: "#374151", fontSize: 10, letterSpacing: "0.2em", marginBottom: 16, fontFamily: "'Orbitron', sans-serif" }}>
-                  OTHER SECTIONS
+              {/* Other sections */}
+              <div style={{ marginTop: 56, paddingTop: 28, borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+                <p style={{ color: "rgba(255,255,255,0.18)", fontSize: 9, letterSpacing: "0.28em", marginBottom: 18, fontFamily: "'Jost',sans-serif", textTransform: "uppercase", fontWeight: 400 }}>
+                  Other Sections
                 </p>
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {SECTIONS.filter(s => s.id !== activeSection).map(s => (
-                    <button key={s.id} onClick={() => { setActiveSection(s.id); setSearch(""); }}
+                    <button
+                      key={s.id}
+                      onClick={() => { setActiveSection(s.id); setSearch(""); }}
                       style={{
-                        background: `${s.color}10`,
-                        border: `1px solid ${s.color}25`,
-                        color: s.color,
-                        borderRadius: 8, padding: "7px 14px",
-                        fontSize: 11, fontWeight: 600,
-                        cursor: "pointer", fontFamily: "'Inter', sans-serif",
-                        transition: "all 0.2s",
-                        display: "flex", alignItems: "center", gap: 6,
+                        background: "transparent",
+                        border: "1px solid rgba(255,255,255,0.08)",
+                        color: "rgba(255,255,255,0.35)",
+                        padding: "7px 16px",
+                        fontSize: 10,
+                        fontWeight: 300,
+                        letterSpacing: "0.16em",
+                        textTransform: "uppercase",
+                        cursor: "pointer",
+                        fontFamily: "'Jost', sans-serif",
+                        transition: "all 0.22s ease",
                       }}
-                      onMouseEnter={e => { e.currentTarget.style.background = `${s.color}20`; e.currentTarget.style.transform = "translateY(-2px)"; }}
-                      onMouseLeave={e => { e.currentTarget.style.background = `${s.color}10`; e.currentTarget.style.transform = "translateY(0)"; }}>
-                      {s.icon} {s.label}
+                      onMouseEnter={e => {
+                        e.currentTarget.style.color = "rgba(255,255,255,0.75)";
+                        e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
+                        e.currentTarget.style.background = "rgba(255,255,255,0.03)";
+                      }}
+                      onMouseLeave={e => {
+                        e.currentTarget.style.color = "rgba(255,255,255,0.35)";
+                        e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+                        e.currentTarget.style.background = "transparent";
+                      }}
+                    >
+                      {s.label}
                     </button>
                   ))}
                 </div>

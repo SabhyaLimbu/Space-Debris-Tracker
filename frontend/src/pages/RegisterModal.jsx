@@ -112,49 +112,138 @@ const RegisterModal = ({ onClose, signup, loginWithGoogle, onSwitchToLogin }) =>
   };
 
   return (
+  <div
+    className="fixed top-0 left-0 w-screen h-screen flex justify-center items-center z-[2000]"
+    style={{
+      background: "rgba(0,0,0,0.78)",
+      backdropFilter: "blur(18px)",
+    }}
+    onClick={onClose}
+  >
+    <Stars count={40} />
+
     <div
-      className="fixed top-0 left-0 w-screen h-screen flex justify-center items-center z-[2000]"
-      style={{ background: "radial-gradient(circle at top, #000000, #0d0d0d 90%)" }}
-      onClick={onClose}
+      className="relative w-[90%] max-w-[460px] px-10 py-12 rounded-[28px] overflow-hidden text-white z-10"
+      style={{
+        background: "rgba(8,8,8,0.92)",
+        border: "1px solid rgba(255,255,255,0.08)",
+        boxShadow: "0 0 80px rgba(255,255,255,0.04)",
+      }}
+      onClick={(e) => e.stopPropagation()}
     >
-      <Stars count={50} />
 
+      {/* glow */}
       <div
-        className="relative w-[90%] max-w-[450px] p-10 rounded-[20px] text-center overflow-hidden text-white z-10"
-        style={{ background: "rgba(10,10,10,0.95)", boxShadow: "0 0 40px rgba(255,255,255,0.1)" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          className="absolute top-3 right-3 bg-transparent border-none text-2xl cursor-pointer text-[#ffdd59]"
-          onClick={onClose}
-        >×</button>
+        style={{
+          position: "absolute",
+          top: "-120px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: 320,
+          height: 320,
+          background: "radial-gradient(circle,rgba(255,255,255,0.05) 0%,transparent 70%)",
+          pointerEvents: "none",
+        }}
+      />
 
-        <h2 className="text-[#ffdd59] mb-4">Register</h2>
+      <button
+        className="absolute top-5 right-5 bg-transparent border-none text-[26px] cursor-pointer"
+        style={{ color: "rgba(255,255,255,0.35)" }}
+        onClick={onClose}
+      >
+        ×
+      </button>
+
+      <div style={{ position: "relative", zIndex: 2 }}>
+
+        <div style={{ width: 34, height: 1, background: "rgba(255,255,255,0.14)", margin: "0 auto 22px" }} />
+
+        <p
+          style={{
+            color: "rgba(255,255,255,0.35)",
+            fontSize: 9,
+            letterSpacing: "0.32em",
+            marginBottom: 18,
+            textAlign: "center",
+            fontWeight: 300,
+            textTransform: "uppercase",
+            fontFamily: "'Jost',sans-serif",
+          }}
+        >
+          Orbital Access
+        </p>
+
+        <h2
+          style={{
+            fontFamily: "'Cormorant Garamond', serif",
+            fontSize: "clamp(42px,5vw,58px)",
+            fontWeight: 300,
+            lineHeight: 1,
+            textAlign: "center",
+            marginBottom: 32,
+            color: "#fff",
+            letterSpacing: "-0.03em",
+          }}
+        >
+          Create
+          <br />
+          <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.58)" }}>
+            Account
+          </em>
+        </h2>
 
         {error && (
-          <div className="mb-4 px-4 py-3 rounded-lg text-sm border"
-            style={{ background: "rgba(255,60,60,0.1)", borderColor: "rgba(255,60,60,0.4)", color: "#ff6b6b" }}>
+          <div
+            className="mb-5 px-4 py-3 rounded-xl text-sm border"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              borderColor: "rgba(255,255,255,0.08)",
+              color: "rgba(255,255,255,0.6)",
+              fontFamily: "'Jost',sans-serif",
+            }}
+          >
             {error}
           </div>
         )}
 
         {success && (
-          <div className="mb-4 px-4 py-3 rounded-lg text-sm border"
-            style={{ background: "rgba(0,255,100,0.08)", borderColor: "rgba(0,255,100,0.3)", color: "#4ade80" }}>
+          <div
+            className="mb-5 px-4 py-3 rounded-xl text-sm border"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              borderColor: "rgba(255,255,255,0.08)",
+              color: "rgba(255,255,255,0.7)",
+              fontFamily: "'Jost',sans-serif",
+            }}
+          >
             {success}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
+
           <input
-            className="w-full py-3.5 px-5 my-2.5 rounded-lg border border-gray-700 bg-gray-950 text-white"
+            className="w-full py-4 px-5 mb-4 rounded-xl text-white text-[15px]"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              outline: "none",
+              fontFamily: "'Jost',sans-serif",
+            }}
             placeholder="Username"
             value={form.username}
             onChange={(e) => { setForm({ ...form, username: e.target.value }); setError(""); }}
             required
           />
+
           <input
-            className="w-full py-3.5 px-5 my-2.5 rounded-lg border border-gray-700 bg-gray-950 text-white"
+            className="w-full py-4 px-5 mb-4 rounded-xl text-white text-[15px]"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              outline: "none",
+              fontFamily: "'Jost',sans-serif",
+            }}
             type="email"
             placeholder="Email"
             value={form.email}
@@ -162,87 +251,152 @@ const RegisterModal = ({ onClose, signup, loginWithGoogle, onSwitchToLogin }) =>
             required
           />
 
-          <div className="relative w-full">
+          <div className="relative w-full mb-4">
+
             <input
-              className="w-full py-3.5 px-5 pr-12 my-2.5 rounded-lg border border-gray-700 bg-gray-950 text-white"
+              className="w-full py-4 px-5 pr-14 rounded-xl text-white text-[15px]"
+              style={{
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                outline: "none",
+                fontFamily: "'Jost',sans-serif",
+              }}
               type={showPassword ? "text" : "password"}
               placeholder="Password"
               value={form.password}
               onChange={(e) => { setForm({ ...form, password: e.target.value }); setError(""); }}
               required
             />
+
             <span
-              className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#ffdd59]"
+              className="absolute right-5 top-1/2 -translate-y-1/2 cursor-pointer"
+              style={{ color: "rgba(255,255,255,0.35)" }}
               onClick={() => setShowPassword(!showPassword)}
-            >{showPassword ? "🙈" : "👁"}</span>
+            >
+              {showPassword ? "🙈" : "👁"}
+            </span>
           </div>
 
-          <div className="relative w-full">
+          <div className="relative w-full mb-6">
+
             <input
-              className="w-full py-3.5 px-5 pr-12 my-2.5 rounded-lg border border-gray-700 bg-gray-950 text-white"
+              className="w-full py-4 px-5 pr-14 rounded-xl text-white text-[15px]"
+              style={{
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                outline: "none",
+                fontFamily: "'Jost',sans-serif",
+              }}
               type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm Password"
               value={form.password2}
               onChange={(e) => { setForm({ ...form, password2: e.target.value }); setError(""); }}
               required
             />
+
             <span
-              className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 hover:text-[#ffdd59]"
+              className="absolute right-5 top-1/2 -translate-y-1/2 cursor-pointer"
+              style={{ color: "rgba(255,255,255,0.35)" }}
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            >{showConfirmPassword ? "🙈" : "👁"}</span>
+            >
+              {showConfirmPassword ? "🙈" : "👁"}
+            </span>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="mt-4 w-full py-3 rounded-lg bg-[#ffdd59] text-black font-bold hover:scale-105 transition disabled:opacity-60"
+            className="w-full py-4 rounded-xl transition-all duration-300"
+            style={{
+              background: "rgba(255,255,255,0.06)",
+              border: "1px solid rgba(255,255,255,0.12)",
+              color: "#fff",
+              fontFamily: "'Jost',sans-serif",
+              fontSize: 13,
+              letterSpacing: "0.22em",
+              textTransform: "uppercase",
+              fontWeight: 400,
+            }}
           >
-            {loading ? "Creating account..." : "Sign Up"}
+            {loading ? "Creating Account..." : "Sign Up"}
           </button>
+
         </form>
 
-        <p className="text-sm text-gray-400 mt-6">
-          Already have an account?{" "}
-          <span className="text-[#ffdd59] cursor-pointer hover:underline" onClick={onSwitchToLogin}>
-            Login
+        <div className="flex items-center gap-4 my-7">
+          <div className="flex-1 h-px bg-white/10"></div>
+          <span
+            style={{
+              color: "rgba(255,255,255,0.2)",
+              fontSize: 10,
+              letterSpacing: "0.2em",
+              fontFamily: "'Jost',sans-serif",
+            }}
+          >
+            OR
           </span>
-        </p>
-
-        <div className="flex items-center gap-3 my-5">
-          <div className="flex-1 h-px bg-gray-700"></div>
-          <span className="text-gray-500 text-sm">OR</span>
-          <div className="flex-1 h-px bg-gray-700"></div>
+          <div className="flex-1 h-px bg-white/10"></div>
         </div>
 
-        {/* Custom button that triggers REAL Google popup */}
         <button
           onClick={handleGoogleClick}
           disabled={googleLoading}
-          className="w-full py-3 rounded-lg font-bold text-base cursor-pointer transition-all duration-300 hover:scale-105 flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed"
-          style={{ background: "#ffffff", color: "#000000", border: "none" }}
+          className="w-full py-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-3"
+          style={{
+            background: "rgba(255,255,255,0.04)",
+            border: "1px solid rgba(255,255,255,0.08)",
+            color: "#fff",
+            fontFamily: "'Jost',sans-serif",
+            fontSize: 13,
+            letterSpacing: "0.08em",
+          }}
         >
           {googleLoading ? (
             <>
               <div style={{
-                width: 18, height: 18,
-                border: "2px solid #ccc",
-                borderTopColor: "#4285F4",
+                width: 18,
+                height: 18,
+                border: "2px solid rgba(255,255,255,0.15)",
+                borderTopColor: "rgba(255,255,255,0.6)",
                 borderRadius: "50%",
                 animation: "spin 0.8s linear infinite",
-                flexShrink: 0,
               }} />
               Signing up...
             </>
           ) : (
             <>
               <GoogleIcon />
-              Sign up with Google
+              Continue with Google
             </>
           )}
         </button>
+
+        <p
+          style={{
+            color: "rgba(255,255,255,0.28)",
+            fontSize: 13,
+            textAlign: "center",
+            marginTop: 30,
+            fontFamily: "'Jost',sans-serif",
+          }}
+        >
+          Already have an account?{" "}
+          <span
+            onClick={onSwitchToLogin}
+            style={{
+              color: "rgba(255,255,255,0.75)",
+              cursor: "pointer",
+            }}
+          >
+            Login
+          </span>
+        </p>
+
       </div>
     </div>
-  );
+  </div>
+);
+
 };
 
 export default RegisterModal;
