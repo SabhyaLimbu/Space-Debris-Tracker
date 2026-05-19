@@ -21,7 +21,7 @@ except ImportError:
 
 GOOGLE_CLIENT_ID = "133751148687-4atncj6bcvsli07pm1kjqhh8rri9aldv.apps.googleusercontent.com"
 
-CSV_PATH = r"D:\SpaceDebrisTracker\ml_training\\train_data.csv"
+CSV_PATH = r"D:\SpaceDebrisTracker\ml_training\train_data.csv"
 
 
 def _get_predictor():

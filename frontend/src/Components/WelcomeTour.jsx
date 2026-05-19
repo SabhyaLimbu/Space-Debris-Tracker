@@ -5,40 +5,87 @@ const TOUR_KEY = "spacetracker_tour_done";
 
 const steps = [
   {
-    title: "Welcome to Space Debris Tracker!",
-    subtitle: "Let us show you around in 6 quick steps.",
-    body: "This system monitors 28,804 real orbital objects around Earth and uses Machine Learning to predict collision risks between satellites and debris.",
-    highlight: null,
+    title: (
+      <>
+        Welcome to{" "}
+        <span style={{ fontStyle: "italic", opacity: 0.82 }}>
+          Space Debris Tracker
+        </span>
+      </>
+    ),
+    subtitle: "Orbital Monitoring Interface",
+    body:
+      "This platform monitors 28,804 real orbital objects around Earth and uses Machine Learning models to predict collision risks between satellites and debris.",
   },
+
   {
-    title: "The 3D Globe — Dashboard",
+    title: (
+      <>
+        Orbital{" "}
+        <span style={{ fontStyle: "italic", opacity: 0.82 }}>
+          Dashboard
+        </span>
+      </>
+    ),
     subtitle: "Step 1 of 5",
-    body: "The globe shows 28,804 real orbital objects as colored dots.\n\nRed = Equatorial orbit (0–30°)\nOrange = Low inclination (30–60°)\nYellow = Medium (60–90°)\nGreen = High (90–120°)\nBlue = Retrograde (120–180°)\n\nClick any dot on the globe to select a satellite and see its details.",
-    highlight: "Dashboard",
+    body:
+      "The 3D globe visualizes live orbital objects around Earth.\n\nRed = Equatorial orbit\nOrange = Low inclination\nYellow = Medium inclination\nGreen = High inclination\nBlue = Retrograde orbit\n\nSelect any object directly from the globe to inspect orbital parameters and collision risk.",
   },
+
   {
-    title: "Collision Assessment",
+    title: (
+      <>
+        Collision{" "}
+        <span style={{ fontStyle: "italic", opacity: 0.82 }}>
+          Assessment
+        </span>
+      </>
+    ),
     subtitle: "Step 2 of 5",
-    body: "After clicking a satellite on the globe:\n\n1. You will see its orbital parameters — Altitude, Velocity, Inclination, Period\n\n2. Click RUN COLLISION ASSESSMENT to get a real-time ML prediction\n\n3. Our Logistic Regression model will return:\n   • Risk Level — HIGH / MEDIUM / LOW\n   • PC — Probability of Collision\n   • Risk Score\n\nPC above 1×10⁻⁴ means a maneuver is required.",
-    highlight: "Dashboard",
+    body:
+      "After selecting an object:\n\n1. Review orbital parameters including altitude, velocity, inclination, and orbital period.\n\n2. Run a real-time ML collision assessment.\n\n3. The system returns:\n• Risk Level\n• Probability of Collision\n• Risk Score",
   },
+
   {
-    title: "Collisions and Detection Pages",
+    title: (
+      <>
+        Collision{" "}
+        <span style={{ fontStyle: "italic", opacity: 0.82 }}>
+          Events
+        </span>
+      </>
+    ),
     subtitle: "Step 3 of 5",
-    body: "These pages show 200 conjunction events from our dataset classified by our ML model:\n\n• HIGH RISK — collision probability above 15%\n• MEDIUM RISK — probability 5–15%\n• LOW RISK — probability below 5%\n\nClick DETAILS on any event to see full parameters.\nClick SIMULATE CAM to go to the Maneuvers page.",
-    highlight: "Collisions",
+    body:
+      "The collision section displays conjunction events classified by the ML model.\n\n• HIGH RISK\n• MEDIUM RISK\n• LOW RISK\n\nEach event includes detailed orbital parameters and maneuver simulation access.",
   },
+
   {
-    title: "Maneuvers — CAM Simulator",
+    title: (
+      <>
+        CAM{" "}
+        <span style={{ fontStyle: "italic", opacity: 0.82 }}>
+          Simulation
+        </span>
+      </>
+    ),
     subtitle: "Step 4 of 5",
-    body: "CAM = Collision Avoidance Maneuver — firing thrusters to avoid collision.\n\n1. Select a conjunction event from the dropdown\n2. Adjust Delta-V — how much thrust to apply\n   • Higher Delta-V = bigger miss distance = more fuel\n3. Choose direction:\n   • Along-track = most fuel efficient\n   • Radial = changes altitude\n   • Normal = changes inclination\n4. Click RUN CAM SIMULATION to see before and after results",
-    highlight: "Maneuvers",
+    body:
+      "CAM = Collision Avoidance Maneuver.\n\nAdjust Delta-V values and maneuver direction to simulate orbital corrections.\n\n• Along-track\n• Radial\n• Normal",
   },
+
   {
-    title: "Prediction and Analytics",
+    title: (
+      <>
+        Analytics &{" "}
+        <span style={{ fontStyle: "italic", opacity: 0.82 }}>
+          Prediction
+        </span>
+      </>
+    ),
     subtitle: "Step 5 of 5",
-    body: "PREDICTION PAGE — Input your own conjunction parameters and get real-time ML risk prediction.\n\nTry HIGH RISK values:\n• Miss Distance = 100 km\n• Relative Speed = 14000 m/s\n• Time to TCA = 0.5 days\n\nANALYTICS PAGE — View performance metrics for all 3 ML models:\n• Logistic Regression — 87% accuracy, 99.5% ROC-AUC\n• Linear Regression — R² = 0.218\n• LLM Classifier — 91% accuracy",
-    highlight: "Analytics",
+    body:
+      "The analytics interface displays model performance metrics and real-time conjunction prediction tools.\n\nIncluded models:\n• Logistic Regression\n• Linear Regression\n• LLM Classifier",
   },
 ];
 
@@ -46,8 +93,12 @@ const WelcomeTour = ({ onClose }) => {
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
 
+  const current = steps[step];
+  const isLast = step === steps.length - 1;
+  const isFirst = step === 0;
+
   const handleNext = () => {
-    if (step < steps.length - 1) {
+    if (!isLast) {
       setStep(step + 1);
     } else {
       handleDone();
@@ -64,153 +115,275 @@ const WelcomeTour = ({ onClose }) => {
     onClose?.();
   };
 
-  const current = steps[step];
-  const isLast  = step === steps.length - 1;
-  const isFirst = step === 0;
-
   return (
-    <div style={{
-      position: "fixed", inset: 0, zIndex: 9999,
-      backgroundColor: "rgba(0,0,0,0.85)",
-      backdropFilter: "blur(6px)",
-      display: "flex", alignItems: "center", justifyContent: "center",
-      fontFamily: "'Orbitron', sans-serif",
-      padding: 16,
-    }}>
-      <div style={{
-        backgroundColor: "#0a0a0a",
-        border: "1px solid rgba(255,221,89,0.3)",
-        borderRadius: 16,
-        padding: 32,
-        width: "100%",
-        maxWidth: 520,
-        boxShadow: "0 0 80px rgba(255,221,89,0.15)",
-        position: "relative",
-      }}>
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
 
-        {/* Progress dots */}
-        <div style={{ display: "flex", justifyContent: "center", gap: 6, marginBottom: 24 }}>
+        backgroundColor: "rgba(0,0,0,0.82)",
+
+        backdropFilter: "blur(4px)",
+
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+
+        padding: 20,
+
+        fontFamily: "'Jost', sans-serif",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: 620,
+
+          backgroundColor: "#050505",
+
+          border: "1px solid rgba(255,190,60,0.12)",
+
+          borderRadius: 2,
+
+          padding: 40,
+
+          position: "relative",
+
+          boxShadow: "0 0 30px rgba(255,190,60,0.04)",
+        }}
+      >
+        {/* Progress */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: 6,
+            marginBottom: 36,
+          }}
+        >
           {steps.map((_, i) => (
-            <div key={i} style={{
-              width: i === step ? 24 : 8,
-              height: 8,
-              borderRadius: 4,
-              backgroundColor: i === step ? "#ffdd59" : i < step ? "rgba(255,221,89,0.4)" : "rgba(255,255,255,0.15)",
-              transition: "all 0.3s ease",
-            }} />
+            <div
+              key={i}
+              style={{
+                width: i === step ? 28 : 6,
+                height: 6,
+
+                backgroundColor:
+                  i === step
+                    ? "rgba(255,190,60,0.82)"
+                    : i < step
+                    ? "rgba(255,190,60,0.35)"
+                    : "rgba(255,255,255,0.08)",
+
+                transition: "all 0.3s ease",
+              }}
+            />
           ))}
         </div>
 
         {/* Title */}
-        <h2 style={{
-          color: "#ffdd59", fontSize: 16, fontWeight: 700,
-          letterSpacing: "0.08em", textAlign: "center",
-          marginBottom: 4, textTransform: "uppercase",
-        }}>
+        <h2
+          style={{
+            fontFamily: "'Cormorant Garamond', serif",
+
+            fontSize: 52,
+
+            fontWeight: 300,
+
+            lineHeight: 1.02,
+
+            letterSpacing: "-0.03em",
+
+            color: "rgba(255,255,255,0.96)",
+
+            textAlign: "center",
+
+            marginBottom: 14,
+          }}
+        >
           {current.title}
         </h2>
 
         {/* Subtitle */}
-        {current.subtitle && (
-          <p style={{
-            color: "#6b7280", fontSize: 10, letterSpacing: "0.12em",
-            textAlign: "center", marginBottom: 20, textTransform: "uppercase",
-          }}>
-            {current.subtitle}
-          </p>
-        )}
+        <p
+          style={{
+            fontFamily: "'Jost', sans-serif",
+
+            fontSize: 9,
+
+            fontWeight: 300,
+
+            letterSpacing: "0.24em",
+
+            textTransform: "uppercase",
+
+            textAlign: "center",
+
+            color: "rgba(255,255,255,0.32)",
+
+            marginBottom: 34,
+          }}
+        >
+          {current.subtitle}
+        </p>
 
         {/* Body */}
-        <div style={{
-          backgroundColor: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(255,221,89,0.1)",
-          borderRadius: 8,
-          padding: 16,
-          marginBottom: 24,
-          minHeight: 120,
-        }}>
+        <div
+          style={{
+            backgroundColor: "rgba(255,255,255,0.015)",
+
+            border: "1px solid rgba(255,255,255,0.05)",
+
+            borderRadius: 2,
+
+            padding: 24,
+
+            marginBottom: 32,
+
+            minHeight: 220,
+          }}
+        >
           {current.body.split("\n").map((line, i) => (
-            <p key={i} style={{
-              color: line.startsWith("•") || line.startsWith("🔴") || line.startsWith("🟠") || line.startsWith("🟡") || line.startsWith("🟢") || line.startsWith("🔵") || line.match(/^\d\./)
-                ? "#d1d5db"
-                : line === ""
-                ? undefined
-                : "#9ca3af",
-              fontSize: line.startsWith("•") || line.match(/^\d\./) ? 12 : 13,
-              lineHeight: 1.7,
-              marginBottom: line === "" ? 8 : 2,
-              paddingLeft: line.startsWith("  ") ? 16 : 0,
-            }}>
+            <p
+              key={i}
+              style={{
+                fontFamily: "'Jost', sans-serif",
+
+                fontWeight: 300,
+
+                fontSize:
+                  line.startsWith("•") || line.match(/^\d\./)
+                    ? 13
+                    : 14,
+
+                lineHeight: 2,
+
+                letterSpacing: "0.02em",
+
+                color:
+                  line.startsWith("•") || line.match(/^\d\./)
+                    ? "rgba(255,255,255,0.82)"
+                    : "rgba(255,255,255,0.56)",
+
+                marginBottom: line === "" ? 12 : 4,
+              }}
+            >
               {line || "\u00A0"}
             </p>
           ))}
         </div>
 
         {/* Buttons */}
-        <div style={{ display: "flex", gap: 12 }}>
-          {!isFirst && (
-            <button onClick={() => setStep(step - 1)}
-              style={{
-                flex: 1, padding: "10px 0",
-                background: "transparent",
-                border: "1px solid rgba(255,221,89,0.2)",
-                color: "#6b7280", borderRadius: 6,
-                fontSize: 11, fontWeight: 700,
-                letterSpacing: "0.1em", cursor: "pointer",
-                fontFamily: "inherit",
-              }}>
-              ← BACK
-            </button>
-          )}
-
-          {isFirst && (
-            <button onClick={handleSkip}
-              style={{
-                flex: 1, padding: "10px 0",
-                background: "transparent",
-                border: "1px solid rgba(255,255,255,0.1)",
-                color: "#6b7280", borderRadius: 6,
-                fontSize: 11, fontWeight: 700,
-                letterSpacing: "0.1em", cursor: "pointer",
-                fontFamily: "inherit",
-              }}>
-              SKIP TOUR
-            </button>
-          )}
-
-          <button onClick={handleNext}
+        <div
+          style={{
+            display: "flex",
+            gap: 14,
+          }}
+        >
+          <button
+            onClick={isFirst ? handleSkip : () => setStep(step - 1)}
             style={{
-              flex: 2, padding: "10px 0",
-              backgroundColor: "#ffdd59",
-              border: "none", color: "#000",
-              borderRadius: 6, fontSize: 11,
-              fontWeight: 700, letterSpacing: "0.1em",
-              cursor: "pointer", fontFamily: "inherit",
-              boxShadow: "0 0 20px rgba(255,221,89,0.4)",
-            }}>
-            {isLast ? "GET STARTED 🚀" : "NEXT →"}
+              flex: 1,
+
+              height: 44,
+
+              background: "transparent",
+
+              border: "1px solid rgba(255,190,60,0.14)",
+
+              color: "rgba(255,255,255,0.74)",
+
+              fontFamily: "'Jost', sans-serif",
+
+              fontSize: 10,
+
+              fontWeight: 400,
+
+              letterSpacing: "0.18em",
+
+              textTransform: "uppercase",
+
+              cursor: "pointer",
+
+              borderRadius: 2,
+
+              transition: "all 0.22s ease",
+            }}
+          >
+            {isFirst ? "Skip Tour" : "Back"}
+          </button>
+
+          <button
+            onClick={handleNext}
+            style={{
+              flex: 1,
+
+              height: 44,
+
+              background: "rgba(255,190,60,0.05)",
+
+              border: "1px solid rgba(255,190,60,0.18)",
+
+              color: "rgba(255,255,255,0.92)",
+
+              fontFamily: "'Jost', sans-serif",
+
+              fontSize: 10,
+
+              fontWeight: 400,
+
+              letterSpacing: "0.18em",
+
+              textTransform: "uppercase",
+
+              cursor: "pointer",
+
+              borderRadius: 2,
+
+              boxShadow: "0 0 14px rgba(255,190,60,0.05)",
+
+              transition: "all 0.22s ease",
+            }}
+          >
+            {isLast ? "Get Started" : "Next"}
           </button>
         </div>
 
-        {/* Step counter */}
-        <p style={{
-          textAlign: "center", color: "#4b5563",
-          fontSize: 10, marginTop: 16,
-          letterSpacing: "0.1em",
-        }}>
-          {step + 1} of {steps.length}
+        {/* Counter */}
+        <p
+          style={{
+            textAlign: "center",
+
+            marginTop: 22,
+
+            fontFamily: "'Jost', sans-serif",
+
+            fontSize: 9,
+
+            fontWeight: 300,
+
+            letterSpacing: "0.18em",
+
+            textTransform: "uppercase",
+
+            color: "rgba(255,255,255,0.22)",
+          }}
+        >
+          {step + 1} / {steps.length}
         </p>
       </div>
     </div>
   );
 };
 
-// Hook to check if tour should show
+// Hook
 export const useTour = () => {
   const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {
     const done = localStorage.getItem(TOUR_KEY);
+
     if (!done) {
       setTimeout(() => setShowTour(true), 1000);
     }
@@ -221,7 +394,11 @@ export const useTour = () => {
     setShowTour(true);
   };
 
-  return { showTour, setShowTour, resetTour };
+  return {
+    showTour,
+    setShowTour,
+    resetTour,
+  };
 };
 
 export default WelcomeTour;
