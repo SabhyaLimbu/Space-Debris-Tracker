@@ -474,7 +474,7 @@ const CollisionsPage = () => {
             {/* Pie */}
             <Card style={{ padding: "26px 28px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                <span style={{ color: G.text, fontSize: 12, letterSpacing: "0.26em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Risk Distribution</span>
+                <span style={{ color: G.textDim, fontSize: 12, letterSpacing: "0.26em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Risk Distribution</span>
               </div>
               <h3 style={{ color: G.text, fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", marginBottom: 20 }}>
                 Collision <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Risk Levels</em>
@@ -505,7 +505,7 @@ const CollisionsPage = () => {
             {/* Bar */}
             <Card style={{ padding: "26px 28px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                <span style={{ color: G.text, fontSize: 12, letterSpacing: "0.26em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Weekly Activity</span>
+                <span style={{ color: G.textDim, fontSize: 12, letterSpacing: "0.26em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Weekly Activity</span>
               </div>
               <h3 style={{ color: G.text, fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", marginBottom: 20 }}>
                 Daily <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Conjunctions</em>
@@ -530,11 +530,10 @@ const CollisionsPage = () => {
           <Card style={{ padding: "26px 28px" }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 20 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <FaBell style={{ color: "#ef4444", fontSize: 13 }} />
                 <h3 style={{ fontSize: 19, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, margin: 0 }}>
                   Active Conjunction <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Alerts</em>
                 </h3>
-                <span style={{ fontSize: 11, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
+                <span style={{ fontSize: 13, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
                   {filteredAlerts.length} events
                 </span>
               </div>
@@ -565,7 +564,7 @@ const CollisionsPage = () => {
                 <thead>
                   <tr>
                     {["ID","Primary Object","Secondary","TCA","Miss Distance","Pc","Risk","Status",""].map(h => (
-                      <th key={h} style={{ textAlign: "left", padding: "11px 14px", fontSize: 12, color: G.text, letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, whiteSpace: "nowrap", borderBottom: `1px solid ${G.goldBorder}` }}>
+                      <th key={h} style={{ textAlign: "left", padding: "11px 14px", fontSize: 12, color: G.textMid, letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, whiteSpace: "nowrap", borderBottom: `1px solid ${G.goldBorder}` }}>
                         {h}
                       </th>
                     ))}
@@ -592,10 +591,10 @@ const CollisionsPage = () => {
                           <span style={{ color:sc.color, backgroundColor:sc.bg, border:`1px solid ${sc.border}`, padding:"3px 10px", fontSize:10, fontWeight:400, letterSpacing:"0.06em", fontFamily:"'Jost',sans-serif" }}>{alert.status}</span>
                         </td>
                         <td style={{ padding:"11px 14px" }}>
-                          <button onClick={() => setSelectedAlert(alert)} style={{ background:"none", border:"none", color:G.textDim, fontSize:10, fontWeight:300, letterSpacing:"0.16em", cursor:"pointer", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", transition:"color 0.2s" }}
+                          <button onClick={() => setSelectedAlert(alert)} style={{ background:"none", border:"none", color:G.textMid, fontSize:10, fontWeight:300, letterSpacing:"0.16em", cursor:"pointer", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", transition:"color 0.2s" }}
                             onMouseEnter={e => e.currentTarget.style.color = G.goldBright}
                             onMouseLeave={e => e.currentTarget.style.color = G.textDim}>
-                            Details &#x2192;
+                            Details
                           </button>
                         </td>
                       </tr>

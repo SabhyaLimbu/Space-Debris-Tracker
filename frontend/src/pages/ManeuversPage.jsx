@@ -440,7 +440,7 @@ const ManeuversPage = () => {
           <div style={{ ...card, padding: "28px 32px", display: "flex", flexDirection: "column", gap: 24 }}>
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>CAM Simulator</p>
+                <p style={{ color: G.textMid, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>CAM Simulator</p>
               </div>
               <h2 style={{ fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, margin: 0 }}>
                 Configure <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Maneuver</em>
@@ -449,7 +449,7 @@ const ManeuversPage = () => {
 
             {/* Event selector — gold themed */}
             <div>
-              <label style={{ display: "block", fontSize: 9, color: G.text, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 10 }}>
+              <label style={{ display: "block", fontSize: 9, color: G.textMid, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 10 }}>
                 Select Conjunction Event
               </label>
               <div style={{ position: "relative" }}>
@@ -563,15 +563,15 @@ const ManeuversPage = () => {
           <div style={{ ...card, padding: "28px 32px" }}>
             <div style={{ marginBottom: 20 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Visualization</p>
+                <p style={{ color: G.textMid, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Visualization</p>
               </div>
               <h2 style={{ fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, margin: 0 }}>
                 Orbital <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Diagram</em>
               </h2>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
-              <canvas ref={canvasRef} width={300} height={220}
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 24,  minHeight: 320 }}>
+              <canvas ref={canvasRef} width={420} height={300}
                 style={{ borderRadius: 2, background: "#020810", border: `1px solid ${G.goldBorder}` }} />
             </div>
 
@@ -586,10 +586,18 @@ const ManeuversPage = () => {
                   {l.dot
                     ? <div style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: l.color, flexShrink: 0 }} />
                     : <div style={{ width: 18, height: 1, backgroundColor: l.color, flexShrink: 0, borderTop: l.dashed ? "1px dashed " + l.color : "1px solid " + l.color }} />}
-                  <span style={{ fontSize: 9, color: G.text, letterSpacing: "0.12em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>{l.label}</span>
+                  <span style={{ fontSize: 11, color: G.textMid, letterSpacing: "0.12em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>{l.label}</span>
                 </div>
               ))}
             </div>
+            <div style={{ marginTop:18, paddingTop:14, borderTop:`1px solid ${G.border}` }}>
+            <p style={{ fontSize:16, lineHeight:1.8, color:G.textMid, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>
+              This educational simulation illustrates how a Collision Avoidance Maneuver (CAM) can conceptually alter 
+              an orbital trajectory to increase separation distance between nearby space objects, 
+              helping demonstrate how small orbital adjustments may reduce conjunction probability 
+              and improve long-term orbital safety.
+            </p>
+          </div>
           </div>
         </div>
 
@@ -692,7 +700,7 @@ const ManeuversPage = () => {
         {/* About CAM */}
         <div style={{ ...card, padding: "28px 32px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-            <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Background</p>
+            <p style={{ color: G.textMid, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Background</p>
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, marginBottom: 16 }}>
             About Collision Avoidance <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Maneuvers</em>

@@ -272,8 +272,7 @@ const AnalyticsPage = () => {
         {/* Model cards */}
         <div>
           <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16 }}>
-            <div style={{ width:20, height:1, background:G.goldBorder }} />
-            <p style={{ color:G.text, fontSize:13, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>ML Model Performance</p>
+            <p style={{ color:G.textMid, fontSize:13, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>ML Model Performance</p>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16 }}>
             {modelMetrics.map(m => (
@@ -331,7 +330,7 @@ const AnalyticsPage = () => {
         {/* Charts */}
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
           <div style={{ ...card, padding:"24px 28px" }}>
-            <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Classification Comparison</p>
+            <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Classification Comparison</p>
             <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
               Model <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Metrics</em>
             </h3>
@@ -349,7 +348,7 @@ const AnalyticsPage = () => {
           </div>
 
           <div style={{ ...card, padding:"24px 28px" }}>
-            <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Capability Radar</p>
+            <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Capability Radar</p>
             <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
               Model <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Coverage</em>
             </h3>
@@ -369,7 +368,7 @@ const AnalyticsPage = () => {
 
         {/* Regression metrics */}
         <div style={{ ...card, padding:"24px 28px" }}>
-          <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Regression Analysis</p>
+          <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Regression Analysis</p>
           <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
             Linear Regression <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Metrics</em>
           </h3>
@@ -392,7 +391,7 @@ const AnalyticsPage = () => {
         <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr", gap:18 }}>
           <div style={{ ...card, padding:"24px 28px" }}>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
-              <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Historical Data</p>
+              <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Historical Data</p>
             </div>
             <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
               Debris Growth <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Trend</em>
@@ -414,8 +413,7 @@ const AnalyticsPage = () => {
 
           <div style={{ ...card, padding:"24px 28px" }}>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
-              <FaGlobe style={{ color:G.goldBright, fontSize:12 }} />
-              <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Orbit Distribution</p>
+              <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Orbit Distribution</p>
             </div>
             <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:16 }}>
               By <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Orbit Type</em>

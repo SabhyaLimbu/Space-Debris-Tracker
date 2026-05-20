@@ -294,8 +294,7 @@ const ObjectsPage = () => {
       {/* ── PAGE HEADER ── */}
       <div style={{ padding: "72px 40px 44px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
-          <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.25)" }} />
-          <span style={{ color: "rgba(255,255,255,0.38)", fontSize: 10, letterSpacing: "0.32em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>
+          <span style={{ color: "rgba(255,255,255,0.38)", fontSize: 13, letterSpacing: "0.32em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>
             Orbital Awareness Platform
           </span>
         </div>
@@ -324,10 +323,9 @@ const ObjectsPage = () => {
           {/* Pie chart */}
           <div style={{ ...card, padding: "32px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-              <div style={{ width: 20, height: 1, background: "rgba(255,255,255,0.18)" }} />
-              <span style={{ color: "rgba(255,255,255,0.38)", fontSize: 10, letterSpacing: "0.28em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Object Types</span>
+              <span style={{ color: "rgba(255,255,255,0.38)", fontSize: 13, letterSpacing: "0.28em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Object Types</span>
             </div>
-            <h3 style={{ color: "rgba(255,255,255,0.88)", fontSize: 22, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", marginBottom: 24 }}>
+            <h3 style={{ color: "rgba(255,255,255,0.88)", fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", marginBottom: 24 }}>
               Catalog <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.5)" }}>Breakdown</em>
             </h3>
             <div style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
@@ -344,8 +342,8 @@ const ObjectsPage = () => {
                   <div key={d.name} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div style={{ width: 8, height: 8, borderRadius: 1, backgroundColor: d.color, flexShrink: 0, boxShadow: `0 0 8px ${d.color}80` }} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 10, color: "rgba(255,255,255,0.38)", letterSpacing: "0.14em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 1 }}>{d.name}</div>
-                      <div style={{ fontSize: 16, fontWeight: 300, color: d.color, fontFamily: "'Cormorant Garamond',serif" }}>{d.value.toLocaleString()}</div>
+                      <div style={{ fontSize: 11, color: "rgba(255,255,255,0.38)", letterSpacing: "0.14em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 1 }}>{d.name}</div>
+                      <div style={{ fontSize: 20, fontWeight: 300, color: d.color, fontFamily: "'Cormorant Garamond',serif" }}>{d.value.toLocaleString()}</div>
                     </div>
                   </div>
                 ))}
@@ -356,20 +354,19 @@ const ObjectsPage = () => {
           {/* Bar chart — each bar colored */}
           <div style={{ ...card, padding: "32px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-              <div style={{ width: 20, height: 1, background: "rgba(255,255,255,0.18)" }} />
-              <span style={{ color: "rgba(255,255,255,0.38)", fontSize: 10, letterSpacing: "0.28em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Orbit Distribution</span>
+              <span style={{ color: "rgba(255,255,255,0.38)", fontSize: 13, letterSpacing: "0.28em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Orbit Distribution</span>
             </div>
-            <h3 style={{ color: "rgba(255,255,255,0.88)", fontSize: 22, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", marginBottom: 24 }}>
+            <h3 style={{ color: "rgba(255,255,255,0.88)", fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", marginBottom: 24 }}>
               Objects by <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.5)" }}>Altitude Band</em>
             </h3>
             <ResponsiveContainer width="100%" height={180}>
               <BarChart data={orbitData} barCategoryGap="35%">
                 <CartesianGrid strokeDasharray="1 4" stroke="rgba(255,255,255,0.05)" vertical={false} />
                 <XAxis dataKey="orbit" stroke="rgba(255,255,255,0.1)"
-                  tick={{ fontSize: 11, fontFamily: "'Jost',sans-serif", fill: "rgba(255,255,255,0.55)", letterSpacing: "0.12em" }}
+                  tick={{ fontSize: 13, fontFamily: "'Jost',sans-serif", fill: "rgba(255,255,255,0.55)", letterSpacing: "0.12em" }}
                   axisLine={false} tickLine={false} />
                 <YAxis stroke="rgba(255,255,255,0.1)"
-                  tick={{ fontSize: 10, fontFamily: "'Jost',sans-serif", fill: "rgba(255,255,255,0.35)" }}
+                  tick={{ fontSize: 11, fontFamily: "'Jost',sans-serif", fill: "rgba(255,255,255,0.35)" }}
                   axisLine={false} tickLine={false} width={44} />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="count" radius={[3,3,0,0]}>
@@ -384,8 +381,8 @@ const ObjectsPage = () => {
               {orbitData.map(d => (
                 <div key={d.orbit} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <div style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: d.fill, boxShadow: `0 0 8px ${d.fill}60` }} />
-                  <span style={{ fontSize: 10, color: d.fill, fontFamily: "'Jost',sans-serif", fontWeight: 400, letterSpacing: "0.08em" }}>{d.orbit}</span>
-                  <span style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{d.count.toLocaleString()}</span>
+                  <span style={{ fontSize: 13, color: d.fill, fontFamily: "'Jost',sans-serif", fontWeight: 400, letterSpacing: "0.08em" }}>{d.orbit}</span>
+                  <span style={{ fontSize: 13, color: "rgba(255,255,255,0.35)", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{d.count.toLocaleString()}</span>
                 </div>
               ))}
             </div>

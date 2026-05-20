@@ -258,7 +258,7 @@ const PredictionPage = () => {
           {/* Input panel */}
           <div style={{ ...card, padding:"24px 28px" }}>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
-              <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Parameters</p>
+              <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Parameters</p>
             </div>
             <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:22 }}>
               Conjunction <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Input</em>
@@ -335,7 +335,7 @@ const PredictionPage = () => {
           {/* Result panel */}
           <div style={{ ...card, padding:"24px 28px" }}>
             <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
-              <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Output</p>
+              <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Output</p>
             </div>
             <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:22 }}>
               Prediction <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Results</em>
@@ -427,7 +427,7 @@ const PredictionPage = () => {
         {/* Model Performance */}
         <div style={{ ...card, padding:"24px 28px" }}>
           <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
-            <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Benchmarks</p>
+            <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Benchmarks</p>
           </div>
           <h3 style={{ fontSize:25, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:22 }}>
             Model Performance <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Comparison</em>

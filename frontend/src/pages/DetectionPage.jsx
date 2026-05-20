@@ -195,7 +195,7 @@ const DetectionPage = () => {
 
       {/* ── PAGE HEADER ── */}
       <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
-        <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
+        <span style={{ color:G.textMid, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
           Detection System
         </span>
         <h1 style={{ fontSize:"clamp(36px,4.5vw,62px)", fontWeight:300, lineHeight:1.04, letterSpacing:"-0.02em", color:"#fff", fontFamily:"'Cormorant Garamond',serif", marginBottom:12, marginTop:14 }}>

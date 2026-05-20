@@ -180,21 +180,21 @@ const ComparisonPage = () => {
   const tabBtn = (id, icon, label) => (
     <button onClick={() => setActiveTab(id)} style={{
       display:"flex", alignItems:"center", gap:8, padding:"9px 18px",
-      borderRadius:2, fontSize:9, fontWeight:300, letterSpacing:"0.16em",
+      borderRadius:2, fontSize:13, fontWeight:300, letterSpacing:"0.16em",
       textTransform:"uppercase", cursor:"pointer", fontFamily:"'Jost',sans-serif", transition:"all 0.2s",
       background: activeTab === id ? G.goldBg : "transparent",
-      color: activeTab === id ? G.goldBright : G.textMid,
+      color: activeTab === id ? G.text : G.textMid,
       border: activeTab === id ? `1px solid ${G.goldBorder}` : `1px solid ${G.border}`,
       boxShadow: activeTab === id ? `0 0 12px ${G.goldGlow}` : "none",
     }}>
-      {icon}{label}
+      {label}
     </button>
   );
 
   const exportBtn = (onClick, icon, label, color) => (
     <button onClick={onClick} style={{
       display:"flex", alignItems:"center", gap:6, padding:"8px 14px",
-      borderRadius:2, fontSize:9, fontWeight:300, letterSpacing:"0.14em",
+      borderRadius:2, fontSize:13, fontWeight:300, letterSpacing:"0.14em",
       textTransform:"uppercase", cursor:"pointer", fontFamily:"'Jost',sans-serif",
       background:"transparent", color, border:`1px solid rgba(255,255,255,0.08)`, transition:"all 0.2s",
     }}
@@ -291,7 +291,7 @@ const ComparisonPage = () => {
 
       {/* ── PAGE HEADER ── */}
       <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
-        <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
+        <span style={{ color:G.text, fontSize:13, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
           Comparison Tool
         </span>
         <h1 style={{ fontSize:"clamp(36px,4.5vw,62px)", fontWeight:300, lineHeight:1.04, letterSpacing:"-0.02em", color:"#fff", fontFamily:"'Cormorant Garamond',serif", marginBottom:12, marginTop:14 }}>
@@ -326,10 +326,10 @@ const ComparisonPage = () => {
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
               {[
                 { label:"Object A", obj:objA, setter:setObjA, accent:"#00E5FF" },
-                { label:"Object B", obj:objB, setter:setObjB, accent:"#9B59B6" },
+                { label:"Object B", obj:objB, setter:setObjB, accent:"#00E5FF"},
               ].map(({ label, obj, setter, accent }) => (
                 <div key={label} style={{ ...card, padding:"20px 22px" }}>
-                  <label style={{ display:"block", fontSize:9, color:G.goldBright, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:10 }}>{label}</label>
+                  <label style={{ display:"block", fontSize:13, color:G.goldBright, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:10 }}>{label}</label>
                   <select value={obj?.id || ""} onChange={e => setter(collisionData.find(d => d.id === e.target.value))}
                     style={{ width:"100%", backgroundColor:G.goldBg, border:`1px solid ${G.goldBorder}`, borderRadius:2, padding:"9px 12px", color:G.goldBright, fontSize:11, fontFamily:"'Jost',sans-serif", outline:"none", cursor:"pointer" }}>
                     {collisionData.slice(0, 50).map(d => (
@@ -358,10 +358,9 @@ const ComparisonPage = () => {
             {objA && objB && (
               <div style={{ ...card, padding:"24px 28px", overflowX:"auto" }}>
                 <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}>
-                  <div style={{ width:20, height:1, background:G.goldBorder }} />
-                  <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Side-by-Side</p>
+                  <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Side-by-Side</p>
                 </div>
-                <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+                <h3 style={{ fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
                   Object <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Comparison</em>
                 </h3>
                 <table style={{ width:"100%", borderCollapse:"collapse", minWidth:560 }}>
@@ -372,7 +371,7 @@ const ComparisonPage = () => {
                           textAlign: i === 0 ? "left" : "center", padding:"10px 14px",
                           fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase",
                           fontFamily:"'Jost',sans-serif", fontWeight:300, whiteSpace:"nowrap",
-                          color: i === 0 ? G.textDim : i === 1 ? "#00E5FF" : "#9B59B6",
+                          color: i === 0 ? G.text : i === 1 ? "#00E5FF" : "#9B59B6",
                           borderBottom:`1px solid ${G.goldBorder}`,
                         }}>{h}</th>
                       ))}
@@ -384,7 +383,7 @@ const ComparisonPage = () => {
                       const valB = objB[f.keyB];
                       return (
                         <tr key={f.label} className="row-hover" style={{ borderBottom:`1px solid rgba(255,255,255,0.03)` }}>
-                          <td style={{ padding:"10px 14px", fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{f.label}</td>
+                          <td style={{ padding:"10px 14px", fontSize:11, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{f.label}</td>
                           <td style={{ padding:"10px 14px", fontSize:11, textAlign:"center", fontFamily:"monospace", color: f.keyA === "risk_level" ? getRiskColors(valA) : G.text }}>
                             {typeof valA === "number" ? valA.toFixed(4) : valA ?? "N/A"}
                           </td>
@@ -417,8 +416,8 @@ const ComparisonPage = () => {
                     <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
                       {[{l:"RMSE",v:m.rmse},{l:"MAE",v:m.mae},{l:"R²",v:m.r2}].map(({l,v}) => (
                         <div key={l} style={{ display:"flex", justifyContent:"space-between" }}>
-                          <span style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{l}</span>
-                          <span style={{ fontSize:11, color:G.text, fontFamily:"monospace" }}>{v}</span>
+                          <span style={{ fontSize:13, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{l}</span>
+                          <span style={{ fontSize:13, color:G.text, fontFamily:"monospace" }}>{v}</span>
                         </div>
                       ))}
                     </div>
@@ -427,8 +426,8 @@ const ComparisonPage = () => {
                       {[{l:"Accuracy",v:m.accuracy},{l:"Precision",v:m.precision},{l:"Recall",v:m.recall},{l:"F1 Score",v:m.f1},{l:"ROC-AUC",v:m.auc}].map(({l,v}) => (
                         <div key={l}>
                           <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-                            <span style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{l}</span>
-                            <span style={{ fontSize:11, color:G.text, fontFamily:"monospace" }}>{v?.toFixed(2)}%</span>
+                            <span style={{ fontSize:13, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{l}</span>
+                            <span style={{ fontSize:13, color:G.text, fontFamily:"monospace" }}>{v?.toFixed(2)}%</span>
                           </div>
                           <div style={{ height:2, background:"rgba(255,255,255,0.06)", borderRadius:1 }}>
                             <div style={{ height:2, borderRadius:1, width:`${v}%`, backgroundColor:m.color }} />
@@ -439,12 +438,12 @@ const ComparisonPage = () => {
                   )}
                   <div style={{ display:"flex", flexDirection:"column", gap:10, fontSize:11 }}>
                     <div>
-                      <div style={{ color:"#22c55e", marginBottom:4, fontFamily:"'Jost',sans-serif", fontSize:9, letterSpacing:"0.14em", textTransform:"uppercase" }}>✓ Pros</div>
-                      {m.pros.map((p,i) => <div key={i} style={{ color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, marginBottom:2, paddingLeft:8 }}>• {p}</div>)}
+                      <div style={{ color:"#22c55e", marginBottom:4, fontFamily:"'Jost',sans-serif", fontSize:13, letterSpacing:"0.14em", textTransform:"uppercase" }}>Pros</div>
+                      {m.pros.map((p,i) => <div key={i} style={{ color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300,fontSize: 13, marginBottom:2, paddingLeft:8 }}>• {p}</div>)}
                     </div>
                     <div>
-                      <div style={{ color:"#ef4444", marginBottom:4, fontFamily:"'Jost',sans-serif", fontSize:9, letterSpacing:"0.14em", textTransform:"uppercase" }}>✗ Cons</div>
-                      {m.cons.map((c,i) => <div key={i} style={{ color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, marginBottom:2, paddingLeft:8 }}>• {c}</div>)}
+                      <div style={{ color:"#ef4444", marginBottom:4, fontFamily:"'Jost',sans-serif", fontSize:9, letterSpacing:"0.14em", textTransform:"uppercase" }}>Cons</div>
+                      {m.cons.map((c,i) => <div key={i} style={{ color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, fontSize: 13,marginBottom:2, paddingLeft:8 }}>• {c}</div>)}
                     </div>
                   </div>
                 </div>
@@ -454,17 +453,17 @@ const ComparisonPage = () => {
             {/* Charts */}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
               <div style={{ ...card, padding:"24px 28px" }}>
-                <p style={{ fontSize:9, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Classification Metrics</p>
-                <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+                <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Classification Metrics</p>
+                <h3 style={{ fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
                   Model <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Benchmarks</em>
                 </h3>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={barData} margin={{ left:-10, right:10 }}>
                     <CartesianGrid strokeDasharray="1 4" stroke="rgba(255,255,255,0.04)" vertical={false} />
-                    <XAxis dataKey="metric" stroke="rgba(255,255,255,0.1)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.textDim }} axisLine={false} tickLine={false} />
-                    <YAxis stroke="rgba(255,255,255,0.1)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.textDim }} axisLine={false} tickLine={false} domain={[0,100]} unit="%" />
+                    <XAxis dataKey="metric" stroke="rgba(255,255,255,0.1)" tick={{ fontSize:11, fontFamily:"'Jost',sans-serif", fill:G.textDim }} axisLine={false} tickLine={false} />
+                    <YAxis stroke="rgba(255,255,255,0.1)" tick={{ fontSize:11, fontFamily:"'Jost',sans-serif", fill:G.textDim }} axisLine={false} tickLine={false} domain={[0,100]} unit="%" />
                     <Tooltip contentStyle={{ backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, fontFamily:"'Jost',sans-serif", fontSize:11 }} formatter={v=>`${v.toFixed(2)}%`} />
-                    <Legend wrapperStyle={{ fontSize:10, fontFamily:"'Jost',sans-serif" }} />
+                    <Legend wrapperStyle={{ fontSize:13, fontFamily:"'Jost',sans-serif" }} />
                     <Bar dataKey="LogReg" name="Logistic Regression" fill="#00E5FF" radius={[2,2,0,0]} />
                     <Bar dataKey="LLM"    name="LLM Classifier"       fill="#9B59B6" radius={[2,2,0,0]} />
                   </BarChart>
@@ -472,18 +471,18 @@ const ComparisonPage = () => {
               </div>
 
               <div style={{ ...card, padding:"24px 28px" }}>
-                <p style={{ fontSize:9, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Capability Radar</p>
-                <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+                <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Capability Radar</p>
+                <h3 style={{ fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
                   Model <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Coverage</em>
                 </h3>
                 <ResponsiveContainer width="100%" height={200}>
                   <RadarChart data={radarData}>
                     <PolarGrid stroke="rgba(255,255,255,0.06)" />
-                    <PolarAngleAxis dataKey="metric" stroke="rgba(255,255,255,0.2)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.textDim }} />
-                    <PolarRadiusAxis domain={[0,100]} stroke="rgba(255,255,255,0.06)" tick={{ fontSize:8, fill:G.textDim }} />
+                    <PolarAngleAxis dataKey="metric" stroke="rgba(255,255,255,0.2)" tick={{ fontSize:11, fontFamily:"'Jost',sans-serif", fill:G.textDim }} />
+                    <PolarRadiusAxis domain={[0,100]} stroke="rgba(255,255,255,0.06)" tick={{ fontSize:11, fill:G.textDim }} />
                     <Radar name="Logistic Regression" dataKey="LogReg" stroke="#00E5FF" fill="#00E5FF" fillOpacity={0.15} />
                     <Radar name="LLM Classifier"      dataKey="LLM"    stroke="#9B59B6" fill="#9B59B6" fillOpacity={0.15} />
-                    <Legend wrapperStyle={{ fontSize:10, fontFamily:"'Jost',sans-serif" }} />
+                    <Legend wrapperStyle={{ fontSize:13, fontFamily:"'Jost',sans-serif" }} />
                     <Tooltip contentStyle={{ backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, fontFamily:"'Jost',sans-serif", fontSize:11 }} />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -493,10 +492,9 @@ const ComparisonPage = () => {
             {/* Key findings */}
             <div style={{ ...card, padding:"24px 28px" }}>
               <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}>
-                <div style={{ width:20, height:1, background:G.goldBorder }} />
-                <p style={{ fontSize:9, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Summary</p>
+                <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Summary</p>
               </div>
-              <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+              <h3 style={{ fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
                 Key <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Findings</em>
               </h3>
               <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }}>
@@ -506,8 +504,8 @@ const ComparisonPage = () => {
                   { title:"LLM Classifier",       color:"#9B59B6", text:"Most balanced — 88% F1, 89% precision, 88% recall. Best for minority class detection despite lower overall accuracy." },
                 ].map(({ title, color, text }) => (
                   <div key={title} style={{ border:`1px solid ${color}30`, borderRadius:4, padding:"16px 18px" }}>
-                    <div style={{ fontSize:11, fontWeight:400, color, fontFamily:"'Jost',sans-serif", letterSpacing:"0.1em", marginBottom:10 }}>{title}</div>
-                    <p style={{ fontSize:12, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>{text}</p>
+                    <div style={{ fontSize:13, fontWeight:400, color, fontFamily:"'Jost',sans-serif", letterSpacing:"0.1em", marginBottom:10 }}>{title}</div>
+                    <p style={{ fontSize:15, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>{text}</p>
                   </div>
                 ))}
               </div>

@@ -2,14 +2,28 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaFileAlt, FaFilePdf, FaFileCsv, FaFileCode, FaDownload, FaClock } from "react-icons/fa";
 
+/* ── THEME ── */
+const G = {
+  gold:       "#c9a84c",
+  goldBright: "#e8b84b",
+  goldBorder: "rgba(201,168,76,0.22)",
+  goldBg:     "rgba(201,168,76,0.06)",
+  goldGlow:   "rgba(201,168,76,0.16)",
+  text:       "rgba(255,255,255,0.88)",
+  textMid:    "rgba(255,255,255,0.52)",
+  textDim:    "rgba(255,255,255,0.30)",
+  border:     "rgba(255,255,255,0.07)",
+  surface:    "rgba(255,255,255,0.025)",
+};
+
 const ReportsPage = () => {
   const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState("conjunction");
   const [selectedDateRange, setSelectedDateRange] = useState("last-7");
   const [generating, setGenerating] = useState(false);
   const [collisionData, setCollisionData] = useState([]);
   const [analyticsData, setAnalyticsData] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [exportFormat, setExportFormat] = useState("csv");
   const [recentReports, setRecentReports] = useState([]);
 
@@ -18,7 +32,6 @@ const ReportsPage = () => {
       .then(res => res.json())
       .then(data => setCollisionData(data.results || []))
       .catch(err => console.error(err));
-
     fetch("http://localhost:8000/api/analytics/")
       .then(res => res.json())
       .then(data => setAnalyticsData(data))
@@ -28,366 +41,434 @@ const ReportsPage = () => {
   const reportTypes = [
     { id: "conjunction", name: "Conjunction Summary",  desc: "All close approaches with ML risk predictions" },
     { id: "risk",        name: "Risk Assessment",       desc: "Collision probability analysis from ML models" },
-    { id: "model",       name: "Model Comparison",      desc: "LogReg vs Linear Regression vs LLM metrics" },
-    { id: "debris",      name: "Debris Analysis",       desc: "Debris population statistics and trends" },
+    { id: "model",       name: "Model Comparison",      desc: "LogReg vs Linear Regression vs LLM metrics"  },
+    { id: "debris",      name: "Debris Analysis",       desc: "Debris population statistics and trends"     },
   ];
 
   const previewData = {
-    totalEvents:        collisionData.length || 0,
-    highRisk:           collisionData.filter(d => d.risk_level === "HIGH").length,
-    mediumRisk:         collisionData.filter(d => d.risk_level === "MEDIUM").length,
-    lowRisk:            collisionData.filter(d => d.risk_level === "LOW").length,
-    avgPC:              collisionData.length > 0
+    totalEvents: collisionData.length || 0,
+    highRisk:    collisionData.filter(d => d.risk_level === "HIGH").length,
+    mediumRisk:  collisionData.filter(d => d.risk_level === "MEDIUM").length,
+    lowRisk:     collisionData.filter(d => d.risk_level === "LOW").length,
+    avgPC: collisionData.length > 0
       ? (collisionData.reduce((s, d) => s + (d.collision_probability || 0), 0) / collisionData.length).toExponential(2)
       : "N/A",
-    maxPC:              collisionData.length > 0
+    maxPC: collisionData.length > 0
       ? Math.max(...collisionData.map(d => d.collision_probability || 0)).toExponential(2)
       : "N/A",
   };
 
-  //Download helpers
   const download = (filename, content, type) => {
     const blob = new Blob([content], { type });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement("a");
-    a.href     = url;
-    a.download = filename;
-    a.click();
+    a.href = url; a.download = filename; a.click();
     URL.revokeObjectURL(url);
   };
 
   const generateReport = (fmt) => {
     setGenerating(true);
     setTimeout(() => {
-      const timestamp = new Date().toISOString().slice(0, 10);
+      const timestamp  = new Date().toISOString().slice(0, 10);
       const reportName = reportTypes.find(r => r.id === selectedReport)?.name || "Report";
 
       if (fmt === "csv") {
         let csv = "";
         if (selectedReport === "conjunction" || selectedReport === "risk") {
           csv = "ID,Primary,Secondary,Miss Distance (km),Relative Speed (m/s),Time to TCA,Collision Probability,Risk Level,Risk Score,Status\n";
-          csv += collisionData.map(d =>
-            `${d.id},${d.primary},${d.secondary},${d.miss_distance},${d.relative_speed},${d.time_to_tca},${d.collision_probability},${d.risk_level},${d.risk_score},${d.status}`
-          ).join("\n");
+          csv += collisionData.map(d => `${d.id},${d.primary},${d.secondary},${d.miss_distance},${d.relative_speed},${d.time_to_tca},${d.collision_probability},${d.risk_level},${d.risk_score},${d.status}`).join("\n");
         } else if (selectedReport === "model") {
           csv = "Model,Type,Accuracy,Precision,Recall,F1 Score,ROC-AUC,RMSE,MAE,R2\n";
           csv += "Logistic Regression,Classification,97.16,1.15,44.44,2.25,94.84,N/A,N/A,N/A\n";
           csv += "Linear Regression,Regression,N/A,N/A,N/A,N/A,N/A,8.71,7.58,0.218\n";
           csv += "LLM Classifier,Classification,91.0,89.0,88.0,88.0,92.0,N/A,N/A,N/A\n";
         } else {
-          csv = "Metric,Value\n";
-          csv += `Total Events,${previewData.totalEvents}\n`;
-          csv += `High Risk,${previewData.highRisk}\n`;
-          csv += `Medium Risk,${previewData.mediumRisk}\n`;
-          csv += `Low Risk,${previewData.lowRisk}\n`;
-          csv += `Average PC,${previewData.avgPC}\n`;
-          csv += `Max PC,${previewData.maxPC}\n`;
+          csv = `Metric,Value\nTotal Events,${previewData.totalEvents}\nHigh Risk,${previewData.highRisk}\nMedium Risk,${previewData.mediumRisk}\nLow Risk,${previewData.lowRisk}\nAverage PC,${previewData.avgPC}\nMax PC,${previewData.maxPC}\n`;
         }
         download(`${reportName}_${timestamp}.csv`, csv, "text/csv");
-
       } else if (fmt === "json") {
         let data = {};
         if (selectedReport === "conjunction" || selectedReport === "risk") {
           data = { report: reportName, generated: new Date().toISOString(), total: collisionData.length, results: collisionData };
         } else if (selectedReport === "model") {
-          data = {
-            report: "Model Comparison",
-            generated: new Date().toISOString(),
-            models: [
-              { name: "Logistic Regression", type: "Classification", accuracy: 97.16, precision: 1.15, recall: 44.44, f1: 2.25, auc: 94.84 },
-              { name: "Linear Regression",   type: "Regression",     rmse: 8.71, mae: 7.58, r2: 0.218 },
-              { name: "LLM Classifier",      type: "Classification", accuracy: 91.0, precision: 89.0, recall: 88.0, f1: 88.0, auc: 92.0 },
-            ],
-            dataset_stats: analyticsData?.dataset_stats,
-          };
+          data = { report: "Model Comparison", generated: new Date().toISOString(), models: [
+            { name: "Logistic Regression", type: "Classification", accuracy: 97.16, precision: 1.15, recall: 44.44, f1: 2.25, auc: 94.84 },
+            { name: "Linear Regression",   type: "Regression",     rmse: 8.71, mae: 7.58, r2: 0.218 },
+            { name: "LLM Classifier",      type: "Classification", accuracy: 91.0, precision: 89.0, recall: 88.0, f1: 88.0, auc: 92.0 },
+          ], dataset_stats: analyticsData?.dataset_stats };
         } else {
           data = { report: reportName, generated: new Date().toISOString(), stats: previewData };
         }
         download(`${reportName}_${timestamp}.json`, JSON.stringify(data, null, 2), "application/json");
-
       } else if (fmt === "pdf") {
-        // Build printable HTML
         const rows = selectedReport === "model"
-          ? `<table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px;">
-              <tr style="background:#f0f0f0"><th>Model</th><th>Type</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr>
-              <tr><td>Logistic Regression</td><td>Classification</td><td>97.16%</td><td>1.15%</td><td>44.44%</td><td>2.25%</td><td>94.84%</td></tr>
-              <tr><td>Linear Regression</td><td>Regression</td><td colspan="5">RMSE: 8.71 | MAE: 7.58 | R²: 0.218</td></tr>
-              <tr><td>LLM Classifier</td><td>Classification</td><td>91.0%</td><td>89.0%</td><td>88.0%</td><td>88.0%</td><td>92.0%</td></tr>
-            </table>`
-          : `<table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:11px;">
-              <tr style="background:#f0f0f0"><th>ID</th><th>Primary</th><th>Secondary</th><th>Miss Dist (km)</th><th>Coll. Prob</th><th>Risk Level</th></tr>
-              ${collisionData.slice(0, 50).map(d =>
-                `<tr><td>${d.id}</td><td>${d.primary}</td><td>${d.secondary}</td><td>${d.miss_distance?.toFixed(1)}</td><td>${d.collision_probability?.toExponential(2)}</td><td>${d.risk_level}</td></tr>`
-              ).join("")}
-            </table>`;
-
-        const html = `<!DOCTYPE html><html><head><title>${reportName}</title>
-          <style>body{font-family:Arial,sans-serif;padding:20px;} h1{font-size:20px;} h2{font-size:15px;margin-top:20px;} .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;} .stat{border:1px solid #ccc;padding:10px;border-radius:6px;text-align:center;} .label{font-size:11px;color:#666;} .value{font-size:20px;font-weight:bold;}</style>
-          </head><body>
-          <h1>Space Debris Tracker — ${reportName}</h1>
-          <p style="color:#666;font-size:12px;">Generated: ${new Date().toLocaleString()} | Date Range: ${selectedDateRange} | Total Events: ${previewData.totalEvents}</p>
-          <div class="stats">
-            <div class="stat"><div class="label">Total Events</div><div class="value">${previewData.totalEvents}</div></div>
-            <div class="stat"><div class="label">High Risk</div><div class="value" style="color:red">${previewData.highRisk}</div></div>
-            <div class="stat"><div class="label">Max PC</div><div class="value">${previewData.maxPC}</div></div>
-          </div>
-          <h2>Data</h2>${rows}
-          </body></html>`;
-
+          ? `<table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px;"><tr style="background:#f0f0f0"><th>Model</th><th>Type</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr><tr><td>Logistic Regression</td><td>Classification</td><td>97.16%</td><td>1.15%</td><td>44.44%</td><td>2.25%</td><td>94.84%</td></tr><tr><td>Linear Regression</td><td>Regression</td><td colspan="5">RMSE: 8.71 | MAE: 7.58 | R²: 0.218</td></tr><tr><td>LLM Classifier</td><td>Classification</td><td>91.0%</td><td>89.0%</td><td>88.0%</td><td>88.0%</td><td>92.0%</td></tr></table>`
+          : `<table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:11px;"><tr style="background:#f0f0f0"><th>ID</th><th>Primary</th><th>Secondary</th><th>Miss Dist (km)</th><th>Coll. Prob</th><th>Risk Level</th></tr>${collisionData.slice(0,50).map(d=>`<tr><td>${d.id}</td><td>${d.primary}</td><td>${d.secondary}</td><td>${d.miss_distance?.toFixed(1)}</td><td>${d.collision_probability?.toExponential(2)}</td><td>${d.risk_level}</td></tr>`).join("")}</table>`;
+        const html = `<!DOCTYPE html><html><head><title>${reportName}</title><style>body{font-family:Arial,sans-serif;padding:20px;}h1{font-size:20px;}h2{font-size:15px;margin-top:20px;}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}.stat{border:1px solid #ccc;padding:10px;border-radius:6px;text-align:center;}.label{font-size:11px;color:#666;}.value{font-size:20px;font-weight:bold;}</style></head><body><h1>Space Debris Tracker — ${reportName}</h1><p style="color:#666;font-size:12px;">Generated: ${new Date().toLocaleString()} | Total Events: ${previewData.totalEvents}</p><div class="stats"><div class="stat"><div class="label">Total Events</div><div class="value">${previewData.totalEvents}</div></div><div class="stat"><div class="label">High Risk</div><div class="value" style="color:red">${previewData.highRisk}</div></div><div class="stat"><div class="label">Max PC</div><div class="value">${previewData.maxPC}</div></div></div><h2>Data</h2>${rows}</body></html>`;
         const w = window.open("", "_blank");
         w.document.write(html);
         w.document.close();
         w.print();
       }
 
-      // Add to recent reports
-      const newReport = {
-        name: `${reportName} — ${selectedDateRange}`,
-        date: timestamp,
-        format: fmt.toUpperCase(),
-        status: "Complete",
-        size: `${(collisionData.length * 0.05 + 1).toFixed(1)} KB`,
-      };
+      const newReport = { name: `${reportName} — ${selectedDateRange}`, date: timestamp, format: fmt.toUpperCase(), status: "Complete", size: `${(collisionData.length * 0.05 + 1).toFixed(1)} KB` };
       setRecentReports(prev => [newReport, ...prev.slice(0, 4)]);
       setGenerating(false);
     }, 1000);
   };
 
+  const navTabs = [
+    { name: "Dashboard",  path: "/tracking"  },
+    { name: "Objects",    path: "/objects"   },
+    { name: "Collisions", path: "/collisions"},
+    { name: "Maneuvers",  path: "/maneuvers" },
+    { name: "Analytics",  path: "/analytics" },
+  ];
+
+  const sidebarMain    = ["Analytics","Detection","Prediction","Comparison","Reports"];
+  const sidebarPaths   = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
+  const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
+  const sidebarSupport = [{ label:"Help", path:"/help" }];
+  const currentPath    = window.location.pathname;
+
+  const SidebarBtn = ({ label, path, isQuick = false, isSupport = false }) => {
+    const isActive = currentPath === path;
+    return (
+      <button onClick={() => { navigate(path); setSidebarOpen(false); }}
+        style={{
+          display:"flex", alignItems:"center", gap:10,
+          padding: isQuick || isSupport ? "10px 20px" : "12px 20px",
+          background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
+          border:"none", borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+          color:"#fff", fontSize:12, fontWeight: isActive ? 500 : 400,
+          letterSpacing:"0.16em", textTransform:"uppercase",
+          cursor:"pointer", fontFamily:"'Jost',sans-serif", textAlign:"left", width:"100%", transition:"all 0.2s",
+        }}
+        onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
+        onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
+        {(isQuick || isSupport) && <span style={{ color: G.textDim }}>&#x2192;</span>}
+        {label}
+      </button>
+    );
+  };
+
+  const card = { backgroundColor: "rgba(17,17,17,0.8)", border: `1px solid ${G.goldBorder}`, borderRadius: 8 };
+
   return (
-    <div style={{ backgroundColor: '#000000', minHeight: '100vh' }} className="text-white font-['Orbitron',sans-serif]">
+    <div style={{ backgroundColor: "#000", minHeight: "100vh", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.22); border-radius: 2px; }
+        input[type=date] { color-scheme: dark; }
+        input::placeholder { color: rgba(255,255,255,0.15); }
+        input:focus { outline: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+      `}</style>
 
-      {/* NAVBAR */}
-      <nav style={{ backgroundColor: '#0a0a0a', borderBottom: '1px solid rgba(255,221,89,0.2)' }} className="sticky top-0 z-50">
-        <div className="flex items-center justify-between px-4 md:px-6 py-3">
-          <div className="flex items-center gap-3">
-            <FaFileAlt style={{ color: '#ffdd59' }} />
-            <div>
-              <h1 className="text-sm md:text-lg font-bold text-[#ffdd59] uppercase tracking-wider">Space Debris Tracker</h1>
-              <p className="text-[10px] text-gray-500 uppercase tracking-widest hidden md:block">Reports & Export</p>
-            </div>
-          </div>
-          <div className="hidden md:flex gap-1">
-            {[
-              { name: "Dashboard",  path: "/tracking" },
-              { name: "Objects",    path: "/tracking" },
-              { name: "Collisions", path: "/collisions" },
-              { name: "Maneuvers",  path: "/maneuvers" },
-              { name: "Analytics",  path: "/analytics" },
-            ].map(tab => (
-              <button key={tab.name} onClick={() => navigate(tab.path)}
-                className="px-3 py-2 text-xs font-medium uppercase tracking-wider text-gray-400 hover:text-[#ffdd59] transition-all">
-                {tab.name}
-              </button>
-            ))}
-          </div>
-          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-[#ffdd59] text-xl p-2">
-            {menuOpen ? "✕" : "☰"}
-          </button>
+      {/* ── NAVBAR ── */}
+      <nav style={{
+        position:"sticky", top:0, zIndex:50,
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        padding:"0 46px", height:82,
+        background:"rgba(0,0,0,0.78)", backdropFilter:"blur(18px)",
+        borderBottom:"1px solid rgba(255,255,255,0.05)",
+      }}>
+        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:"#fff", fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
+          onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
+          onMouseLeave={e => e.currentTarget.style.opacity="1"}>
+          Space Debris Tracker
         </div>
-        {menuOpen && (
-          <div style={{ backgroundColor: '#0a0a0a' }} className="md:hidden border-t border-[#ffdd59]/20 px-4 py-3 space-y-2">
-            {["Dashboard","Collisions","Analytics"].map(name => (
-              <button key={name} onClick={() => { navigate(`/${name.toLowerCase()}`); setMenuOpen(false); }}
-                className="block w-full text-left px-3 py-2 text-sm uppercase text-gray-400 hover:text-[#ffdd59]">
-                {name}
-              </button>
-            ))}
-          </div>
-        )}
-      </nav>
 
-      {/* SECONDARY TABS */}
-      <div style={{ backgroundColor: '#000000', borderBottom: '1px solid rgba(255,221,89,0.1)' }} className="px-4 md:px-6 overflow-x-auto">
-        <div className="flex gap-6 md:gap-8 min-w-max">
-          {["ANALYTICS","DETECTION","PREDICTION","COMPARISON","REPORTS"].map(tab => {
-            const paths = { ANALYTICS:"/analytics", DETECTION:"/detection", PREDICTION:"/prediction", COMPARISON:"/comparison", REPORTS:"/reports" };
+        <div style={{ display:"flex", alignItems:"center", gap:42 }}>
+          {navTabs.map(tab => {
+            const active = tab.name === "Dashboard";
             return (
-              <button key={tab} onClick={() => navigate(paths[tab])}
-                className={`py-3 text-xs md:text-sm font-medium uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${
-                  tab === "REPORTS" ? "text-[#ffdd59] border-[#ffdd59]" : "text-gray-500 border-transparent hover:text-gray-300"
-                }`}>
-                {tab}
+              <button key={tab.name} onClick={() => navigate(tab.path)} style={{
+                background:"none", border:"none", cursor:"pointer", padding:0, paddingBottom:8, color:"#fff",
+                borderBottom: active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+                fontSize:12, fontWeight: active ? 500 : 400, letterSpacing:"0.16em", textTransform:"uppercase",
+                fontFamily:"'Jost',sans-serif", transition:"all 0.25s", opacity: active ? 1 : 0.72,
+              }}
+              onMouseEnter={e => e.currentTarget.style.opacity="1"}
+              onMouseLeave={e => e.currentTarget.style.opacity = active ? "1" : "0.72"}>
+                {tab.name}
               </button>
             );
           })}
+          <button onClick={() => setSidebarOpen(o => !o)} aria-label="Open menu" style={{
+            background:"none", border:"none", cursor:"pointer",
+            display:"flex", flexDirection:"column", gap:5,
+            padding:"6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition:"opacity 0.2s",
+          }}
+          onMouseEnter={e => e.currentTarget.style.opacity="1"}
+          onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}>
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"opacity 0.25s", opacity: sidebarOpen ? 0 : 1 }} />
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
+          </button>
         </div>
+      </nav>
+
+      {/* Backdrop */}
+      <div onClick={() => setSidebarOpen(false)} style={{
+        position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48,
+        opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s",
+      }} />
+
+      {/* Sidebar */}
+      <div style={{
+        position:"fixed", top:0, right:0, width:300, height:"100vh",
+        backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`,
+        zIndex:49, transform: sidebarOpen ? "translateX(0)" : "translateX(100%)",
+        transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",
+        display:"flex", flexDirection:"column", overflowY:"auto",
+      }}>
+        <div style={{ padding:"96px 20px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s", fontFamily:"'Jost',sans-serif" }}
+            onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>&#x2715;</button>
+        </div>
+        <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
+        {sidebarMain.map(label => <SidebarBtn key={label} label={label} path={sidebarPaths[label]} />)}
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
+        {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
+        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
       </div>
 
-      {/* MAIN */}
-      <div className="p-4 md:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+      {/* ── PAGE HEADER ── */}
+      <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
+        <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
+          Reports &amp; Export
+        </span>
+        <h1 style={{ fontSize:"clamp(36px,4.5vw,62px)", fontWeight:300, lineHeight:1.04, letterSpacing:"-0.02em", color:"#fff", fontFamily:"'Cormorant Garamond',serif", marginBottom:12, marginTop:14 }}>
+          Generate <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.48)", fontWeight:300 }}>Reports</em>
+        </h1>
+        <p style={{ color:G.textMid, fontSize:16, lineHeight:1.85, fontFamily:"'Jost',sans-serif", fontWeight:300, maxWidth:520 }}>
+          Export conjunction data, risk assessments, and ML model metrics in PDF, CSV, or JSON format.
+        </p>
+      </div>
 
-          {/* LEFT — Report Generator */}
-          <div className="lg:col-span-2 space-y-4">
-            <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)' }} className="rounded-lg p-4 md:p-6">
-              <div className="flex items-center gap-2 mb-6">
-                <FaFileAlt className="text-[#ffdd59]" />
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Report Generator</h3>
-                <span className="text-xs text-gray-500 ml-2">({collisionData.length} events loaded)</span>
-              </div>
+      {/* ── CONTENT ── */}
+      <div style={{ padding:"28px 46px 48px", display:"grid", gridTemplateColumns:"2fr 1fr", gap:24 }}>
 
-              {/* Report Type */}
-              <div className="mb-5">
-                <label className="text-xs text-gray-400 uppercase mb-3 block">Report Type</label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {reportTypes.map(report => (
-                    <button key={report.id} onClick={() => setSelectedReport(report.id)}
-                      style={{
-                        backgroundColor: selectedReport === report.id ? 'rgba(255,221,89,0.08)' : 'rgba(30,30,30,0.8)',
-                        border: selectedReport === report.id ? '1px solid #ffdd59' : '1px solid rgba(75,75,75,0.5)',
-                        boxShadow: selectedReport === report.id ? '0 0 10px rgba(255,221,89,0.15)' : 'none',
-                      }}
-                      className="rounded-lg p-4 text-left transition-all">
-                      <div className={`text-sm font-bold mb-1 ${selectedReport === report.id ? "text-[#ffdd59]" : "text-white"}`}>{report.name}</div>
-                      <div className="text-xs text-gray-500">{report.desc}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
+        {/* LEFT — Generator */}
+        <div style={{ ...card, padding:"28px 32px", display:"flex", flexDirection:"column", gap:24 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>
+              Report Generator
+            </p>
+            <span style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>({collisionData.length} events)</span>
+          </div>
+          <h3 style={{ fontSize:22, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, margin:0 }}>
+            Configure <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Export</em>
+          </h3>
 
-              {/* Date Range */}
-              <div className="mb-5">
-                <label className="text-xs text-gray-400 uppercase mb-3 block">Date Range</label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  {[
-                    { id: "last-24h", label: "Last 24h" },
-                    { id: "last-7",   label: "Last 7 Days" },
-                    { id: "last-30",  label: "Last 30 Days" },
-                    { id: "custom",   label: "Custom" },
-                  ].map(range => (
-                    <button key={range.id} onClick={() => setSelectedDateRange(range.id)}
-                      className={`px-3 py-2 text-xs font-medium uppercase rounded transition-all ${
-                        selectedDateRange === range.id ? "bg-[#ffdd59] text-black" : "bg-gray-800 text-gray-400 hover:text-[#ffdd59]"
-                      }`}>
-                      {range.label}
-                    </button>
-                  ))}
-                </div>
-                {selectedDateRange === "custom" && (
-                  <div className="grid grid-cols-2 gap-4 mt-3">
-                    <div>
-                      <label className="text-xs text-gray-400 uppercase mb-2 block">Start Date</label>
-                      <input type="date" defaultValue="2024-01-01"
-                        className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 focus:border-[#ffdd59] focus:outline-none text-xs" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-gray-400 uppercase mb-2 block">End Date</label>
-                      <input type="date" defaultValue="2024-01-31"
-                        className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 focus:border-[#ffdd59] focus:outline-none text-xs" />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Preview */}
-              <div style={{ backgroundColor: 'rgba(30,30,30,0.8)', border: '1px solid rgba(255,221,89,0.15)' }} className="rounded-lg p-4 mb-5">
-                <h4 className="text-xs text-[#ffdd59] uppercase font-bold mb-3">Preview — Real Data</h4>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {[
-                    { label: "Total Events",  value: previewData.totalEvents, color: "text-white" },
-                    { label: "High Risk",     value: previewData.highRisk,    color: "text-red-400" },
-                    { label: "Medium Risk",   value: previewData.mediumRisk,  color: "text-orange-400" },
-                    { label: "Low Risk",      value: previewData.lowRisk,     color: "text-cyan-400" },
-                    { label: "Average PC",    value: previewData.avgPC,       color: "text-[#ffdd59]" },
-                    { label: "Max PC",        value: previewData.maxPC,       color: "text-red-400" },
-                  ].map((s, i) => (
-                    <div key={i}>
-                      <div className="text-xs text-gray-500 mb-0.5">{s.label}</div>
-                      <div className={`text-sm font-bold font-mono ${s.color}`}>{s.value}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Export Format */}
-              <div className="mb-4">
-                <label className="text-xs text-gray-400 uppercase mb-3 block">Export Format</label>
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { fmt: "pdf",  icon: FaFilePdf,  color: "text-red-400",   label: "PDF" },
-                    { fmt: "csv",  icon: FaFileCsv,  color: "text-green-400", label: "CSV" },
-                    { fmt: "json", icon: FaFileCode, color: "text-blue-400",  label: "JSON" },
-                  ].map(({ fmt, icon: Icon, color, label }) => (
-                    <button key={fmt} onClick={() => setExportFormat(fmt)}
-                      style={{
-                        backgroundColor: exportFormat === fmt ? 'rgba(255,221,89,0.08)' : 'rgba(30,30,30,0.8)',
-                        border: exportFormat === fmt ? '1px solid #ffdd59' : '1px solid rgba(75,75,75,0.5)',
-                      }}
-                      className="py-3 rounded font-medium text-sm transition-all flex items-center justify-center gap-2">
-                      <Icon className={color} />
-                      <span className="text-white">{label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Generate Button */}
-              <button onClick={() => generateReport(exportFormat)} disabled={generating}
-                style={{
-                  backgroundColor: generating ? 'rgba(75,75,75,0.5)' : '#ffdd59',
-                  boxShadow: generating ? 'none' : '0 0 20px rgba(255,221,89,0.3)',
-                }}
-                className="w-full py-3 rounded font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2 text-black disabled:text-gray-400">
-                <FaDownload /> {generating ? "Generating..." : `Generate & Export ${exportFormat.toUpperCase()}`}
-              </button>
-
-              <button className="w-full mt-2 bg-gray-800 hover:bg-gray-700 text-[#ffdd59] py-2 rounded text-xs uppercase font-medium transition-all flex items-center justify-center gap-2">
-                <FaClock /> Schedule Report
-              </button>
+          {/* Report Type */}
+          <div>
+            <label style={{ display:"block", fontSize:13, color:G.goldBright, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:12 }}>Report Type</label>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+              {reportTypes.map(report => (
+                <button key={report.id} onClick={() => setSelectedReport(report.id)} style={{
+                  backgroundColor: selectedReport === report.id ? G.goldBg : "rgba(255,255,255,0.02)",
+                  border: selectedReport === report.id ? `1px solid ${G.goldBorder}` : `1px solid ${G.border}`,
+                  boxShadow: selectedReport === report.id ? `0 0 12px ${G.goldGlow}` : "none",
+                  borderRadius:4, padding:"14px 16px", textAlign:"left", cursor:"pointer", transition:"all 0.2s",
+                }}>
+                  <div style={{ fontSize:12, fontWeight: selectedReport === report.id ? 400 : 300, color: selectedReport === report.id ? G.goldBright : G.text, fontFamily:"'Jost',sans-serif", marginBottom:6 }}>{report.name}</div>
+                  <div style={{ fontSize:10, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.5 }}>{report.desc}</div>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* RIGHT — Recent Reports */}
+          {/* Date Range */}
           <div>
-            <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)' }} className="rounded-lg p-4 md:p-6">
-              <h3 className="text-sm font-bold text-[#ffdd59] uppercase tracking-wider mb-4">Recent Reports</h3>
+            <label style={{ display:"block", fontSize:13, color:G.goldBright, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:12 }}>Date Range</label>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8 }}>
+              {[
+                { id:"last-24h", label:"Last 24h"   },
+                { id:"last-7",   label:"Last 7 Days"},
+                { id:"last-30",  label:"Last 30 Days"},
+                { id:"custom",   label:"Custom"     },
+              ].map(range => (
+                <button key={range.id} onClick={() => setSelectedDateRange(range.id)} style={{
+                  padding:"8px 6px", borderRadius:2, fontSize:11, fontWeight:300,
+                  letterSpacing:"0.1em", textTransform:"uppercase", cursor:"pointer",
+                  fontFamily:"'Jost',sans-serif", transition:"all 0.2s",
+                  background: selectedDateRange === range.id ? G.goldBg : "transparent",
+                  color: selectedDateRange === range.id ? G.goldBright : G.textDim,
+                  border: selectedDateRange === range.id ? `1px solid ${G.goldBorder}` : `1px solid ${G.border}`,
+                  boxShadow: selectedDateRange === range.id ? `0 0 10px ${G.goldGlow}` : "none",
+                }}>
+                  {range.label}
+                </button>
+              ))}
+            </div>
+            {selectedDateRange === "custom" && (
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginTop:12 }}>
+                {[{ label:"Start Date", def:"2024-01-01" }, { label:"End Date", def:"2024-01-31" }].map(({ label, def }) => (
+                  <div key={label}>
+                    <label style={{ display:"block", fontSize:9, color:G.textDim, letterSpacing:"0.16em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:6 }}>{label}</label>
+                    <input type="date" defaultValue={def} style={{
+                      width:"100%", backgroundColor:"rgba(255,255,255,0.03)", border:`1px solid ${G.border}`,
+                      borderRadius:2, padding:"8px 12px", color:G.text, fontSize:11, fontFamily:"monospace",
+                    }}
+                    onFocus={e => e.target.style.borderColor=G.goldBorder}
+                    onBlur={e => e.target.style.borderColor=G.border} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-              {recentReports.length === 0 ? (
-                <div className="text-center py-8 text-gray-500 text-xs">
-                  No reports generated yet.<br />Generate your first report above.
+          {/* Preview */}
+          <div style={{ backgroundColor:G.goldBg, border:`1px solid ${G.goldBorder}`, borderRadius:4, padding:"16px 20px" }}>
+            <p style={{ fontSize:13, color:G.goldBright, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:14 }}>Preview - Data</p>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12 }}>
+              {[
+                { label:"Total Events", value:previewData.totalEvents, color:G.text       },
+                { label:"High Risk",    value:previewData.highRisk,    color:"#ef4444"    },
+                { label:"Medium Risk",  value:previewData.mediumRisk,  color:"#f59e0b"    },
+                { label:"Low Risk",     value:previewData.lowRisk,     color:"#00E5FF"    },
+                { label:"Average PC",   value:previewData.avgPC,       color:G.goldBright },
+                { label:"Max PC",       value:previewData.maxPC,       color:"#ef4444"    },
+              ].map((s, i) => (
+                <div key={i}>
+                  <div style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, marginBottom:4, letterSpacing:"0.1em", textTransform:"uppercase" }}>{s.label}</div>
+                  <div style={{ fontSize:16, fontWeight:300, color:s.color, fontFamily:"'Cormorant Garamond',serif" }}>{s.value}</div>
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  {recentReports.map((report, index) => (
-                    <div key={index} style={{ backgroundColor: 'rgba(30,30,30,0.8)', border: '1px solid rgba(75,75,75,0.4)' }}
-                      className="rounded p-3 hover:border-yellow-400/30 transition-all">
-                      <div className="text-xs text-white font-medium mb-1">{report.name}</div>
-                      <div className="flex items-center justify-between text-xs text-gray-500">
-                        <span>{report.date}</span>
-                        <span className="text-green-400">{report.status}</span>
-                      </div>
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="text-xs text-gray-500">{report.format} • {report.size}</span>
-                        <button onClick={() => generateReport(report.format.toLowerCase())}
-                          className="text-[#ffdd59] hover:text-yellow-400 text-xs uppercase font-medium">
-                          Re-export
-                        </button>
-                      </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Export Format */}
+          <div>
+            <label style={{ display:"block", fontSize:13, color:G.goldBright, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:12 }}>Export Format</label>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10 }}>
+              {[
+                { fmt:"pdf",  icon:FaFilePdf,  color:"#ef4444",  label:"PDF"  },
+                { fmt:"csv",  icon:FaFileCsv,  color:"#22c55e",  label:"CSV"  },
+                { fmt:"json", icon:FaFileCode, color:"#60a5fa",  label:"JSON" },
+              ].map(({ fmt, icon: Icon, color, label }) => (
+                <button key={fmt} onClick={() => setExportFormat(fmt)} style={{
+                  backgroundColor: exportFormat === fmt ? G.goldBg : "rgba(255,255,255,0.02)",
+                  border: exportFormat === fmt ? `1px solid ${G.goldBorder}` : `1px solid ${G.border}`,
+                  boxShadow: exportFormat === fmt ? `0 0 10px ${G.goldGlow}` : "none",
+                  borderRadius:2, padding:"12px 8px", cursor:"pointer", transition:"all 0.2s",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+                }}>
+                  <Icon style={{ color, fontSize:13 }} />
+                  <span style={{ fontSize:11, fontWeight:300, letterSpacing:"0.14em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", color: exportFormat === fmt ? G.goldBright : G.text }}>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Generate button */}
+          <button onClick={() => generateReport(exportFormat)} disabled={generating} style={{
+            width:"100%", padding:"13px", borderRadius:2,
+            fontSize:13, fontWeight:300, letterSpacing:"0.22em", textTransform:"uppercase",
+            cursor: generating ? "not-allowed" : "pointer", fontFamily:"'Jost',sans-serif",
+            display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+            background: generating ? "transparent" : G.goldBg,
+            color: generating ? G.textDim : G.goldBright,
+            border: generating ? `1px solid ${G.border}` : `1px solid ${G.goldBorder}`,
+            boxShadow: generating ? "none" : `0 0 12px ${G.goldGlow}`,
+            transition:"all 0.25s",
+          }}
+          onMouseEnter={e => { if (!generating) { e.currentTarget.style.boxShadow="0 0 22px rgba(201,168,76,0.35)"; e.currentTarget.style.borderColor="rgba(201,168,76,0.5)"; }}}
+          onMouseLeave={e => { if (!generating) { e.currentTarget.style.boxShadow=`0 0 12px ${G.goldGlow}`; e.currentTarget.style.borderColor=G.goldBorder; }}}>
+            <FaDownload style={{ fontSize:9 }} />
+            {generating ? "Generating..." : `Generate & Export ${exportFormat.toUpperCase()} →`}
+          </button>
+
+          <button style={{
+            width:"100%", padding:"10px", borderRadius:2, fontSize:13, fontWeight:300,
+            letterSpacing:"0.22em", textTransform:"uppercase", cursor:"pointer",
+            fontFamily:"'Jost',sans-serif", display:"flex", alignItems:"center", justifyContent:"center", gap:8,
+            background:"transparent", color:G.textDim, border:`1px solid ${G.border}`, transition:"all 0.2s",
+          }}
+          onMouseEnter={e => { e.currentTarget.style.color=G.goldBright; e.currentTarget.style.borderColor=G.goldBorder; }}
+          onMouseLeave={e => { e.currentTarget.style.color=G.textDim; e.currentTarget.style.borderColor=G.border; }}>
+            <FaClock style={{ fontSize:9 }} /> Schedule Report
+          </button>
+        </div>
+
+        {/* RIGHT — Recent Reports */}
+        <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
+          <div style={{ ...card, padding:"24px 22px" }}>
+            <p style={{ fontSize:13, color:G.goldBright, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>History</p>
+            <h3 style={{ fontSize:22, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+              Recent <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Reports</em>
+            </h3>
+
+            {recentReports.length === 0 ? (
+              <div style={{ textAlign:"center", padding:"32px 0", color:G.textDim, fontSize:13, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.8 }}>
+                No reports generated yet.<br />Generate your first report.
+              </div>
+            ) : (
+              <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+                {recentReports.map((report, i) => (
+                  <div key={i} style={{
+                    backgroundColor:"rgba(255,255,255,0.02)", border:`1px solid ${G.border}`,
+                    borderRadius:4, padding:"12px 14px", transition:"all 0.15s",
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor=G.goldBorder; e.currentTarget.style.background=G.goldBg; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor=G.border; e.currentTarget.style.background="rgba(255,255,255,0.02)"; }}>
+                    <div style={{ fontSize:13, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:300, marginBottom:6 }}>{report.name}</div>
+                    <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+                      <span style={{ fontSize:10, color:G.textDim, fontFamily:"monospace" }}>{report.date}</span>
+                      <span style={{ fontSize:10, color:"#22c55e", fontFamily:"'Jost',sans-serif" }}>{report.status}</span>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                      <span style={{ fontSize:10, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{report.format} · {report.size}</span>
+                      <button onClick={() => generateReport(report.format.toLowerCase())} style={{
+                        background:"none", border:"none", color:G.goldBright, fontSize:9,
+                        letterSpacing:"0.14em", textTransform:"uppercase", cursor:"pointer",
+                        fontFamily:"'Jost',sans-serif", transition:"color 0.2s",
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.color="#fff"}
+                      onMouseLeave={e => e.currentTarget.style.color=G.goldBright}>
+                        Re-export →
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
-              {/* Quick export shortcuts */}
-              <div className="mt-6 space-y-2">
-                <div className="text-xs text-gray-400 uppercase mb-2">Quick Export</div>
+            {/* Quick exports */}
+            <div style={{ marginTop:22 }}>
+              <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:10 }}>Quick Export</p>
+              <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
                 {[
-                  { label: "All Collisions CSV",    fmt: "csv",  type: "conjunction" },
-                  { label: "Model Metrics JSON",    fmt: "json", type: "model" },
-                  { label: "Risk Assessment PDF",   fmt: "pdf",  type: "risk" },
+                  { label:"All Collisions CSV",  fmt:"csv",  type:"conjunction" },
+                  { label:"Model Metrics JSON",  fmt:"json", type:"model"       },
+                  { label:"Risk Assessment PDF", fmt:"pdf",  type:"risk"        },
                 ].map((q, i) => (
-                  <button key={i}
-                    onClick={() => { setSelectedReport(q.type); setExportFormat(q.fmt); generateReport(q.fmt); }}
-                    style={{ border: '1px solid rgba(255,221,89,0.15)' }}
-                    className="w-full bg-gray-800 hover:bg-gray-700 text-[#ffdd59] py-2 px-3 rounded text-xs uppercase font-medium transition-all text-left">
+                  <button key={i} onClick={() => { setSelectedReport(q.type); setExportFormat(q.fmt); generateReport(q.fmt); }}
+                    style={{
+                      width:"100%", padding:"9px 12px", borderRadius:2, fontSize:13, fontWeight:300,
+                      letterSpacing:"0.14em", textTransform:"uppercase", cursor:"pointer",
+                      fontFamily:"'Jost',sans-serif", textAlign:"left", transition:"all 0.2s",
+                      background:"transparent", color:G.textMid, border:`1px solid ${G.border}`,
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.color=G.goldBright; e.currentTarget.style.borderColor=G.goldBorder; e.currentTarget.style.background=G.goldBg; }}
+                    onMouseLeave={e => { e.currentTarget.style.color=G.textMid; e.currentTarget.style.borderColor=G.border; e.currentTarget.style.background="transparent"; }}>
                     ↓ {q.label}
                   </button>
                 ))}
               </div>
             </div>
           </div>
-
         </div>
+
       </div>
     </div>
   );
