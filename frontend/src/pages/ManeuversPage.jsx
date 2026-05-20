@@ -1,11 +1,45 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaRocket, FaChartBar, FaPlay, FaExclamationTriangle, FaCheckCircle } from "react-icons/fa";
+import { FaRocket, FaPlay, FaExclamationTriangle, FaCheckCircle } from "react-icons/fa";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
+
+/* ── THEME (same as CollisionsPage) ── */
+const G = {
+  gold:       "#c9a84c",
+  goldBright: "#e8b84b",
+  goldBorder: "rgba(201,168,76,0.22)",
+  goldBg:     "rgba(201,168,76,0.06)",
+  goldGlow:   "rgba(201,168,76,0.16)",
+  text:       "rgba(255,255,255,0.88)",
+  textMid:    "rgba(255,255,255,0.52)",
+  textDim:    "rgba(255,255,255,0.30)",
+  border:     "rgba(255,255,255,0.07)",
+  surface:    "rgba(255,255,255,0.025)",
+};
+
+/* ── GLOW BUTTON ── */
+const GlowBtn = ({ children, onClick, primary = false, style = {} }) => (
+  <button onClick={onClick} style={{
+    background: primary ? G.goldBg : "transparent",
+    color: primary ? G.goldBright : G.textMid,
+    border: `1px solid ${primary ? G.goldBorder : G.border}`,
+    boxShadow: primary ? `0 0 12px ${G.goldGlow}` : "none",
+    padding: "8px 18px", fontSize: 11, fontWeight: 300,
+    letterSpacing: "0.16em", textTransform: "uppercase",
+    cursor: "pointer", fontFamily: "'Jost',sans-serif",
+    transition: "all 0.22s ease", whiteSpace: "nowrap",
+    display: "flex", alignItems: "center", gap: 6,
+    ...style,
+  }}
+  onMouseEnter={e => { e.currentTarget.style.boxShadow = "0 0 22px rgba(201,168,76,0.3)"; e.currentTarget.style.borderColor = "rgba(201,168,76,0.5)"; e.currentTarget.style.color = G.goldBright; }}
+  onMouseLeave={e => { e.currentTarget.style.boxShadow = primary ? `0 0 12px ${G.goldGlow}` : "none"; e.currentTarget.style.borderColor = primary ? G.goldBorder : G.border; e.currentTarget.style.color = primary ? G.goldBright : G.textMid; }}>
+    {children}
+  </button>
+);
 
 const ManeuversPage = () => {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collisions, setCollisions] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [deltaV, setDeltaV] = useState(2.5);
@@ -25,7 +59,6 @@ const ManeuversPage = () => {
       .catch(err => console.error(err));
   }, []);
 
-  // CAM simulation math 
   const computeManeuver = () => {
     if (!selectedEvent) return null;
     const origMiss  = selectedEvent.miss_distance || 500;
@@ -39,13 +72,12 @@ const ManeuversPage = () => {
 
   const result = simulated ? computeManeuver() : null;
 
-  // Trend chart data 
   const trendData = selectedEvent ? (() => {
-    const baseMiss  = selectedEvent.miss_distance || 500;
-    const basePC    = selectedEvent.collision_probability || 0.001;
-    const times     = [2.0, 1.5, 1.0, 0.75, 0.5, 0.25, 0.1];
+    const baseMiss = selectedEvent.miss_distance || 500;
+    const basePC   = selectedEvent.collision_probability || 0.001;
+    const times    = [2.0, 1.5, 1.0, 0.75, 0.5, 0.25, 0.1];
     return times.map(t => {
-      const factor   = 1 + (2 - t) * 0.3;
+      const factor    = 1 + (2 - t) * 0.3;
       const adjFactor = simulated ? (1 + deltaV * 18) : 1;
       return {
         tca:      t.toFixed(2),
@@ -55,104 +87,90 @@ const ManeuversPage = () => {
     });
   })() : [];
 
-  // Mini 3D orbit canvas 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
-    const cx = W / 2;
-    const cy = H / 2;
+    const W = canvas.width, H = canvas.height;
+    const cx = W / 2, cy = H / 2;
 
     ctx.clearRect(0, 0, W, H);
 
-    // Earth
     const grad = ctx.createRadialGradient(cx, cy, 5, cx, cy, 52);
-    grad.addColorStop(0, "#1a3a5c");
-    grad.addColorStop(1, "#0a1a2e");
+    grad.addColorStop(0, "#0d1f35");
+    grad.addColorStop(1, "#050d1a");
     ctx.beginPath();
     ctx.arc(cx, cy, 52, 0, Math.PI * 2);
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = "rgba(0,150,255,0.4)";
+    ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Original orbit (ellipse)
     ctx.beginPath();
     ctx.ellipse(cx, cy, 110, 75, -0.2, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,80,80,0.8)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
+    ctx.strokeStyle = "rgba(239,68,68,0.6)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Adjusted orbit (if simulated)
     if (simulated) {
       ctx.beginPath();
       ctx.ellipse(cx - 8, cy - 10, 120, 85, -0.2, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(0,229,255,0.9)";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
 
-    // Debris object
     ctx.beginPath();
-    ctx.arc(cx + 95, cy - 30, 5, 0, Math.PI * 2);
-    ctx.fillStyle = "#ff5555";
+    ctx.arc(cx + 95, cy - 30, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(239,68,68,0.9)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,85,85,0.5)";
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(239,68,68,0.2)";
+    ctx.lineWidth = 7;
     ctx.stroke();
 
-    // Satellite — original position
     ctx.beginPath();
-    ctx.arc(cx + 85, cy - 55, 5, 0, Math.PI * 2);
-    ctx.fillStyle = simulated ? "#aaaaaa" : "#ffdd59";
+    ctx.arc(cx + 85, cy - 55, 4, 0, Math.PI * 2);
+    ctx.fillStyle = simulated ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.85)";
     ctx.fill();
 
-    // Satellite — adjusted position
     if (simulated) {
       ctx.beginPath();
-      ctx.arc(cx + 75, cy - 80, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "#00E5FF";
+      ctx.arc(cx + 75, cy - 80, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(0,229,255,0.4)";
+      ctx.strokeStyle = "rgba(255,255,255,0.15)";
       ctx.lineWidth = 8;
       ctx.stroke();
-    }
 
-    // Δv arrow
-    if (simulated) {
       ctx.beginPath();
       ctx.moveTo(cx + 85, cy - 55);
       ctx.lineTo(cx + 75, cy - 80);
-      ctx.strokeStyle = "#ffdd59";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,221,89,0.6)";
+      ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 2]);
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    // Labels
-    ctx.font = "10px Arial";
-    ctx.fillStyle = "#ff5555";
-    ctx.fillText("DEBRIS", cx + 100, cy - 28);
-    ctx.fillStyle = simulated ? "#aaaaaa" : "#ffdd59";
+    ctx.font = "9px 'Jost', Arial";
+    ctx.fillStyle = "rgba(239,68,68,0.8)";
+    ctx.fillText("DEBRIS", cx + 100, cy - 27);
+    ctx.fillStyle = simulated ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.6)";
     ctx.fillText("SAT", cx + 90, cy - 60);
     if (simulated) {
-      ctx.fillStyle = "#00E5FF";
-      ctx.fillText("SAT (adj)", cx + 80, cy - 85);
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.fillText("SAT (adj)", cx + 78, cy - 86);
     }
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.font = "9px Arial";
-    ctx.fillText("─ ─ Original orbit", cx - 100, cy + 85);
+    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    ctx.font = "8px 'Jost', Arial";
+    ctx.fillText("─ ─ Original", cx - 100, cy + 85);
     if (simulated) {
-      ctx.fillStyle = "rgba(0,229,255,0.8)";
-      ctx.fillText("─── Adjusted orbit", cx - 100, cy + 97);
+      ctx.fillStyle = "rgba(255,255,255,0.4)";
+      ctx.fillText("─── Adjusted", cx - 100, cy + 97);
     }
-
   }, [simulated, selectedEvent, deltaV]);
 
   const runSimulation = () => {
@@ -160,305 +178,554 @@ const ManeuversPage = () => {
     setTimeout(() => { setSimulated(true); setSimulating(false); }, 1200);
   };
 
-  const getRiskColor = (r) => r === "HIGH" ? "text-red-400" : r === "MEDIUM" ? "text-orange-400" : "text-green-400";
-  const getRiskBg   = (r) => r === "HIGH" ? "rgba(239,68,68,0.1)" : r === "MEDIUM" ? "rgba(251,146,60,0.1)" : "rgba(16,185,129,0.1)";
-  const getRiskBorder=(r) => r === "HIGH" ? "rgba(239,68,68,0.4)" : r === "MEDIUM" ? "rgba(251,146,60,0.4)" : "rgba(16,185,129,0.4)";
-
+  const getRiskColor  = r => r === "HIGH" ? "#ef4444" : r === "MEDIUM" ? "#f59e0b" : "#22c55e";
   const origRisk = selectedEvent
     ? selectedEvent.collision_probability > 0.001 ? "HIGH"
     : selectedEvent.collision_probability > 0.0001 ? "MEDIUM" : "LOW"
     : "LOW";
 
-  return (
-    <div style={{ backgroundColor: '#000000', minHeight: '100vh' }} className="text-white font-['Orbitron',sans-serif]">
+  const navTabs = [
+    { name: "Dashboard",  path: "/tracking"   },
+    { name: "Objects",    path: "/objects"    },
+    { name: "Collisions", path: "/collisions" },
+    { name: "Maneuvers",  path: "/maneuvers"  },
+    { name: "Analytics",  path: "/analytics"  },
+  ];
 
-      {/* NAVBAR */}
-      <nav style={{ backgroundColor: '#0a0a0a', borderBottom: '1px solid rgba(255,221,89,0.3)', boxShadow: '0 0 20px rgba(255,221,89,0.05)' }} className="sticky top-0 z-50">
-        <div className="flex items-center justify-between px-4 md:px-6 py-3">
-          <div className="flex items-center gap-3">
-            <div style={{ color: '#ffdd59', filter: 'drop-shadow(0 0 6px rgba(255,221,89,0.6))' }} className="text-xl"><FaRocket /></div>
-            <div>
-              <h1 className="text-sm md:text-lg font-bold text-[#ffdd59] uppercase tracking-wider">Space Debris Tracker</h1>
-              <p className="text-[10px] text-gray-500 uppercase tracking-widest hidden md:block">Collision Avoidance Maneuvers</p>
-            </div>
-          </div>
-          <div className="hidden md:flex gap-1">
-            {[
-              { name: "Dashboard",  path: "/tracking" },
-              { name: "Objects",    path: "/tracking" },
-              { name: "Collisions", path: "/collisions" },
-              { name: "Maneuvers",  path: "/maneuvers" },
-              { name: "Analytics",  path: "/analytics" },
-            ].map((tab) => (
-              <button key={tab.name} onClick={() => navigate(tab.path)}
-                className={`px-3 py-2 text-xs font-medium uppercase tracking-wider transition-all ${
-                  tab.name === "Maneuvers" ? "text-[#ffdd59] border-b-2 border-[#ffdd59]" : "text-gray-400 hover:text-[#ffdd59]"
-                }`}>
-                {tab.name}
-              </button>
-            ))}
-          </div>
-          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-[#ffdd59] text-xl p-2">
-            {menuOpen ? "✕" : "☰"}
-          </button>
-        </div>
-        {menuOpen && (
-          <div style={{ backgroundColor: '#0a0a0a' }} className="md:hidden border-t border-[#ffdd59]/20 px-4 py-3 space-y-2">
-            {["Dashboard","Collisions","Analytics","Maneuvers"].map(name => (
-              <button key={name} onClick={() => { navigate(`/${name.toLowerCase()}`); setMenuOpen(false); }}
-                className="block w-full text-left px-3 py-2 text-sm uppercase tracking-wider text-gray-400 hover:text-[#ffdd59]">
-                {name}
-              </button>
-            ))}
-          </div>
+  const sidebarMain = [
+    { label: "Analytics",  path: "/analytics"  },
+    { label: "Detection",  path: "/detection"  },
+    { label: "Prediction", path: "/prediction" },
+    { label: "Comparison", path: "/comparison" },
+    { label: "Reports",    path: "/reports"    },
+  ];
+
+  const sidebarQuick = [
+    { label: "Dashboard", path: "/tracking"   },
+    { label: "Objects",   path: "/objects"    },
+    { label: "Collisions",path: "/collisions" },
+  ];
+
+  const sidebarSupport = [
+    { label: "Help", path: "/help" },
+  ];
+
+  const currentPath = window.location.pathname;
+
+  const SidebarBtn = ({ label, path, isQuick = false, isSupport = false }) => {
+    const isActive = currentPath === path;
+    return (
+      <button
+        onClick={() => { navigate(path); setSidebarOpen(false); }}
+        style={{
+          display: "flex", alignItems: "center", gap: 10,
+          padding: isQuick || isSupport ? "10px 20px" : "12px 20px",
+          background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
+          border: "none",
+          borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+          color: "#fff",
+          fontSize: 12,
+          fontWeight: isActive ? 500 : 400,
+          letterSpacing: "0.16em",
+          textTransform: "uppercase",
+          cursor: "pointer", fontFamily: "'Jost',sans-serif",
+          textAlign: "left", width: "100%", transition: "all 0.2s",
+        }}
+        onMouseEnter={e => {
+          if (!isActive) {
+            e.currentTarget.style.background = "rgba(255,255,255,0.03)";
+            e.currentTarget.style.borderLeftColor = G.goldBorder;
+          }
+        }}
+        onMouseLeave={e => {
+          if (!isActive) {
+            e.currentTarget.style.background = "transparent";
+            e.currentTarget.style.borderLeftColor = "transparent";
+          }
+        }}
+      >
+        {(isQuick || isSupport) && (
+          <span style={{ color: G.textDim }}>&#x2192;</span>
         )}
-      </nav>
+        {label}
+      </button>
+    );
+  };
 
-      {/* SECONDARY TABS */}
-      <div style={{ backgroundColor: '#000000', borderBottom: '1px solid rgba(255,221,89,0.1)' }} className="px-4 md:px-6 overflow-x-auto">
-        <div className="flex gap-6 md:gap-8 min-w-max">
-          {["ANALYTICS","DETECTION","PREDICTION","COMPARISON","REPORTS"].map(tab => {
-            const paths = { ANALYTICS:"/analytics", DETECTION:"/detection", PREDICTION:"/prediction", COMPARISON:"/comparison", REPORTS:"/reports" };
+  const card = {
+    backgroundColor: G.surface,
+    border: `1px solid ${G.border}`,
+    borderRadius: 4,
+  };
+
+  const CustomTooltip = ({ active, payload }) => {
+    if (!active || !payload?.length) return null;
+    return (
+      <div style={{ backgroundColor: "#080604", border: `1px solid ${G.goldBorder}`, padding: "8px 14px", fontFamily: "'Jost', sans-serif", fontSize: 10 }}>
+        {payload.map((p, i) => (
+          <div key={i} style={{ color: p.color === "#ef4444" ? "#ef4444" : "rgba(255,255,255,0.7)", marginBottom: 2 }}>
+            {p.name}: <span style={{ color: "#fff" }}>{p.value?.toFixed(1)} km</span>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <div style={{ backgroundColor: "#000", minHeight: "100vh", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.22); border-radius: 2px; }
+        input[type=range] { -webkit-appearance: none; appearance: none; height: 1px; background: rgba(255,255,255,0.1); outline: none; border-radius: 1px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: ${G.goldBright}; cursor: pointer; border: 1px solid rgba(201,168,76,0.5); box-shadow: 0 0 8px ${G.goldGlow}; }
+        select { -webkit-appearance: none; appearance: none; }
+        select option { background: #0a0804; color: #fff; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+      `}</style>
+
+      {/* ── NAVBAR (identical to CollisionsPage) ── */}
+      <nav style={{
+        position: "sticky", top: 0, zIndex: 50,
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        padding: "0 46px", height: 82,
+        background: "rgba(0,0,0,0.78)", backdropFilter: "blur(18px)",
+        borderBottom: "1px solid rgba(255,255,255,0.05)",
+      }}>
+        <div
+          onClick={() => navigate("/")}
+          style={{ cursor: "pointer", color: "#fff", fontSize: 14, fontWeight: 500, letterSpacing: "0.18em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", transition: "opacity 0.25s ease" }}
+          onMouseEnter={e => e.currentTarget.style.opacity = "0.7"}
+          onMouseLeave={e => e.currentTarget.style.opacity = "1"}
+        >
+          Space Debris Tracker
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 42 }}>
+          {navTabs.map(tab => {
+            const active = tab.name === "Maneuvers";
             return (
-              <button key={tab} onClick={() => navigate(paths[tab])}
-                className="py-3 text-xs md:text-sm font-medium uppercase tracking-wider border-b-2 text-gray-500 border-transparent hover:text-gray-300 transition-all whitespace-nowrap">
-                {tab}
+              <button
+                key={tab.name}
+                onClick={() => navigate(tab.path)}
+                style={{
+                  background: "none", border: "none", cursor: "pointer", padding: 0,
+                  paddingBottom: 8, color: "#fff",
+                  borderBottom: active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+                  fontSize: 12, fontWeight: active ? 500 : 400,
+                  letterSpacing: "0.16em", textTransform: "uppercase",
+                  fontFamily: "'Jost',sans-serif", transition: "all 0.25s ease",
+                  opacity: active ? 1 : 0.72,
+                }}
+                onMouseEnter={e => e.currentTarget.style.opacity = "1"}
+                onMouseLeave={e => e.currentTarget.style.opacity = active ? "1" : "0.72"}
+              >
+                {tab.name}
               </button>
             );
           })}
+
+          {/* Hamburger */}
+          <button
+            onClick={() => setSidebarOpen(o => !o)}
+            aria-label="Open menu"
+            style={{
+              background: "none", border: "none", cursor: "pointer",
+              display: "flex", flexDirection: "column", gap: 5,
+              padding: "6px 4px", opacity: sidebarOpen ? 1 : 0.72,
+              transition: "opacity 0.2s",
+            }}
+            onMouseEnter={e => e.currentTarget.style.opacity = "1"}
+            onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}
+          >
+            <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
+            <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "opacity 0.25s", opacity: sidebarOpen ? 0 : 1 }} />
+            <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
+          </button>
         </div>
+      </nav>
+
+      {/* ── SIDEBAR BACKDROP ── */}
+      <div
+        onClick={() => setSidebarOpen(false)}
+        style={{
+          position: "fixed", inset: 0,
+          background: "rgba(0,0,0,0.6)",
+          zIndex: 48,
+          opacity: sidebarOpen ? 1 : 0,
+          pointerEvents: sidebarOpen ? "auto" : "none",
+          transition: "opacity 0.28s ease",
+        }}
+      />
+
+      {/* ── SLIDE-IN SIDEBAR ── */}
+      <div style={{
+        position: "fixed", top: 0, right: 0,
+        width: 300, height: "100vh",
+        backgroundColor: "#050402",
+        borderLeft: `1px solid ${G.goldBorder}`,
+        zIndex: 49,
+        transform: sidebarOpen ? "translateX(0)" : "translateX(100%)",
+        transition: "transform 0.28s cubic-bezier(0.4,0,0.2,1)",
+        display: "flex", flexDirection: "column",
+        overflowY: "auto",
+      }}>
+        <div style={{
+          padding: "96px 20px 16px",
+          display: "flex", justifyContent: "space-between", alignItems: "center",
+          borderBottom: `1px solid ${G.border}`,
+          flexShrink: 0,
+        }}>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            style={{ background: "none", border: "none", color: G.textDim, fontSize: 16, cursor: "pointer", transition: "color 0.2s", fontFamily: "'Jost',sans-serif" }}
+            onMouseEnter={e => e.currentTarget.style.color = G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color = G.textDim}
+          >&#x2715;</button>
+        </div>
+
+        <div style={{ padding: "20px 20px 8px", fontSize: 16, color: G.textDim, letterSpacing: "0.28em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>Analysis Tools</div>
+        {sidebarMain.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} />)}
+
+        <div style={{ height: 1, background: G.border, margin: "12px 20px", flexShrink: 0 }} />
+        <div style={{ padding: "0 20px 8px", fontSize: 16, color: G.textDim, letterSpacing: "0.28em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>Quick Access</div>
+        {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+
+        <div style={{ height: 1, background: G.border, margin: "12px 20px", flexShrink: 0 }} />
+        <div style={{ padding: "0 20px 8px", fontSize: 16, color: G.textDim, letterSpacing: "0.28em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>Support</div>
+        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
       </div>
 
-      {/* MAIN */}
-      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+      {/* ── PAGE HEADER ── */}
+      <div style={{ padding: "52px 40px 32px", borderBottom: `1px solid ${G.border}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
+          <span style={{ color: G.text, fontSize: 12, letterSpacing: "0.32em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>
+            Orbital Operations
+          </span>
+        </div>
+        <h1 style={{ fontSize: "clamp(36px,4.5vw,62px)", fontWeight: 300, lineHeight: 1.04, letterSpacing: "-0.02em", color: "#fff", fontFamily: "'Cormorant Garamond',serif", marginBottom: 12 }}>
+          Collision Avoidance{" "}
+          <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.48)", fontWeight: 300 }}>Maneuvers</em>
+        </h1>
+        <p style={{ color: G.textMid, fontSize: 16, lineHeight: 1.85, fontFamily: "'Jost',sans-serif", fontWeight: 300, maxWidth: 520 }}>
+          Simulate CAM burns to understand how delta-V adjustments affect orbital miss distance and collision probability.
+        </p>
+      </div>
+
+      {/* ── CONTENT ── */}
+      <div style={{ padding: "32px 40px", display: "flex", flexDirection: "column", gap: 24 }}>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
           {[
-            { label: "Events Loaded",    value: collisions.length,  color: "#ffdd59" },
-            { label: "Simulations Run",  value: simulated ? 1 : 0,  color: "#00E5FF" },
-            { label: "Avg Delta-V",      value: "1.8 m/s",          color: "#10b981" },
-            { label: "PC Threshold",     value: "1e-4",              color: "#f59e0b" },
+            { label: "Events Loaded",   value: collisions.length },
+            { label: "Simulations Run", value: simulated ? 1 : 0 },
+            { label: "Avg Delta-V",     value: "1.8 m/s"         },
+            { label: "PC Threshold",    value: "1e-4"            },
           ].map((s, i) => (
-            <div key={i} style={{ backgroundColor: 'rgba(17,17,17,0.9)', border: '1px solid rgba(255,221,89,0.2)', boxShadow: '0 0 12px rgba(255,221,89,0.04)' }} className="rounded-lg p-4">
-              <div className="text-xs text-gray-400 uppercase tracking-wider mb-1">{s.label}</div>
-              <div className="text-xl md:text-2xl font-bold" style={{ color: s.color }}>{s.value}</div>
+            <div key={i} style={{ ...card, padding: "20px 24px" }}>
+              <div style={{ fontSize: 13, color: "rgba(255,255,255,0.95)", letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 400, marginBottom: 8 }}>{s.label}</div>
+              <div style={{ fontSize: "clamp(22px,3vw,32px)", fontWeight: 300, color: G.goldBright, fontFamily: "'Cormorant Garamond',serif", textShadow: `0 0 20px ${G.goldGlow}` }}>{s.value}</div>
             </div>
           ))}
         </div>
 
-        {/* MAIN SIM GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+        {/* Sim Grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
 
-          {/* LEFT — Controls */}
-          <div style={{ backgroundColor: 'rgba(17,17,17,0.9)', border: '1px solid rgba(255,221,89,0.25)', boxShadow: '0 0 20px rgba(255,221,89,0.06)' }} className="rounded-xl p-4 md:p-6 space-y-5">
-            <div className="flex items-center gap-2">
-              <FaRocket style={{ color: '#ffdd59', filter: 'drop-shadow(0 0 4px rgba(255,221,89,0.5))' }} />
-              <h3 className="text-sm font-bold text-[#ffdd59] uppercase tracking-wider">CAM Simulator</h3>
-            </div>
-
-            {/* Event selector */}
+          {/* Controls */}
+          <div style={{ ...card, padding: "28px 32px", display: "flex", flexDirection: "column", gap: 24 }}>
             <div>
-              <label className="text-xs text-gray-400 uppercase tracking-wider block mb-2">Select Conjunction Event</label>
-              <select
-                className="w-full rounded-lg px-3 py-2 text-white text-xs focus:outline-none"
-                style={{ backgroundColor: 'rgba(30,30,30,0.9)', border: '1px solid rgba(255,221,89,0.3)' }}
-                value={selectedEvent?.id || ""}
-                onChange={e => { setSelectedEvent(collisions.find(c => c.id === e.target.value)); setSimulated(false); }}>
-                {collisions.slice(0, 30).map(c => (
-                  <option key={c.id} value={c.id}>{c.id} — Miss: {c.miss_distance?.toFixed(0)} km — PC: {c.collision_probability?.toExponential(2)}</option>
-                ))}
-              </select>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>CAM Simulator</p>
+              </div>
+              <h2 style={{ fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, margin: 0 }}>
+                Configure <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Maneuver</em>
+              </h2>
             </div>
 
-            {/* Current event info */}
+            {/* Event selector — gold themed */}
+            <div>
+              <label style={{ display: "block", fontSize: 9, color: G.text, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 10 }}>
+                Select Conjunction Event
+              </label>
+              <div style={{ position: "relative" }}>
+                <select
+                  value={selectedEvent?.id || ""}
+                  onChange={e => { setSelectedEvent(collisions.find(c => c.id === e.target.value)); setSimulated(false); }}
+                  style={{
+                    width: "100%",
+                    backgroundColor: G.goldBg,
+                    border: `1px solid ${G.goldBorder}`,
+                    boxShadow: `0 0 12px ${G.goldGlow}`,
+                    borderRadius: 2, padding: "10px 14px",
+                    color:G.text,
+                    fontSize: 11,
+                    fontFamily: "'Jost',sans-serif", outline: "none", cursor: "pointer",
+                  }}>
+                  {collisions.slice(0, 30).map(c => (
+                    <option key={c.id} value={c.id} style={{ backgroundColor: "#0a0804", color: "#fff" }}>
+                      {c.id} — Miss: {c.miss_distance?.toFixed(0)} km — PC: {c.collision_probability?.toExponential(2)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Event info */}
             {selectedEvent && (
-              <div style={{ backgroundColor: 'rgba(255,221,89,0.04)', border: '1px solid rgba(255,221,89,0.15)' }} className="rounded-lg p-3 space-y-2">
-                <div className="text-xs text-[#ffdd59] font-bold uppercase mb-2">Current Event</div>
+              <div style={{ backgroundColor: G.goldBg, border: `1px solid ${G.goldBorder}`, borderRadius: 2, padding: "16px 18px" }}>
+                <p style={{ fontSize: 14, color:G.textDim, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 12 }}>Current Event</p>
                 {[
-                  { label: "Primary Object",    value: selectedEvent.primary },
-                  { label: "Secondary",         value: selectedEvent.secondary },
-                  { label: "Miss Distance",     value: `${selectedEvent.miss_distance?.toFixed(1)} km` },
-                  { label: "Collision Prob",    value: selectedEvent.collision_probability?.toExponential(2) },
-                  { label: "Relative Speed",    value: `${selectedEvent.relative_speed?.toFixed(0)} m/s` },
-                  { label: "Time to TCA",       value: `${selectedEvent.time_to_tca?.toFixed(2)} days` },
+                  { label: "Primary Object",   value: selectedEvent.primary },
+                  { label: "Secondary",        value: selectedEvent.secondary },
+                  { label: "Miss Distance",    value: `${selectedEvent.miss_distance?.toFixed(1)} km` },
+                  { label: "Collision Prob",   value: selectedEvent.collision_probability?.toExponential(2) },
+                  { label: "Relative Speed",   value: `${selectedEvent.relative_speed?.toFixed(0)} m/s` },
+                  { label: "Time to TCA",      value: `${selectedEvent.time_to_tca?.toFixed(2)} days` },
                 ].map(({ label, value }) => (
-                  <div key={label} className="flex justify-between text-xs">
-                    <span className="text-gray-400">{label}</span>
-                    <span className="text-white font-mono">{value}</span>
+                  <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <span style={{ fontSize: 13, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
+                    <span style={{ fontSize: 13, color: G.text, fontFamily: "monospace" }}>{value}</span>
                   </div>
                 ))}
-                <div className="flex justify-between text-xs pt-1 border-t border-gray-700">
-                  <span className="text-gray-400">Risk Level</span>
-                  <span className={`font-bold ${getRiskColor(origRisk)}`}>{origRisk}</span>
+                <div style={{ borderTop: `1px solid ${G.goldBorder}`, paddingTop: 10, display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ fontSize: 13, color: G.text, letterSpacing: "0.15em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Risk Level</span>
+                  <span style={{ fontSize: 13, fontWeight: 400, color: getRiskColor(origRisk), fontFamily: "'Jost',sans-serif", letterSpacing: "0.1em" }}>{origRisk}</span>
                 </div>
               </div>
             )}
 
             {/* Delta-V slider */}
             <div>
-              <div className="flex justify-between items-center mb-2">
-                <label className="text-xs text-gray-400 uppercase tracking-wider">Delta-V (Δv)</label>
-                <span className="text-[#ffdd59] font-bold text-sm">{deltaV.toFixed(1)} m/s</span>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
+                <label style={{ fontSize: 13, color: G.text, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Delta-V (Δv)</label>
+                <span style={{ fontSize: 20, fontWeight: 300, color: G.text, fontFamily: "'Cormorant Garamond',serif" }}>{deltaV.toFixed(1)} <span style={{ fontSize: 11, color: G.textMid, fontFamily: "'Jost',sans-serif" }}>m/s</span></span>
               </div>
               <input type="range" min="0.1" max="10" step="0.1" value={deltaV}
                 onChange={e => { setDeltaV(parseFloat(e.target.value)); setSimulated(false); }}
-                className="w-full accent-yellow-400" />
-              <div className="flex justify-between text-xs text-gray-600 mt-1">
-                <span>0.1 m/s (min)</span>
-                <span>10 m/s (max)</span>
+                style={{width:"100%",appearance:"none",height:2,background:"#f4c542",borderRadius:999,outline:"none",accentColor:"#f4c542",cursor:"pointer"}} />
+              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
+                <span style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>0.1 m/s</span>
+                <span style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>10 m/s</span>
               </div>
             </div>
 
-            {/* Direction */}
+            {/* Direction buttons — gold themed */}
             <div>
-              <label className="text-xs text-gray-400 uppercase tracking-wider block mb-2">Maneuver Direction</label>
-              <div className="grid grid-cols-3 gap-2">
+              <label style={{ display: "block", fontSize: 13, color: G.text, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 10 }}>
+                Maneuver Direction
+              </label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
                 {["along-track", "radial", "normal"].map(d => (
                   <button key={d} onClick={() => { setDirection(d); setSimulated(false); }}
-                    className="py-2 rounded text-xs font-medium uppercase transition-all"
                     style={{
-                      backgroundColor: direction === d ? '#ffdd59' : 'rgba(30,30,30,0.9)',
-                      color: direction === d ? '#000' : '#9ca3af',
-                      border: direction === d ? '1px solid #ffdd59' : '1px solid rgba(75,75,75,0.5)',
-                      boxShadow: direction === d ? '0 0 10px rgba(255,221,89,0.3)' : 'none',
-                    }}>
+                      padding: "9px 6px", borderRadius: 2, fontSize: 13, fontWeight: 300,
+                      letterSpacing: "0.12em", cursor: "pointer", fontFamily: "'Jost',sans-serif",
+                      textTransform: "uppercase", transition: "all 0.2s",
+                      background: direction === d ? G.goldBg : "transparent",
+                      color: direction === d ? G.text : G.text,
+                      border: direction === d ? `1px solid ${G.goldBorder}` : `1px solid rgba(255,255,255,0.07)`,
+                      boxShadow: direction === d ? `0 0 12px ${G.goldGlow}` : "none",
+                    }}
+                    onMouseEnter={e => { if (direction !== d) { e.currentTarget.style.color = G.text; e.currentTarget.style.borderColor = G.goldBorder; }}}
+                    onMouseLeave={e => { if (direction !== d) { e.currentTarget.style.color = G.text; e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)"; }}}>
                     {d}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Run button */}
+            {/* Run button — gold themed */}
             <button onClick={runSimulation} disabled={simulating || !selectedEvent}
-              className="w-full py-3 rounded-lg font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2"
               style={{
-                backgroundColor: simulating ? 'rgba(75,75,75,0.5)' : '#ffdd59',
-                color: simulating ? '#9ca3af' : '#000',
-                boxShadow: simulating ? 'none' : '0 0 20px rgba(255,221,89,0.4)',
-              }}>
-              <FaPlay /> {simulating ? "Simulating..." : "Run CAM Simulation"}
+                width: "100%", padding: "13px", borderRadius: 2, fontSize: 13, fontWeight: 300,
+                letterSpacing: "0.22em", cursor: simulating ? "not-allowed" : "pointer",
+                fontFamily: "'Jost',sans-serif", textTransform: "uppercase", transition: "all 0.25s",
+                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                background: simulating ? "transparent" : G.goldBg,
+                color: simulating ? G.text: G.text,
+                border: simulating ? `1px solid ${G.border}` : `1px solid ${G.goldBorder}`,
+                boxShadow: simulating ? "none" : `0 0 12px ${G.goldGlow}`,
+              }}
+              onMouseEnter={e => { if (!simulating) { e.currentTarget.style.boxShadow = "0 0 22px rgba(201,168,76,0.35)"; e.currentTarget.style.borderColor = "rgba(201,168,76,0.5)"; }}}
+              onMouseLeave={e => { if (!simulating) { e.currentTarget.style.boxShadow = `0 0 12px ${G.goldGlow}`; e.currentTarget.style.borderColor = G.goldBorder; }}}>
+              {simulating
+                ? <><div style={{ width: 10, height: 10, border: `1px solid ${G.goldBorder}`, borderTopColor: G.text, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} /> Simulating...</>
+                : <><FaPlay style={{ fontSize: 13 }} /> Run CAM Simulation</>}
             </button>
           </div>
 
-          {/* RIGHT — Orbit visualization */}
-          <div style={{ backgroundColor: 'rgba(17,17,17,0.9)', border: '1px solid rgba(255,221,89,0.25)', boxShadow: '0 0 20px rgba(255,221,89,0.06)' }} className="rounded-xl p-4 md:p-6">
-            <h3 className="text-sm font-bold text-[#ffdd59] uppercase tracking-wider mb-4">Orbital Visualization</h3>
-            <div className="flex justify-center mb-4">
-              <canvas ref={canvasRef} width={300} height={220}
-                style={{ borderRadius: '8px', background: 'radial-gradient(circle at center, #050d1a 0%, #000 100%)', border: '1px solid rgba(0,150,255,0.2)' }} />
+          {/* Orbit visualization */}
+          <div style={{ ...card, padding: "28px 32px" }}>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Visualization</p>
+              </div>
+              <h2 style={{ fontSize: 20, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, margin: 0 }}>
+                Orbital <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Diagram</em>
+              </h2>
             </div>
-            <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="flex items-center gap-1.5">
-                <div style={{ width: 12, height: 3, backgroundColor: '#ff5555', borderRadius: 2 }}></div>
-                <span className="text-gray-400">Original orbit</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div style={{ width: 12, height: 3, backgroundColor: '#00E5FF', borderRadius: 2 }}></div>
-                <span className="text-gray-400">Adjusted orbit</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div style={{ width: 8, height: 8, backgroundColor: '#ffdd59', borderRadius: '50%' }}></div>
-                <span className="text-gray-400">Satellite</span>
-              </div>
+
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
+              <canvas ref={canvasRef} width={300} height={220}
+                style={{ borderRadius: 2, background: "#020810", border: `1px solid ${G.goldBorder}` }} />
+            </div>
+
+            <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+              {[
+                { color: "rgba(239,68,68,0.7)", label: "Original orbit", dashed: true },
+                { color: "rgba(80, 99, 185, 0.5)", label: "Adjusted orbit", dashed: false },
+                { color: "rgba(228, 228, 85, 0.85)", label: "Satellite", dot: true },
+                { color: "rgba(239,68,68,0.8)", label: "Debris", dot: true },
+              ].map((l, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  {l.dot
+                    ? <div style={{ width: 7, height: 7, borderRadius: "50%", backgroundColor: l.color, flexShrink: 0 }} />
+                    : <div style={{ width: 18, height: 1, backgroundColor: l.color, flexShrink: 0, borderTop: l.dashed ? "1px dashed " + l.color : "1px solid " + l.color }} />}
+                  <span style={{ fontSize: 9, color: G.text, letterSpacing: "0.12em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>{l.label}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* BEFORE / AFTER + CHART */}
+        {/* Results */}
         {simulated && result && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
 
-            {/* Before / After cards */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-[#ffdd59] uppercase tracking-wider">Simulation Results</h3>
-              <div className="grid grid-cols-2 gap-3">
-                {/* Before */}
-                <div style={{ backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.3)', boxShadow: '0 0 12px rgba(239,68,68,0.1)' }} className="rounded-xl p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <FaExclamationTriangle className="text-red-400" />
-                    <span className="text-xs font-bold text-red-400 uppercase">Before CAM</span>
-                  </div>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between"><span className="text-gray-400">Miss Distance</span><span className="text-white font-mono">{result.origMiss.toFixed(1)} km</span></div>
-                    <div className="flex justify-between"><span className="text-gray-400">Collision PC</span><span className="text-red-400 font-mono">{result.origPC.toExponential(2)}</span></div>
-                    <div className="flex justify-between"><span className="text-gray-400">Risk</span><span className={`font-bold ${getRiskColor(origRisk)}`}>{origRisk}</span></div>
-                  </div>
+            {/* Before / After */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+                  <div style={{ width: 20, height: 1, background: G.goldBorder }} />
+                  <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Simulation Results</p>
                 </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                {/* Before */}
+                <div style={{ backgroundColor: "rgba(239,68,68,0.04)", border: "1px solid rgba(239,68,68,0.18)", borderRadius: 4, padding: "18px 20px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                    <span style={{ fontSize: 13, color: "rgba(239,68,68,0.7)", letterSpacing: "0.2em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Before CAM</span>
+                  </div>
+                  {[
+                    { label: "Miss Distance", value: `${result.origMiss.toFixed(1)} km`, accent: false },
+                    { label: "Collision PC",  value: result.origPC.toExponential(2),     accent: true  },
+                    { label: "Risk",          value: origRisk,                           accent: true  },
+                  ].map(({ label, value, accent }) => (
+                    <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                      <span style={{ fontSize: 12, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
+                      <span style={{ fontSize: 12, color: accent ? "rgba(255, 255, 255, 0.8)" : G.text, fontFamily: "monospace" }}>{value}</span>
+                    </div>
+                  ))}
+                </div>
+
                 {/* After */}
-                <div style={{ backgroundColor: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.3)', boxShadow: '0 0 12px rgba(16,185,129,0.1)' }} className="rounded-xl p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <FaCheckCircle className="text-green-400" />
-                    <span className="text-xs font-bold text-green-400 uppercase">After CAM</span>
+                <div style={{ backgroundColor: "rgba(34,197,94,0.04)", border: "1px solid rgba(34,197,94,0.18)", borderRadius: 4, padding: "18px 20px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                    <span style={{ fontSize: 13, color: "rgba(34,197,94,0.7)", letterSpacing: "0.2em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>After CAM</span>
                   </div>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between"><span className="text-gray-400">Miss Distance</span><span className="text-green-400 font-mono">{result.newMiss.toFixed(1)} km</span></div>
-                    <div className="flex justify-between"><span className="text-gray-400">Collision PC</span><span className="text-green-400 font-mono">{result.newPC.toExponential(2)}</span></div>
-                    <div className="flex justify-between"><span className="text-gray-400">Risk</span><span className={`font-bold ${getRiskColor(result.safeLevel)}`}>{result.safeLevel}</span></div>
-                  </div>
+                  {[
+                    { label: "Miss Distance", value: `${result.newMiss.toFixed(1)} km` },
+                    { label: "Collision PC",  value: result.newPC.toExponential(2)    },
+                    { label: "Risk",          value: result.safeLevel                 },
+                  ].map(({ label, value }) => (
+                    <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                      <span style={{ fontSize: 12, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
+                      <span style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.8)", fontFamily: "monospace" }}>{value}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
               {/* Maneuver details */}
-              <div style={{ backgroundColor: 'rgba(255,221,89,0.05)', border: '1px solid rgba(255,221,89,0.2)', boxShadow: '0 0 15px rgba(255,221,89,0.05)' }} className="rounded-xl p-4 space-y-2 text-xs">
-                <div className="text-[#ffdd59] font-bold uppercase mb-2">Maneuver Details</div>
+              <div style={{ ...card, padding: "18px 20px" }}>
+                <p style={{ fontSize: 13, color: G.goldBright, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 14 }}>Maneuver Details</p>
                 {[
                   { label: "Applied Δv",       value: `${result.deltaV.toFixed(1)} m/s` },
-                  { label: "Direction",         value: direction },
-                  { label: "Miss Improvement",  value: `+${((result.newMiss / result.origMiss - 1) * 100).toFixed(0)}%` },
-                  { label: "PC Reduction",      value: `${((1 - result.newPC / result.origPC) * 100).toFixed(1)}%` },
-                  { label: "Est. Fuel Cost",    value: `${result.fuelCost} kg` },
+                  { label: "Direction",        value: direction },
+                  { label: "Miss Improvement", value: `+${((result.newMiss / result.origMiss - 1) * 100).toFixed(0)}%` },
+                  { label: "PC Reduction",     value: `${((1 - result.newPC / result.origPC) * 100).toFixed(1)}%` },
+                  { label: "Est. Fuel Cost",   value: `${result.fuelCost} kg` },
                 ].map(({ label, value }) => (
-                  <div key={label} className="flex justify-between">
-                    <span className="text-gray-400">{label}</span>
-                    <span className="text-white font-mono">{value}</span>
+                  <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 9 }}>
+                    <span style={{ fontSize: 12, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
+                    <span style={{ fontSize: 12, color: G.text, fontFamily: "monospace" }}>{value}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Miss distance trend chart */}
-            <div style={{ backgroundColor: 'rgba(17,17,17,0.9)', border: '1px solid rgba(255,221,89,0.2)' }} className="rounded-xl p-4 md:p-5">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Miss Distance vs Time to TCA</h3>
-              <ResponsiveContainer width="100%" height={240}>
+            {/* Chart */}
+            <div style={{ ...card, padding: "28px 32px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Miss Distance Trend</p>
+              </div>
+              <h3 style={{ fontSize: 18, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, marginBottom: 20 }}>
+                Distance vs <em style={{ fontStyle: "italic" }}>Time to TCA</em>
+              </h3>
+              <ResponsiveContainer width="100%" height={230}>
                 <LineChart data={trendData} margin={{ left: -10, right: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1a1a1a" />
-                  <XAxis dataKey="tca" stroke="#444" style={{ fontSize: 9 }}
-                    label={{ value: "Days to TCA", position: "insideBottom", fill: "#555", fontSize: 9, offset: -2 }} />
-                  <YAxis stroke="#444" style={{ fontSize: 9 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#111', border: '1px solid #ffdd59' }}
-                    formatter={(v, name) => [`${v?.toFixed(1)} km`, name]} />
-                  <ReferenceLine y={100} stroke="rgba(239,68,68,0.4)" strokeDasharray="4 2" label={{ value: "Safety threshold", fill: "#ef4444", fontSize: 8 }} />
-                  <Line type="monotone" dataKey="original" stroke="#ff5555" strokeWidth={2} dot={false} name="Original orbit" />
-                  <Line type="monotone" dataKey="adjusted" stroke="#00E5FF" strokeWidth={2.5} dot={false} name="Adjusted orbit" strokeDasharray="0" />
+                  <CartesianGrid strokeDasharray="1 4" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                  <XAxis dataKey="tca" stroke="rgba(255,255,255,0.1)"
+                    tick={{ fontSize: 10, fontFamily: "'Jost',sans-serif", fill: G.text, letterSpacing: "0.1em" }}
+                    axisLine={false} tickLine={false}
+                    label={{ value: "Days to TCA", position: "insideBottom", fill: G.text, fontSize: 9, offset: -2 }} />
+                  <YAxis stroke="rgba(255,255,255,0.1)"
+                    tick={{ fontSize: 10, fontFamily: "'Jost',sans-serif", fill: G.text }}
+                    axisLine={false} tickLine={false} width={42} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <ReferenceLine y={100} stroke="rgba(239,68,68,0.25)" strokeDasharray="3 3"
+                    label={{ value: "Safety threshold", fill: "rgba(239,68,68,0.5)", fontSize: 10 }} />
+                  <Line type="monotone" dataKey="original" stroke="rgba(239,68,68,0.6)" strokeWidth={1.5} dot={false} name="Original orbit" />
+                  <Line type="monotone" dataKey="adjusted" stroke={G.goldBright} strokeWidth={1.5} dot={false} name="Adjusted orbit" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
         )}
 
-        {/* About CAM panel */}
-        <div style={{ backgroundColor: 'rgba(17,17,17,0.9)', border: '1px solid rgba(255,221,89,0.2)', boxShadow: '0 0 15px rgba(255,221,89,0.04)' }} className="rounded-xl p-4 md:p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <FaExclamationTriangle style={{ color: '#ffdd59' }} />
-            <h3 className="text-sm font-bold text-[#ffdd59] uppercase tracking-wider">About Collision Avoidance Maneuvers</h3>
+        {/* About CAM */}
+        <div style={{ ...card, padding: "28px 32px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+            <p style={{ color: G.text, fontSize: 13, letterSpacing: "0.3em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>Background</p>
           </div>
-          <p className="text-xs text-gray-400 leading-relaxed mb-4">
-            A <span className="text-[#ffdd59]">Collision Avoidance Maneuver (CAM)</span> is a small orbital adjustment performed when the probability of collision (Pc) exceeds a safety threshold (typically 1×10⁻⁴). This simulation demonstrates how applying a delta-V burn can significantly increase the miss distance and reduce collision risk. This is for educational and awareness purposes only.
+          <h2 style={{ fontSize: 22, fontWeight: 300, fontFamily: "'Cormorant Garamond',serif", color: G.text, marginBottom: 16 }}>
+            About Collision Avoidance <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.45)" }}>Maneuvers</em>
+          </h2>
+          <p style={{ fontSize: 14, color: G.textMid, lineHeight: 2, fontFamily: "'Jost',sans-serif", fontWeight: 300, maxWidth: 680, marginBottom: 24 }}>
+            A Collision Avoidance Maneuver (CAM) is a small orbital adjustment performed when the probability of collision exceeds a safety threshold typically 1×10⁻⁴. This simulation demonstrates how applying a delta-V burn can significantly increase miss distance and reduce collision risk. For educational and awareness purposes only.
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
             {[
-              { label: "PC Threshold",  value: "1×10⁻⁴", color: "#ffdd59" },
-              { label: "Typical Δv",    value: "0.5–5 m/s", color: "#00E5FF" },
-              { label: "Lead Time",     value: "24–48 hrs", color: "#10b981" },
-              { label: "Safety Buffer", value: ">5 km",     color: "#f59e0b" },
-            ].map(s => (
-              <div key={s.label} style={{ backgroundColor: 'rgba(30,30,30,0.8)', border: '1px solid rgba(75,75,75,0.4)' }} className="rounded-lg p-3 text-center">
-                <div className="text-xs text-gray-400 mb-1">{s.label}</div>
-                <div className="text-sm font-bold" style={{ color: s.color }}>{s.value}</div>
+              { label: "PC Threshold",  value: "1×10⁻⁴"    },
+              { label: "Typical Δv",    value: "0.5–5 m/s"  },
+              { label: "Lead Time",     value: "24–48 hrs"  },
+              { label: "Safety Buffer", value: ">5 km"      },
+            ].map((s, i) => (
+              <div key={i} style={{ backgroundColor: G.goldBg, border: `1px solid ${G.goldBorder}`, borderRadius: 2, padding: "16px 18px" }}>
+                <div style={{ fontSize: 13, color: G.text, letterSpacing: "0.2em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 8 }}>{s.label}</div>
+                <div style={{ fontSize: 18, fontWeight: 300, color: G.goldBright, fontFamily: "'Cormorant Garamond',serif" }}>{s.value}</div>
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Footer */}
+        <div style={{ height: 1, background: "rgba(201,168,76,0.08)", margin: "8px 0 0" }} />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 24, flexWrap: "wrap", gap: 12 }}>
+          <p style={{ color: "rgba(255,255,255,0.1)", fontSize: 10, letterSpacing: "0.2em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>
+            Space Debris Tracker · Orbital Operations
+          </p>
+          <button onClick={() => navigate("/")} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.2)", cursor: "pointer", fontFamily: "'Jost',sans-serif", fontSize: 11, letterSpacing: "0.1em", transition: "color 0.2s", fontWeight: 300 }}
+            onMouseEnter={e => e.currentTarget.style.color = G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.2)"}>
+            &#x2190; Back to Home
+          </button>
         </div>
 
       </div>

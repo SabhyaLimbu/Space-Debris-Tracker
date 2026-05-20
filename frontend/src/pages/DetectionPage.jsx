@@ -2,9 +2,23 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaSatellite, FaExclamationTriangle, FaCheckCircle, FaBolt, FaChartLine, FaSearch } from "react-icons/fa";
 
+/* ── THEME ── */
+const G = {
+  gold:       "#c9a84c",
+  goldBright: "#e8b84b",
+  goldBorder: "rgba(201,168,76,0.22)",
+  goldBg:     "rgba(201,168,76,0.06)",
+  goldGlow:   "rgba(201,168,76,0.16)",
+  text:       "rgba(255,255,255,0.88)",
+  textMid:    "rgba(255,255,255,0.52)",
+  textDim:    "rgba(255,255,255,0.30)",
+  border:     "rgba(255,255,255,0.07)",
+  surface:    "rgba(255,255,255,0.025)",
+};
+
 const DetectionPage = () => {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [detections, setDetections] = useState([]);
   const [riskDist, setRiskDist] = useState({ HIGH: 0, MEDIUM: 0, LOW: 0 });
@@ -36,228 +50,356 @@ const DetectionPage = () => {
       .catch(() => setLoading(false));
   }, []);
 
-  const getTypeColor = (type) => {
-    switch(type) {
-      case "FRAGMENTATION": return "text-red-400 bg-red-400/10 border-red-400/50";
-      case "REENTRY":       return "text-orange-400 bg-orange-400/10 border-orange-400/50";
-      case "NEW":           return "text-cyan-400 bg-cyan-400/10 border-cyan-400/50";
-      default:              return "text-gray-400 bg-gray-400/10 border-gray-400/50";
-    }
+  const getTypeColors = (type) => {
+    if (type === "FRAGMENTATION") return { color: "#ef4444", bg: "rgba(239,68,68,0.08)",  border: "rgba(239,68,68,0.35)"  };
+    if (type === "REENTRY")       return { color: "#f59e0b", bg: "rgba(245,158,11,0.08)", border: "rgba(245,158,11,0.35)" };
+    return                               { color: "#00E5FF", bg: "rgba(0,229,255,0.08)",  border: "rgba(0,229,255,0.35)"  };
   };
 
-  const getRiskColor = (risk) => {
-    switch(risk) {
-      case "HIGH":   return "text-red-400 bg-red-400/10 border-red-400/50";
-      case "MEDIUM": return "text-orange-400 bg-orange-400/10 border-orange-400/50";
-      default:       return "text-cyan-400 bg-cyan-400/10 border-cyan-400/50";
-    }
+  const getRiskColors = (risk) => {
+    if (risk === "HIGH")   return { color: "#ef4444", bg: "rgba(239,68,68,0.08)",  border: "rgba(239,68,68,0.35)"  };
+    if (risk === "MEDIUM") return { color: "#f59e0b", bg: "rgba(245,158,11,0.08)", border: "rgba(245,158,11,0.35)" };
+    return                        { color: "#00E5FF", bg: "rgba(0,229,255,0.08)",  border: "rgba(0,229,255,0.35)"  };
   };
 
   const filtered = detections
     .filter(d => activeFilter === "ALL" || d.type === activeFilter)
     .filter(d => search === "" || d.name.toLowerCase().includes(search.toLowerCase()));
 
-  const stats = [
-    { label: "Total Detections",   value: detections.length, icon: FaBolt,                color: "text-[#ffdd59]" },
-    { label: "High Risk",          value: riskDist.HIGH,     icon: FaExclamationTriangle, color: "text-red-400" },
-    { label: "Medium Risk",        value: riskDist.MEDIUM,   icon: FaSatellite,           color: "text-orange-400" },
-    { label: "Detection Accuracy", value: "97.16%",          icon: FaCheckCircle,         color: "text-green-400" },
+  const navTabs = [
+    { name: "Dashboard",  path: "/tracking"   },
+    { name: "Objects",    path: "/objects"     },
+    { name: "Collisions", path: "/collisions"  },
+    { name: "Maneuvers",  path: "/maneuvers"   },
+    { name: "Analytics",  path: "/analytics"   },
   ];
 
+  const sidebarMain    = ["Analytics","Detection","Prediction","Comparison","Reports"];
+  const sidebarPaths   = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
+  const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
+  const sidebarSupport = [{ label:"Help", path:"/help" }];
+
+  const currentPath = window.location.pathname;
+
+  const SidebarBtn = ({ label, path, isQuick = false, isSupport = false }) => {
+    const isActive = currentPath === path;
+    return (
+      <button onClick={() => { navigate(path); setSidebarOpen(false); }}
+        style={{
+          display:"flex", alignItems:"center", gap:10,
+          padding: isQuick || isSupport ? "10px 20px" : "12px 20px",
+          background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
+          border:"none",
+          borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+          color:"#fff", fontSize:12, fontWeight: isActive ? 500 : 400,
+          letterSpacing:"0.16em", textTransform:"uppercase",
+          cursor:"pointer", fontFamily:"'Jost',sans-serif",
+          textAlign:"left", width:"100%", transition:"all 0.2s",
+        }}
+        onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
+        onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
+        {(isQuick || isSupport) && <span style={{ color: G.textDim }}>&#x2192;</span>}
+        {label}
+      </button>
+    );
+  };
+
+  const card = { backgroundColor: "rgba(17,17,17,0.8)", border: `1px solid ${G.goldBorder}`, borderRadius: 8 };
+
   return (
-    <div style={{ backgroundColor: '#000000', minHeight: '100vh' }} className="text-white font-['Orbitron',sans-serif]">
+    <div style={{ backgroundColor: "#000", minHeight: "100vh", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.22); border-radius: 2px; }
+        input::placeholder { color: rgba(255,255,255,0.2); }
+        input:focus { outline: none; }
+      `}</style>
 
-      <nav style={{ backgroundColor: '#0a0a0a', borderBottom: '1px solid rgba(255,221,89,0.2)' }} className="sticky top-0 z-50">
-        <div className="flex items-center justify-between px-4 md:px-6 py-3">
-          <div className="flex items-center gap-3">
-            <div className="text-[#ffdd59] text-xl"><FaSatellite /></div>
-            <div>
-              <h1 className="text-sm md:text-lg font-bold text-[#ffdd59] uppercase tracking-wider">Space Debris Tracker</h1>
-              <p className="text-[10px] text-gray-500 uppercase tracking-widest hidden md:block">Detection System</p>
-            </div>
-          </div>
-          <div className="hidden md:flex gap-1">
-            {[
-              { name: "Dashboard",  path: "/tracking" },
-              { name: "Objects",    path: "/tracking" },
-              { name: "Collisions", path: "/collisions" },
-              { name: "Maneuvers",  path: "/maneuvers" },
-              { name: "Analytics",  path: "/analytics" },
-            ].map((tab) => (
-              <button key={tab.name} onClick={() => navigate(tab.path)}
-                className="px-3 py-2 text-xs font-medium uppercase tracking-wider text-gray-400 hover:text-[#ffdd59] transition-all">
-                {tab.name}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-green-500/10 border border-green-500/30 rounded">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-              <span className="text-xs text-green-400 font-medium uppercase">Active</span>
-            </div>
-            <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-[#ffdd59] text-xl p-2">
-              {menuOpen ? "✕" : "☰"}
-            </button>
-          </div>
+      {/* ── NAVBAR ── */}
+      <nav style={{
+        position:"sticky", top:0, zIndex:50,
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        padding:"0 46px", height:82,
+        background:"rgba(0,0,0,0.78)", backdropFilter:"blur(18px)",
+        borderBottom:"1px solid rgba(255,255,255,0.05)",
+      }}>
+        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:"#fff", fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
+          onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
+          onMouseLeave={e => e.currentTarget.style.opacity="1"}>
+          Space Debris Tracker
         </div>
-        {menuOpen && (
-          <div style={{ backgroundColor: '#0a0a0a' }} className="md:hidden border-t border-[#ffdd59]/20 px-4 py-3 space-y-2">
-            {[
-              { name: "Dashboard",  path: "/tracking" },
-              { name: "Objects",    path: "/tracking" },
-              { name: "Collisions", path: "/collisions" },
-              { name: "Maneuvers",  path: "/maneuvers" },
-              { name: "Analytics",  path: "/analytics" },
-            ].map((tab) => (
-              <button key={tab.name} onClick={() => { navigate(tab.path); setMenuOpen(false); }}
-                className="block w-full text-left px-3 py-2 text-sm uppercase tracking-wider text-gray-400 hover:text-[#ffdd59]">
-                {tab.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </nav>
 
-      <div style={{ backgroundColor: '#000000', borderBottom: '1px solid rgba(255,221,89,0.1)' }} className="px-4 md:px-6 overflow-x-auto">
-        <div className="flex gap-6 md:gap-8 min-w-max">
-          {["ANALYTICS","DETECTION","PREDICTION","COMPARISON","REPORTS"].map((tab) => {
-            const paths = { ANALYTICS:"/analytics", DETECTION:"/detection", PREDICTION:"/prediction", COMPARISON:"/comparison", REPORTS:"/reports" };
+        <div style={{ display:"flex", alignItems:"center", gap:42 }}>
+          {navTabs.map(tab => {
+            const active = tab.name === "Dashboard";
             return (
-              <button key={tab} onClick={() => navigate(paths[tab])}
-                className={`py-3 text-xs md:text-sm font-medium uppercase tracking-wider border-b-2 transition-all whitespace-nowrap ${
-                  tab === "DETECTION" ? "text-[#ffdd59] border-[#ffdd59]" : "text-gray-500 border-transparent hover:text-gray-300"
-                }`}>
-                {tab}
+              <button key={tab.name} onClick={() => navigate(tab.path)} style={{
+                background:"none", border:"none", cursor:"pointer", padding:0, paddingBottom:8, color:"#fff",
+                borderBottom: active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+                fontSize:12, fontWeight: active ? 500 : 400, letterSpacing:"0.16em", textTransform:"uppercase",
+                fontFamily:"'Jost',sans-serif", transition:"all 0.25s", opacity: active ? 1 : 0.72,
+              }}
+              onMouseEnter={e => e.currentTarget.style.opacity="1"}
+              onMouseLeave={e => e.currentTarget.style.opacity = active ? "1" : "0.72"}>
+                {tab.name}
               </button>
             );
           })}
+
+          {/* Hamburger */}
+          <button onClick={() => setSidebarOpen(o => !o)} aria-label="Open menu" style={{
+            background:"none", border:"none", cursor:"pointer",
+            display:"flex", flexDirection:"column", gap:5,
+            padding:"6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition:"opacity 0.2s",
+          }}
+          onMouseEnter={e => e.currentTarget.style.opacity="1"}
+          onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}>
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"opacity 0.25s", opacity: sidebarOpen ? 0 : 1 }} />
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
+          </button>
         </div>
+      </nav>
+
+      {/* Backdrop */}
+      <div onClick={() => setSidebarOpen(false)} style={{
+        position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48,
+        opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s",
+      }} />
+
+      {/* Sidebar */}
+      <div style={{
+        position:"fixed", top:0, right:0, width:300, height:"100vh",
+        backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`,
+        zIndex:49, transform: sidebarOpen ? "translateX(0)" : "translateX(100%)",
+        transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",
+        display:"flex", flexDirection:"column", overflowY:"auto",
+      }}>
+        <div style={{ padding:"96px 20px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s", fontFamily:"'Jost',sans-serif" }}
+            onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>&#x2715;</button>
+        </div>
+        <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
+        {sidebarMain.map(label => <SidebarBtn key={label} label={label} path={sidebarPaths[label]} />)}
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
+        {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
+        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
       </div>
 
-      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+      {/* ── PAGE HEADER ── */}
+      <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
+        <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
+          Detection System
+        </span>
+        <h1 style={{ fontSize:"clamp(36px,4.5vw,62px)", fontWeight:300, lineHeight:1.04, letterSpacing:"-0.02em", color:"#fff", fontFamily:"'Cormorant Garamond',serif", marginBottom:12, marginTop:14 }}>
+          Live <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.48)", fontWeight:300 }}>Detections</em>
+        </h1>
+        <p style={{ color:G.textMid, fontSize:15, lineHeight:1.85, fontFamily:"'Jost',sans-serif", fontWeight:300, maxWidth:520 }}>
+          Real-time detection of space debris events, fragmentation incidents, and reentry objects tracked by global sensor networks.
+        </p>
+      </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
-          {stats.map((stat, i) => (
-            <div key={i} style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)' }} className="rounded-lg p-4 md:p-6">
-              <div className="flex items-center justify-between mb-3">
-                <stat.icon className={`text-xl ${stat.color}`} />
+      {/* ── CONTENT ── */}
+      <div style={{ padding:"28px 46px", display:"flex", flexDirection:"column", gap:20 }}>
+
+        {/* Stats */}
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14 }}>
+          {[
+            { label:"Total Detections",   value: detections.length, icon: FaBolt,                color: G.goldBright },
+            { label:"High Risk",          value: riskDist.HIGH,     icon: FaExclamationTriangle, color: "#ef4444"    },
+            { label:"Medium Risk",        value: riskDist.MEDIUM,   icon: FaSatellite,           color: "#f59e0b"    },
+            { label:"Detection Accuracy", value: "97.16%",          icon: FaCheckCircle,         color: "#22c55e"    },
+          ].map((s, i) => (
+            <div key={i} style={{ ...card, padding:"20px 22px" }}>
+              <div style={{ fontSize:"clamp(20px,2.5vw,32px)", fontWeight:300, color:s.color, fontFamily:"'Cormorant Garamond',serif", textShadow:`0 0 20px ${s.color}40`, marginBottom:8 }}>
+                {loading ? "—" : s.value}
               </div>
-              <div className="text-2xl md:text-3xl font-bold text-white mb-1">{loading ? "..." : stat.value}</div>
-              <div className="text-xs text-gray-400 uppercase tracking-wider">{stat.label}</div>
+              <div style={{ fontSize:13, color:G.text, letterSpacing:"0.2em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{s.label}</div>
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-          <div className="lg:col-span-2 rounded-lg p-4 md:p-6" style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)' }}>
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2">
-                <FaSatellite className="text-[#ffdd59]" />
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-                  Live Detections <span className="text-gray-500 text-xs">({filtered.length})</span>
+        {/* Main grid */}
+        <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr", gap:18 }}>
+
+          {/* Detections list */}
+          <div style={{ ...card, padding:"24px 28px" }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20, flexWrap:"wrap", gap:12 }}>
+              <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                <h3 style={{ fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, margin:0 }}>
+                  Live <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Feed</em>
                 </h3>
+                <span style={{ fontSize:11, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>({filtered.length})</span>
               </div>
-              <div className="relative">
-                <FaSearch className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-500 text-xs" />
-                <input value={search} onChange={e => setSearch(e.target.value)}
-                  placeholder="Search..."
-                  className="bg-gray-800 border border-gray-600 rounded pl-7 pr-3 py-1.5 text-xs text-white focus:border-[#ffdd59] focus:outline-none w-40" />
+              {/* Search */}
+              <div style={{ position:"relative" }}>
+                <FaSearch style={{ position:"absolute", left:10, top:"50%", transform:"translateY(-50%)", color:G.textDim, fontSize:10 }} />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..."
+                  style={{
+                    backgroundColor:"rgba(255,255,255,0.03)", border:`1px solid ${G.border}`,
+                    borderRadius:2, paddingLeft:28, paddingRight:12, paddingTop:7, paddingBottom:7,
+                    fontSize:13, color:G.text, fontFamily:"'Jost',sans-serif", width:160,
+                    transition:"border-color 0.2s",
+                  }}
+                  onFocus={e => e.target.style.borderColor=G.goldBorder}
+                  onBlur={e => e.target.style.borderColor=G.border} />
               </div>
             </div>
 
-            <div className="flex gap-2 overflow-x-auto pb-2 mb-4">
-              {["ALL","NEW","FRAGMENTATION","REENTRY"].map((f) => (
-                <button key={f} onClick={() => setActiveFilter(f)}
-                  className={`px-2 md:px-3 py-1 text-xs font-medium uppercase rounded transition-all whitespace-nowrap ${
-                    activeFilter === f ? "bg-[#ffdd59] text-black" : "bg-gray-800 text-gray-400 hover:text-[#ffdd59]"
-                  }`}>
+            {/* Filter pills */}
+            <div style={{ display:"flex", gap:8, marginBottom:18, flexWrap:"wrap" }}>
+              {["ALL","NEW","FRAGMENTATION","RE-ENTRY"].map(f => (
+                <button key={f} onClick={() => setActiveFilter(f)} style={{
+                  padding:"6px 14px", fontSize:13, fontWeight:300, letterSpacing:"0.14em",
+                  textTransform:"uppercase", cursor:"pointer", fontFamily:"'Jost',sans-serif",
+                  borderRadius:2, transition:"all 0.2s",
+                  background: activeFilter === f ? G.goldBg : "transparent",
+                  color: activeFilter === f ? G.goldBright : G.text,
+                  border: activeFilter === f ? `1px solid ${G.goldBorder}` : `1px solid ${G.border}`,
+                  boxShadow: activeFilter === f ? `0 0 10px ${G.goldGlow}` : "none",
+                }}>
                   {f}
                 </button>
               ))}
             </div>
 
             {loading ? (
-              <div className="text-center py-12 text-gray-500 text-sm">Loading detections from ML model...</div>
+              <div style={{ textAlign:"center", padding:"48px 0", color:G.textDim, fontSize:12, fontFamily:"'Jost',sans-serif", fontWeight:300, letterSpacing:"0.2em", textTransform:"uppercase" }}>
+                Loading detections...
+              </div>
             ) : (
-              <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-                {filtered.slice(0, 50).map((d) => (
-                  <div key={d.id}
-                    style={{ backgroundColor: 'rgba(30,30,30,0.8)', border: '1px solid rgba(75,75,75,0.5)', borderRadius: '8px', padding: '12px 16px' }}
-                    className="hover:border-yellow-400/30 transition-all cursor-pointer">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-gray-500 font-mono">{d.id}</span>
-                        <span className="text-sm font-bold text-white">{d.name}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded border ${getTypeColor(d.type)} uppercase font-medium`}>{d.type}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded border ${getRiskColor(d.risk)} uppercase font-medium`}>{d.risk}</span>
+              <div style={{ display:"flex", flexDirection:"column", gap:10, maxHeight:480, overflowY:"auto", paddingRight:4 }}>
+                {filtered.slice(0, 50).map(d => {
+                  const tc = getTypeColors(d.type);
+                  const rc = getRiskColors(d.risk);
+                  return (
+                    <div key={d.id} style={{
+                      backgroundColor:"rgba(255,255,255,0.02)", border:`1px solid ${G.border}`,
+                      borderRadius:4, padding:"12px 16px", cursor:"pointer", transition:"all 0.15s",
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor=G.goldBorder; e.currentTarget.style.background=G.goldBg; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor=G.border; e.currentTarget.style.background="rgba(255,255,255,0.02)"; }}>
+                      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:8, flexWrap:"wrap", gap:6 }}>
+                        <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
+                          <span style={{ fontSize:10, color:G.gold, fontFamily:"monospace" }}>{d.id}</span>
+                          <span style={{ fontSize:13, color:G.text, fontFamily:"'Cormorant Garamond',serif", fontWeight:300 }}>{d.name}</span>
+                          <span style={{ color:tc.color, backgroundColor:tc.bg, border:`1px solid ${tc.border}`, padding:"2px 8px", fontSize:9, letterSpacing:"0.08em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>{d.type}</span>
+                          <span style={{ color:rc.color, backgroundColor:rc.bg, border:`1px solid ${rc.border}`, padding:"2px 8px", fontSize:9, letterSpacing:"0.08em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>{d.risk}</span>
+                        </div>
+                        <span style={{ fontSize:10, color:G.textDim, fontFamily:"monospace" }}>{d.timestamp}</span>
                       </div>
-                      <span className="text-xs text-gray-400 font-mono">{d.timestamp}</span>
+                      <div style={{ display:"flex", flexWrap:"wrap", gap:16 }}>
+                        {[
+                          { label:"Sensor",   value:d.sensor,    accent:false },
+                          { label:"Miss Dist",value:d.miss_dist, accent:false },
+                          { label:"PC",       value:d.pc,        accent:true  },
+                          { label:"Speed",    value:d.speed,     accent:false },
+                        ].map(({ label, value, accent }) => (
+                          <div key={label}>
+                            <span style={{ fontSize:10, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{label}: </span>
+                            <span style={{ fontSize:10, color: accent ? G.goldBright : G.text, fontFamily:"monospace" }}>{value}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-4 text-xs text-gray-400">
-                      <div><span className="text-gray-500">Sensor: </span><span className="text-white">{d.sensor}</span></div>
-                      <div><span className="text-gray-500">Miss Dist: </span><span className="text-white">{d.miss_dist}</span></div>
-                      <div><span className="text-gray-500">PC: </span><span className="text-[#ffdd59]">{d.pc}</span></div>
-                      <div><span className="text-gray-500">Speed: </span><span className="text-white">{d.speed}</span></div>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
 
-          <div className="space-y-4">
-            <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)' }} className="rounded-lg p-4 md:p-6">
-              <h3 className="text-sm font-bold text-[#ffdd59] uppercase tracking-wider mb-4">Risk Breakdown</h3>
-              <div className="space-y-3">
+          {/* Side panels */}
+          <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
+
+            {/* Risk Breakdown */}
+            <div style={{ ...card, padding:"22px 24px" }}>
+              <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Risk Breakdown</p>
+              <h3 style={{ fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:18 }}>
+                Event <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Distribution</em>
+              </h3>
+              <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
                 {[
-                  { label: "High Risk",   value: riskDist.HIGH,   color: "bg-red-400" },
-                  { label: "Medium Risk", value: riskDist.MEDIUM, color: "bg-orange-400" },
-                  { label: "Low Risk",    value: riskDist.LOW,    color: "bg-cyan-400" },
-                ].map((r) => (
+                  { label:"High Risk",   value:riskDist.HIGH,   color:"#ef4444" },
+                  { label:"Medium Risk", value:riskDist.MEDIUM, color:"#f59e0b" },
+                  { label:"Low Risk",    value:riskDist.LOW,    color:"#00E5FF" },
+                ].map(r => (
                   <div key={r.label}>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span className="text-gray-400">{r.label}</span>
-                      <span className="text-white font-bold">{loading ? "..." : r.value}</span>
+                    <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                      <span style={{ fontSize:13, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{r.label}</span>
+                      <span style={{ fontSize:14, fontWeight:300, color:r.color, fontFamily:"'Cormorant Garamond',serif" }}>{loading ? "—" : r.value}</span>
                     </div>
-                    <div className="w-full bg-gray-800 rounded-full h-1.5">
-                      <div className={`h-1.5 rounded-full ${r.color}`}
-                        style={{ width: `${detections.length ? (r.value / detections.length) * 100 : 0}%` }} />
+                    <div style={{ height:2, background:"rgba(255,255,255,0.06)", borderRadius:1 }}>
+                      <div style={{ height:2, borderRadius:1, backgroundColor:r.color, width:`${detections.length ? (r.value / detections.length) * 100 : 0}%`, transition:"width 0.6s ease" }} />
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)' }} className="rounded-lg p-4 md:p-6">
-              <h3 className="text-sm font-bold text-[#ffdd59] uppercase tracking-wider mb-4">Detection Engine</h3>
-              <div className="space-y-3 text-xs">
+            {/* Detection Engine */}
+            <div style={{ ...card, padding:"22px 24px" }}>
+              <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>ML Engine</p>
+              <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:18 }}>
+                Detection <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Model</em>
+              </h3>
+              <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                 {[
-                  { label: "Model",    value: "Logistic Regression" },
-                  { label: "Accuracy", value: "97.16%" },
-                  { label: "ROC-AUC",  value: "94.84%" },
-                  { label: "Dataset",  value: "24,484 events" },
-                  { label: "Status",   value: "ACTIVE" },
-                ].map(({ label, value }) => (
-                  <div key={label} className="flex justify-between">
-                    <span className="text-gray-400">{label}</span>
-                    <span className={`font-bold ${value === "ACTIVE" ? "text-green-400" : "text-white"}`}>{value}</span>
+                  { label:"Model",    value:"Logistic Regression", accent:false },
+                  { label:"Accuracy", value:"97.16%",              accent:false },
+                  { label:"ROC-AUC",  value:"94.84%",              accent:false },
+                  { label:"Dataset",  value:"24,484 events",       accent:false },
+                  { label:"Status",   value:"ACTIVE",              accent:true  },
+                ].map(({ label, value, accent }) => (
+                  <div key={label} style={{ display:"flex", justifyContent:"space-between", paddingBottom:10, borderBottom:`1px solid ${G.border}` }}>
+                    <span style={{ fontSize:13, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{label}</span>
+                    <span style={{ fontSize:11, color: accent ? "#22c55e" : G.text, fontFamily: accent ? "'Jost',sans-serif" : "monospace", letterSpacing: accent ? "0.1em" : 0 }}>{value}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)' }} className="rounded-lg p-4 md:p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <FaChartLine className="text-[#ffdd59]" />
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Analytics</h3>
+            {/* Analytics link */}
+            <div style={{ ...card, padding:"22px 24px" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16 }}>
+                <FaChartLine style={{ color:G.goldBright, fontSize:12 }} />
+                <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Reports</p>
               </div>
-              <button onClick={() => navigate("/analytics")}
-                className="w-full bg-gray-800 hover:bg-gray-700 text-[#ffdd59] py-3 rounded font-bold text-sm uppercase tracking-wider transition-all">
-                View Model Analytics
+              <button onClick={() => navigate("/analytics")} style={{
+                width:"100%", padding:"12px", borderRadius:2,
+                fontSize:13, fontWeight:300, letterSpacing:"0.22em", textTransform:"uppercase",
+                cursor:"pointer", fontFamily:"'Jost',sans-serif", transition:"all 0.25s",
+                background:G.goldBg, color:G.text,
+                border:`1px solid ${G.goldBorder}`, boxShadow:`0 0 12px ${G.goldGlow}`,
+              }}
+              onMouseEnter={e => { e.currentTarget.style.boxShadow="0 0 22px rgba(201,168,76,0.35)"; e.currentTarget.style.borderColor="rgba(201,168,76,0.5)"; }}
+              onMouseLeave={e => { e.currentTarget.style.boxShadow=`0 0 12px ${G.goldGlow}`; e.currentTarget.style.borderColor=G.goldBorder; }}>
+                View Model Analytics 
               </button>
             </div>
+
           </div>
         </div>
+
+        {/* Footer */}
+        <div style={{ height:1, background:"rgba(201,168,76,0.08)" }} />
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", paddingBottom:24, flexWrap:"wrap", gap:12 }}>
+          <p style={{ color:"rgba(255,255,255,0.1)", fontSize:10, letterSpacing:"0.2em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
+            Space Debris Tracker · Detection System · Data: Space-Track.org
+          </p>
+          <button onClick={() => navigate("/")} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontFamily:"'Jost',sans-serif", fontSize:11, letterSpacing:"0.1em", transition:"color 0.2s", fontWeight:300 }}
+            onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color="rgba(255,255,255,0.2)"}>
+            &#x2190; Back to Home
+          </button>
+        </div>
+
       </div>
     </div>
   );

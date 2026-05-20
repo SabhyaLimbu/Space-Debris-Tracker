@@ -7,11 +7,25 @@ import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from "recharts";
 
+/* ── THEME ── */
+const G = {
+  gold:       "#c9a84c",
+  goldBright: "#e8b84b",
+  goldBorder: "rgba(201,168,76,0.22)",
+  goldBg:     "rgba(201,168,76,0.06)",
+  goldGlow:   "rgba(201,168,76,0.16)",
+  text:       "rgba(255,255,255,0.88)",
+  textMid:    "rgba(255,255,255,0.52)",
+  textDim:    "rgba(255,255,255,0.30)",
+  border:     "rgba(255,255,255,0.07)",
+  surface:    "rgba(255,255,255,0.025)",
+};
+
 const AnalyticsPage = () => {
   const navigate = useNavigate();
   const [analyticsData, setAnalyticsData] = useState(null);
   const [activeModel, setActiveModel] = useState("all");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     fetch("http://localhost:8000/api/analytics/")
@@ -20,7 +34,6 @@ const AnalyticsPage = () => {
       .catch(err => console.error("Analytics fetch error:", err));
   }, []);
 
-  // Use real metrics from API, fall back to known values
   const api = analyticsData?.model_metrics;
   const lr  = api?.logistic_regression;
   const llm = api?.llm_classifier;
@@ -32,8 +45,7 @@ const AnalyticsPage = () => {
       precision: lr  ? +(lr.precision * 100).toFixed(2) : 84.0,
       recall:    lr  ? +(lr.recall    * 100).toFixed(2) : 81.0,
       f1:        lr  ? +(lr.f1        * 100).toFixed(2) : 82.0,
-      auc:       99.50,
-      type: "Classification",
+      auc: 99.50, type: "Classification",
     },
     {
       name: "Linear Regression", short: "LinReg", color: "#FFD700",
@@ -50,7 +62,6 @@ const AnalyticsPage = () => {
     },
   ];
 
-  // Build chart data from real API metrics
   const comparisonData = [
     { metric: "Accuracy",  "Logistic Regression": modelMetrics[0].accuracy,  "LLM Classifier": modelMetrics[2].accuracy  },
     { metric: "Precision", "Logistic Regression": modelMetrics[0].precision, "LLM Classifier": modelMetrics[2].precision },
@@ -93,12 +104,8 @@ const AnalyticsPage = () => {
     { name: "HEO", value: 1392,  color: "#9B59B6" },
   ];
 
-  // Use real stats from API, fall back to 0 while loading
   const datasetStats = analyticsData?.dataset_stats || {
-    total_events: 0,
-    high_risk:    0,
-    medium_risk:  0,
-    low_risk:     0,
+    total_events: 0, high_risk: 0, medium_risk: 0, low_risk: 0,
   };
 
   const navTabs = [
@@ -109,136 +116,208 @@ const AnalyticsPage = () => {
     { name: "Analytics",  path: "/analytics"  },
   ];
 
-  const secTabs  = ["ANALYTICS","DETECTION","PREDICTION","COMPARISON","REPORTS"];
-  const secPaths = { ANALYTICS:"/analytics", DETECTION:"/detection", PREDICTION:"/prediction", COMPARISON:"/comparison", REPORTS:"/reports" };
+  const sidebarMain    = ["Analytics","Detection","Prediction","Comparison","Reports"];
+  const sidebarPaths   = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
+  const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
+  const sidebarSupport = [{ label:"Help", path:"/help" }];
+
+  const currentPath = window.location.pathname;
+
+  const SidebarBtn = ({ label, path, isQuick = false, isSupport = false }) => {
+    const isActive = currentPath === path;
+    return (
+      <button onClick={() => { navigate(path); setSidebarOpen(false); }}
+        style={{
+          display:"flex", alignItems:"center", gap:10,
+          padding: isQuick || isSupport ? "10px 20px" : "12px 20px",
+          background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
+          border:"none",
+          borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+          color:"#fff", fontSize:12, fontWeight: isActive ? 500 : 400,
+          letterSpacing:"0.16em", textTransform:"uppercase",
+          cursor:"pointer", fontFamily:"'Jost',sans-serif",
+          textAlign:"left", width:"100%", transition:"all 0.2s",
+        }}
+        onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
+        onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
+        {(isQuick || isSupport) && <span style={{ color: G.textDim }}>&#x2192;</span>}
+        {label}
+      </button>
+    );
+  };
+
+  const card = { backgroundColor: "rgba(17,17,17,0.8)", border: `1px solid ${G.goldBorder}`, borderRadius: 8 };
 
   return (
-    <div style={{ backgroundColor: '#000000', minHeight: '100vh' }} className="text-white font-['Orbitron',sans-serif]">
+    <div style={{ backgroundColor: "#000", minHeight: "100vh", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.22); border-radius: 2px; }
+      `}</style>
 
       {/* ── NAVBAR ── */}
-      <nav style={{ backgroundColor: '#0a0a0a', borderBottom: '1px solid rgba(255,221,89,0.2)' }} className="sticky top-0 z-50">
-        <div className="flex items-center justify-between px-4 md:px-6 py-3">
+      <nav style={{
+        position:"sticky", top:0, zIndex:50,
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        padding:"0 46px", height:82,
+        background:"rgba(0,0,0,0.78)", backdropFilter:"blur(18px)",
+        borderBottom:"1px solid rgba(255,255,255,0.05)",
+      }}>
+        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:"#fff", fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
+          onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
+          onMouseLeave={e => e.currentTarget.style.opacity="1"}>
+          Space Debris Tracker
+        </div>
 
-          {/* Logo — no icon, just text */}
-          <div>
-            <h1 className="text-sm md:text-lg font-bold text-[#ffdd59] uppercase tracking-wider">Space Debris Tracker</h1>
-            <p className="text-[10px] text-gray-500 uppercase tracking-widest hidden md:block">Analytics Dashboard</p>
-          </div>
-
-          {/* Desktop nav — plain text links, no mode buttons */}
-          <div className="hidden md:flex gap-1">
-            {navTabs.map(tab => (
-              <button key={tab.name} onClick={() => navigate(tab.path)}
-                style={{ background: 'none', border: 'none', borderBottom: tab.name === 'Analytics' ? '2px solid #ffdd59' : '2px solid transparent', color: tab.name === 'Analytics' ? '#ffdd59' : '#6b7280', padding: '8px 12px', fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', cursor: 'pointer', fontFamily: 'inherit', transition: 'color 0.2s' }}
-                onMouseEnter={e => { if (tab.name !== 'Analytics') e.target.style.color = '#ffdd59'; }}
-                onMouseLeave={e => { if (tab.name !== 'Analytics') e.target.style.color = '#6b7280'; }}>
-                {tab.name.toUpperCase()}
+        <div style={{ display:"flex", alignItems:"center", gap:42 }}>
+          {navTabs.map(tab => {
+            const active = tab.name === "Analytics";
+            return (
+              <button key={tab.name} onClick={() => navigate(tab.path)} style={{
+                background:"none", border:"none", cursor:"pointer", padding:0, paddingBottom:8, color:"#fff",
+                borderBottom: active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+                fontSize:12, fontWeight: active ? 500 : 400, letterSpacing:"0.16em", textTransform:"uppercase",
+                fontFamily:"'Jost',sans-serif", transition:"all 0.25s", opacity: active ? 1 : 0.72,
+              }}
+              onMouseEnter={e => e.currentTarget.style.opacity="1"}
+              onMouseLeave={e => e.currentTarget.style.opacity = active ? "1" : "0.72"}>
+                {tab.name}
               </button>
-            ))}
-          </div>
+            );
+          })}
 
-          {/* Hamburger for mobile */}
-          <button onClick={() => setMenuOpen(!menuOpen)}
-            style={{ background: 'none', border: 'none', color: '#ffdd59', fontSize: 20, cursor: 'pointer', padding: 8, fontFamily: 'inherit' }}
-            className="md:hidden">
-            {menuOpen ? "✕" : "☰"}
+          {/* Hamburger */}
+          <button onClick={() => setSidebarOpen(o => !o)} aria-label="Open menu" style={{
+            background:"none", border:"none", cursor:"pointer",
+            display:"flex", flexDirection:"column", gap:5,
+            padding:"6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition:"opacity 0.2s",
+          }}
+          onMouseEnter={e => e.currentTarget.style.opacity="1"}
+          onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}>
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"opacity 0.25s", opacity: sidebarOpen ? 0 : 1 }} />
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
           </button>
         </div>
-
-        {/* Mobile dropdown */}
-        {menuOpen && (
-          <div style={{ backgroundColor: '#0a0a0a', borderTop: '1px solid rgba(255,221,89,0.15)', padding: '12px 24px' }}>
-            {navTabs.map(tab => (
-              <button key={tab.name} onClick={() => { navigate(tab.path); setMenuOpen(false); }}
-                style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', color: tab.name === 'Analytics' ? '#ffdd59' : '#6b7280', padding: '10px 12px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '0.1em' }}>
-                {tab.name.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        )}
       </nav>
 
-      {/* ── SECONDARY TABS — scrollable on mobile ── */}
-      <div style={{ backgroundColor: '#000000', borderBottom: '1px solid rgba(255,221,89,0.1)' }} className="px-4 md:px-6 overflow-x-auto">
-        <div className="flex gap-4 md:gap-8 min-w-max">
-          {secTabs.map(tab => (
-            <button key={tab} onClick={() => navigate(secPaths[tab])}
-              style={{ background: 'none', border: 'none', borderBottom: tab === 'ANALYTICS' ? '2px solid #ffdd59' : '2px solid transparent', color: tab === 'ANALYTICS' ? '#ffdd59' : '#6b7280', padding: '12px 4px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '0.1em', fontWeight: 600, whiteSpace: 'nowrap', transition: 'color 0.2s' }}
-              onMouseEnter={e => { if (tab !== 'ANALYTICS') e.target.style.color = '#d1d5db'; }}
-              onMouseLeave={e => { if (tab !== 'ANALYTICS') e.target.style.color = '#6b7280'; }}>
-              {tab}
-            </button>
-          ))}
+      {/* Backdrop */}
+      <div onClick={() => setSidebarOpen(false)} style={{
+        position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48,
+        opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s",
+      }} />
+
+      {/* Sidebar */}
+      <div style={{
+        position:"fixed", top:0, right:0, width:300, height:"100vh",
+        backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`,
+        zIndex:49, transform: sidebarOpen ? "translateX(0)" : "translateX(100%)",
+        transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",
+        display:"flex", flexDirection:"column", overflowY:"auto",
+      }}>
+        <div style={{ padding:"96px 20px 16px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s", fontFamily:"'Jost',sans-serif" }}
+            onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>&#x2715;</button>
         </div>
+
+        <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
+        {sidebarMain.map(label => <SidebarBtn key={label} label={label} path={sidebarPaths[label]} />)}
+
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
+        {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
+        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
+      </div>
+
+      {/* ── PAGE HEADER ── */}
+      <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
+        <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
+          Analytics Dashboard
+        </span>
+        <h1 style={{ fontSize:"clamp(36px,4.5vw,62px)", fontWeight:300, lineHeight:1.04, letterSpacing:"-0.02em", color:"#fff", fontFamily:"'Cormorant Garamond',serif", marginBottom:12, marginTop:14 }}>
+          Model <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.48)", fontWeight:300 }}>Performance</em>
+        </h1>
+        <p style={{ color:G.textMid, fontSize:15, lineHeight:1.85, fontFamily:"'Jost',sans-serif", fontWeight:300, maxWidth:520 }}>
+          ML model evaluation and space debris analytics — evaluated with SMOTE balancing.
+        </p>
       </div>
 
       {/* ── CONTENT ── */}
-      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+      <div style={{ padding:"28px 46px", display:"flex", flexDirection:"column", gap:20 }}>
 
-        {/* Dataset stats — 2 cols on mobile, 4 on desktop */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+        {/* Dataset stats */}
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14 }}>
           {[
-            { label: "Total Events", value: datasetStats.total_events || 24484, color: "text-[#ffdd59]"    },
-            { label: "High Risk",    value: datasetStats.high_risk    || 0,     color: "text-red-400"      },
-            { label: "Medium Risk",  value: datasetStats.medium_risk  || 0,     color: "text-orange-400"   },
-            { label: "Low Risk",     value: datasetStats.low_risk     || 24484, color: "text-cyan-400"     },
+            { label:"Total Events", value: datasetStats.total_events || 24484, color: G.goldBright },
+            { label:"High Risk",    value: datasetStats.high_risk    || 0,     color:"#ef4444"    },
+            { label:"Medium Risk",  value: datasetStats.medium_risk  || 0,     color:"#f59e0b"    },
+            { label:"Low Risk",     value: datasetStats.low_risk     || 24484, color:"#00E5FF"    },
           ].map(s => (
-            <div key={s.label} style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)', borderRadius: 12 }} className="p-4">
-              <div className="text-xs text-gray-400 uppercase tracking-wider mb-1">{s.label}</div>
-              <div className={`text-xl md:text-2xl font-bold ${s.color}`}>{s.value.toLocaleString()}</div>
+            <div key={s.label} style={{ ...card, padding:"20px 22px" }}>
+              <div style={{ fontSize:13, color:G.text, letterSpacing:"0.2em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300, marginBottom:8 }}>{s.label}</div>
+              <div style={{ fontSize:"clamp(20px,2.5vw,32px)", fontWeight:300, color:s.color, fontFamily:"'Cormorant Garamond',serif", textShadow:`0 0 20px ${s.color}40` }}>
+                {s.value.toLocaleString()}
+              </div>
             </div>
           ))}
         </div>
 
-        {/* Model cards — stacked on mobile, 3 cols on desktop */}
+        {/* Model cards */}
         <div>
-          <div className="flex items-center gap-2 mb-4 flex-wrap">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">ML Model Performance</h3>
-            <span className="text-xs text-gray-500 hidden md:block">— evaluated with SMOTE balancing ({datasetStats.total_events > 0 ? datasetStats.total_events.toLocaleString() : "..."} events)</span>
+          <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16 }}>
+            <div style={{ width:20, height:1, background:G.goldBorder }} />
+            <p style={{ color:G.text, fontSize:13, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>ML Model Performance</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16 }}>
             {modelMetrics.map(m => (
-              <div key={m.name} onClick={() => setActiveModel(m.short)}
-                style={{
-                  backgroundColor: activeModel === m.short ? 'rgba(255,221,89,0.05)' : 'rgba(17,17,17,0.8)',
-                  border: activeModel === m.short ? '1px solid #ffdd59' : '1px solid rgba(255,221,89,0.2)',
-                  borderRadius: 12, padding: 20, cursor: 'pointer', transition: 'all 0.2s',
-                }}>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-bold uppercase tracking-wider" style={{ color: m.color }}>{m.name}</span>
-                  <span style={{ border: '1px solid #4b5563', color: '#9ca3af', padding: '2px 8px', borderRadius: 4, fontSize: 10 }}>{m.type}</span>
+              <div key={m.name} onClick={() => setActiveModel(m.short)} style={{
+                backgroundColor: activeModel === m.short ? G.goldBg : "rgba(17,17,17,0.8)",
+                border: activeModel === m.short ? `1px solid ${G.goldBorder}` : `1px solid rgba(255,255,255,0.07)`,
+                boxShadow: activeModel === m.short ? `0 0 18px ${G.goldGlow}` : "none",
+                borderRadius:8, padding:20, cursor:"pointer", transition:"all 0.2s",
+              }}>
+                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
+                  <span style={{ fontSize:13, fontWeight:400, textTransform:"uppercase", letterSpacing:"0.12em", color:m.color, fontFamily:"'Jost',sans-serif" }}>{m.name}</span>
+                  <span style={{ border:`1px solid rgba(255,255,255,0.1)`, color:G.textDim, padding:"2px 8px", borderRadius:3, fontSize:9, fontFamily:"'Jost',sans-serif", letterSpacing:"0.1em", textTransform:"uppercase" }}>{m.type}</span>
                 </div>
                 {m.type === "Regression" ? (
-                  <div className="space-y-2">
-                    {[{ l: "RMSE", v: m.rmse }, { l: "MAE", v: m.mae }, { l: "R²", v: m.r2 }].map(x => (
-                      <div key={x.l} className="flex justify-between text-xs">
-                        <span className="text-gray-400">{x.l}</span>
-                        <span className="text-white font-mono">{x.v}</span>
+                  <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                    {[{ l:"RMSE", v:m.rmse }, { l:"MAE", v:m.mae }, { l:"R²", v:m.r2 }].map(x => (
+                      <div key={x.l} style={{ display:"flex", justifyContent:"space-between" }}>
+                        <span style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{x.l}</span>
+                        <span style={{ fontSize:11, color:G.text, fontFamily:"monospace" }}>{x.v}</span>
                       </div>
                     ))}
-                    <div className="mt-3">
-                      <div className="text-xs text-gray-400 mb-1">R² Score</div>
-                      <div className="h-2 bg-gray-700 rounded-full">
-                        <div className="h-2 rounded-full" style={{ width: `${m.r2 * 100}%`, backgroundColor: m.color }} />
+                    <div style={{ marginTop:8 }}>
+                      <div style={{ fontSize:9, color:G.textDim, marginBottom:4, fontFamily:"'Jost',sans-serif", letterSpacing:"0.1em", textTransform:"uppercase" }}>R² Score</div>
+                      <div style={{ height:3, background:"rgba(255,255,255,0.08)", borderRadius:2 }}>
+                        <div style={{ height:3, borderRadius:2, width:`${m.r2*100}%`, backgroundColor:m.color }} />
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                     {[
-                      { label: "Accuracy",  value: m.accuracy  },
-                      { label: "Precision", value: m.precision },
-                      { label: "Recall",    value: m.recall    },
-                      { label: "F1 Score",  value: m.f1        },
-                      { label: "ROC-AUC",   value: m.auc       },
+                      { label:"Accuracy",  value:m.accuracy  },
+                      { label:"Precision", value:m.precision },
+                      { label:"Recall",    value:m.recall    },
+                      { label:"F1 Score",  value:m.f1        },
+                      { label:"ROC-AUC",   value:m.auc       },
                     ].map(metric => (
                       <div key={metric.label}>
-                        <div className="flex justify-between text-xs mb-0.5">
-                          <span className="text-gray-400">{metric.label}</span>
-                          <span className="text-white font-mono">{metric.value.toFixed(2)}%</span>
+                        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
+                          <span style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{metric.label}</span>
+                          <span style={{ fontSize:11, color:G.text, fontFamily:"monospace" }}>{metric.value.toFixed(2)}%</span>
                         </div>
-                        <div className="h-1.5 bg-gray-700 rounded-full">
-                          <div className="h-1.5 rounded-full" style={{ width: `${metric.value}%`, backgroundColor: m.color }} />
+                        <div style={{ height:2, background:"rgba(255,255,255,0.06)", borderRadius:1 }}>
+                          <div style={{ height:2, borderRadius:1, width:`${metric.value}%`, backgroundColor:m.color }} />
                         </div>
                       </div>
                     ))}
@@ -249,106 +328,131 @@ const AnalyticsPage = () => {
           </div>
         </div>
 
-        {/* Charts — stacked on mobile, side by side on desktop */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-          <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)', borderRadius: 12 }} className="p-4 md:p-6">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Classification Model Comparison</h3>
-            <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={comparisonData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="metric" stroke="#666" style={{ fontSize: 9 }} />
-                <YAxis stroke="#666" style={{ fontSize: 9 }} domain={[0, 100]} unit="%" />
-                <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #ffdd59' }} formatter={v => `${v.toFixed(2)}%`} />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
-                <Bar dataKey="Logistic Regression" fill="#00E5FF" />
-                <Bar dataKey="LLM Classifier"      fill="#9B59B6" />
+        {/* Charts */}
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
+          <div style={{ ...card, padding:"24px 28px" }}>
+            <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Classification Comparison</p>
+            <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+              Model <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Metrics</em>
+            </h3>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={comparisonData} margin={{ top:5, right:10, left:-10, bottom:5 }}>
+                <CartesianGrid strokeDasharray="1 4" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                <XAxis dataKey="metric" stroke="rgba(255,255,255,0.1)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.textDim }} axisLine={false} tickLine={false} />
+                <YAxis stroke="rgba(255,255,255,0.1)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.textDim }} axisLine={false} tickLine={false} domain={[0,100]} unit="%" />
+                <Tooltip contentStyle={{ backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, fontFamily:"'Jost',sans-serif", fontSize:11 }} formatter={v => `${v.toFixed(2)}%`} />
+                <Legend wrapperStyle={{ fontSize:10, fontFamily:"'Jost',sans-serif" }} />
+                <Bar dataKey="Logistic Regression" fill="#00E5FF" radius={[2,2,0,0]} />
+                <Bar dataKey="LLM Classifier"      fill="#9B59B6" radius={[2,2,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)', borderRadius: 12 }} className="p-4 md:p-6">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Model Capability Radar</h3>
-            <ResponsiveContainer width="100%" height={250}>
+          <div style={{ ...card, padding:"24px 28px" }}>
+            <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Capability Radar</p>
+            <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+              Model <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Coverage</em>
+            </h3>
+            <ResponsiveContainer width="100%" height={220}>
               <RadarChart data={radarData}>
-                <PolarGrid stroke="#333" />
-                <PolarAngleAxis dataKey="metric" stroke="#666" style={{ fontSize: 10 }} />
-                <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#555" style={{ fontSize: 8 }} />
-                <Radar name="Logistic Regression" dataKey="LogReg" stroke="#00E5FF" fill="#00E5FF" fillOpacity={0.2} />
-                <Radar name="LLM Classifier"       dataKey="LLM"    stroke="#9B59B6" fill="#9B59B6" fillOpacity={0.2} />
-                <Legend wrapperStyle={{ fontSize: 10 }} />
-                <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #ffdd59' }} />
+                <PolarGrid stroke="rgba(255,255,255,0.06)" />
+                <PolarAngleAxis dataKey="metric" stroke="rgba(255,255,255,0.2)" tick={{ fontSize:10, fontFamily:"'Jost',sans-serif", fill:G.text }} />
+                <PolarRadiusAxis angle={30} domain={[0,100]} stroke="rgba(255,255,255,0.06)" tick={{ fontSize:8, fill:G.textDim }} />
+                <Radar name="Logistic Regression" dataKey="LogReg" stroke="#00E5FF" fill="#00E5FF" fillOpacity={0.15} />
+                <Radar name="LLM Classifier"      dataKey="LLM"    stroke="#9B59B6" fill="#9B59B6" fillOpacity={0.15} />
+                <Legend wrapperStyle={{ fontSize:10, fontFamily:"'Jost',sans-serif" }} />
+                <Tooltip contentStyle={{ backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, fontFamily:"'Jost',sans-serif", fontSize:11 }} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Regression metrics — 3 cols always, numbers shrink on mobile */}
-        <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)', borderRadius: 12 }} className="p-4 md:p-6">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Linear Regression Metrics</h3>
-          <div className="grid grid-cols-3 gap-3 md:gap-4">
+        {/* Regression metrics */}
+        <div style={{ ...card, padding:"24px 28px" }}>
+          <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Regression Analysis</p>
+          <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+            Linear Regression <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Metrics</em>
+          </h3>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14, marginBottom:16 }}>
             {regressionData.map(r => (
-              <div key={r.metric} style={{ backgroundColor: 'rgba(30,30,30,0.8)', borderRadius: 8 }} className="p-3 md:p-4 text-center">
-                <div className="text-xs text-gray-400 uppercase mb-1">{r.metric}</div>
-                <div className="text-xl md:text-2xl font-bold text-[#FFD700]">{r.value}</div>
-                <div className="text-xs text-gray-500 mt-1 hidden md:block">{r.note}</div>
+              <div key={r.metric} style={{ backgroundColor:"rgba(255,255,255,0.02)", border:`1px solid ${G.border}`, borderRadius:4, padding:"16px 20px", textAlign:"center" }}>
+                <div style={{ fontSize:9, color:G.textDim, letterSpacing:"0.2em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:8 }}>{r.metric}</div>
+                <div style={{ fontSize:28, fontWeight:300, color:G.goldBright, fontFamily:"'Cormorant Garamond',serif" }}>{r.value}</div>
+                <div style={{ fontSize:9, color:G.textDim, marginTop:6, fontFamily:"'Jost',sans-serif" }}>{r.note}</div>
               </div>
             ))}
           </div>
-          <div style={{ backgroundColor: 'rgba(30,30,30,0.6)', border: '1px solid rgba(75,75,75,0.4)', borderRadius: 6 }} className="mt-4 p-3 text-xs text-gray-400">
-            <span className="text-[#ffdd59]">Analysis: </span>
+          <div style={{ backgroundColor:"rgba(201,168,76,0.04)", border:`1px solid ${G.goldBorder}`, borderRadius:4, padding:"12px 16px", fontSize:12, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>
+            <span style={{ color:G.text }}>Analysis: </span>
             The linear regression model achieves an R² of 0.218, explaining ~22% of variance in risk scores. The logistic regression and LLM classifiers are better suited for binary collision risk prediction.
           </div>
         </div>
 
-        {/* Debris growth + orbit — stacked on mobile, 3 col grid on desktop */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          <div className="md:col-span-2" style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)', borderRadius: 12 }}>
-            <div className="p-4 md:p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <FaChartLine className="text-[#ffdd59]" />
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Debris Growth Trend</h3>
-              </div>
-              <ResponsiveContainer width="100%" height={200}>
-                <LineChart data={debrisGrowthData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                  <XAxis dataKey="year" stroke="#666" style={{ fontSize: 10 }} />
-                  <YAxis stroke="#666" style={{ fontSize: 10 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #ffdd59' }} />
-                  <Line type="monotone" dataKey="count" stroke="#00E5FF" strokeWidth={2} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-              <div className="mt-2 flex justify-between">
-                <span className="text-xs text-gray-500">2000 – 2024</span>
-                <span className="text-[#ffdd59] font-bold text-sm">+288% Growth</span>
-              </div>
+        {/* Debris growth + orbit */}
+        <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr", gap:18 }}>
+          <div style={{ ...card, padding:"24px 28px" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
+              <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Historical Data</p>
+            </div>
+            <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:20 }}>
+              Debris Growth <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Trend</em>
+            </h3>
+            <ResponsiveContainer width="100%" height={180}>
+              <LineChart data={debrisGrowthData}>
+                <CartesianGrid strokeDasharray="1 4" stroke="rgba(255,255,255,0.04)" vertical={false} />
+                <XAxis dataKey="year" stroke="rgba(255,255,255,0.1)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.text}} axisLine={false} tickLine={false} />
+                <YAxis stroke="rgba(255,255,255,0.1)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.text }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, fontFamily:"'Jost',sans-serif", fontSize:11 }} />
+                <Line type="monotone" dataKey="count" stroke="#00E5FF" strokeWidth={1.5} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+            <div style={{ display:"flex", justifyContent:"space-between", marginTop:12 }}>
+              <span style={{ fontSize:13, color:G.text, fontFamily:"'Jost',sans-serif" }}>2000 – 2024</span>
+              <span style={{ fontSize:14, fontWeight:300, color:G.goldBright, fontFamily:"'Cormorant Garamond',serif" }}>+288% Growth</span>
             </div>
           </div>
 
-          <div style={{ backgroundColor: 'rgba(17,17,17,0.8)', border: '1px solid rgba(255,221,89,0.2)', borderRadius: 12 }} className="p-4 md:p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <FaGlobe className="text-[#ffdd59]" />
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">Orbit Distribution</h3>
+          <div style={{ ...card, padding:"24px 28px" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
+              <FaGlobe style={{ color:G.goldBright, fontSize:12 }} />
+              <p style={{ fontSize:13, color:G.text, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Orbit Distribution</p>
             </div>
-            <ResponsiveContainer width="100%" height={160}>
+            <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:16 }}>
+              By <em style={{ fontStyle:"italic", color:"rgba(255,255,255,0.45)" }}>Orbit Type</em>
+            </h3>
+            <ResponsiveContainer width="100%" height={140}>
               <PieChart>
-                <Pie data={orbitDistributionData} cx="50%" cy="50%" innerRadius={35} outerRadius={65} paddingAngle={2} dataKey="value">
+                <Pie data={orbitDistributionData} cx="50%" cy="50%" innerRadius={32} outerRadius={58} paddingAngle={2} dataKey="value">
                   {orbitDistributionData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                 </Pie>
-                <Tooltip contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #ffdd59' }} />
+                <Tooltip contentStyle={{ backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, fontFamily:"'Jost',sans-serif", fontSize:11 }} />
               </PieChart>
             </ResponsiveContainer>
-            <div className="space-y-1 mt-2">
+            <div style={{ display:"flex", flexDirection:"column", gap:8, marginTop:10 }}>
               {orbitDistributionData.map(o => (
-                <div key={o.name} className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded" style={{ backgroundColor: o.color }} />
-                    <span className="text-gray-400">{o.name}</span>
+                <div key={o.name} style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                    <div style={{ width:7, height:7, borderRadius:1, backgroundColor:o.color }} />
+                    <span style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{o.name}</span>
                   </div>
-                  <span className="text-white font-mono">{o.value.toLocaleString()}</span>
+                  <span style={{ fontSize:11, color:G.text, fontFamily:"monospace" }}>{o.value.toLocaleString()}</span>
                 </div>
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Footer */}
+        <div style={{ height:1, background:"rgba(201,168,76,0.08)" }} />
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", paddingBottom:24, flexWrap:"wrap", gap:12 }}>
+          <p style={{ color:"rgba(255,255,255,0.1)", fontSize:10, letterSpacing:"0.2em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
+            Space Debris Tracker · Analytics Dashboard · Data: Space-Track.org
+          </p>
+          <button onClick={() => navigate("/")} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontFamily:"'Jost',sans-serif", fontSize:11, letterSpacing:"0.1em", transition:"color 0.2s", fontWeight:300 }}
+            onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color="rgba(255,255,255,0.2)"}>
+            &#x2190; Back to Home
+          </button>
         </div>
 
       </div>
