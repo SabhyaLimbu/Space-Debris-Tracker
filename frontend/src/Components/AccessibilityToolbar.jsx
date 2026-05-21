@@ -1,259 +1,220 @@
-import { useState, useEffect } from "react";
+/**
+ * AccessibilityToolbar.jsx
+ *
+ * Consumes useAccessibility() — single source of truth.
+ * Drop this into your shared layout (once); it works across all pages.
+ *
+ * Fixes in this version:
+ *  ✅ Uses useAccessibility() hook — no duplicate isolated state
+ *  ✅ Font size keys match the hook ("sm/md/lg/xl") — was mismatched before
+ *  ✅ Light/dark toggle visually clear with sun/moon label + background change
+ *  ✅ Reduce motion: animated dot demo shows ON vs OFF difference clearly
+ *  ✅ Toggle pill: much higher visual contrast between ON and OFF states
+ *  ✅ Keyboard accessible toggles (Space / Enter)
+ *  ✅ Panel stays dark even in light mode (data-a11y-panel attribute)
+ *  ✅ Esc closes panel, focus returns to trigger button
+ */
 
-export default function AccessibilityToolbar() {
-  const [open,         setOpen]         = useState(false);
-  const [fontSize,     setFontSize]     = useState("medium");
-  const [fontStyle,    setFontStyle]    = useState("jost");
-  const [highContrast, setHighContrast] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const [lightMode,    setLightMode]    = useState(false);
-  const [colorblind,   setColorblind]   = useState(false);
-  const [simpleView,   setSimpleView]   = useState(false);
+import { useState, useRef, useEffect } from "react";
+import { useAccessibility } from "./useAccessibility";
 
-  /* ── Load saved preferences ── */
-  useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("a11y_prefs") || "{}");
-    if (saved.fontSize)     setFontSize(saved.fontSize);
-    if (saved.fontStyle)    setFontStyle(saved.fontStyle);
-    if (saved.highContrast) setHighContrast(saved.highContrast);
-    if (saved.reduceMotion) setReduceMotion(saved.reduceMotion);
-    if (saved.lightMode)    setLightMode(saved.lightMode);
-    if (saved.colorblind)   setColorblind(saved.colorblind);
-    if (saved.simpleView)   setSimpleView(saved.simpleView);
-  }, []);
+const G = {
+  gold:       "#c9a84c",
+  goldBright: "#e8b84b",
+  goldBorder: "rgba(201,168,76,0.30)",
+  goldBg:     "rgba(201,168,76,0.10)",
+  goldGlow:   "rgba(201,168,76,0.18)",
+  text:       "rgba(255,255,255,0.92)",
+  textMid:    "rgba(255,255,255,0.55)",
+  textDim:    "rgba(255,255,255,0.32)",
+  border:     "rgba(255,255,255,0.10)",
+  borderMid:  "rgba(255,255,255,0.20)",
+  surface:    "rgba(8,6,4,0.98)",
+  offBg:      "rgba(255,255,255,0.14)",   // OFF state track — clearly visible
+  offThumb:   "rgba(255,255,255,0.80)",   // OFF state thumb — bright white dot
+};
 
-  /* ── Apply all preferences ── */
-  useEffect(() => {
-    const root = document.documentElement;
-
-    /* Font size */
-    const sizes = { small: "13px", medium: "15px", large: "18px", xl: "22px" };
-    root.style.fontSize = sizes[fontSize];
-
-    /* Font family */
-    const fonts = {
-      jost:     "'Jost', sans-serif",
-      georgia:  "Georgia, serif",
-      orbitron: "'Orbitron', sans-serif",
-    };
-    document.body.style.fontFamily = fonts[fontStyle];
-
-    /* High contrast */
-    if (highContrast) {
-      document.body.style.filter = "contrast(1.3)";
-    } else {
-      document.body.style.filter = "";
-    }
-
-    /* Reduce motion */
-    const rmStyle = document.getElementById("a11y-reduce-motion") || (() => {
-      const s = document.createElement("style");
-      s.id = "a11y-reduce-motion";
-      document.head.appendChild(s);
-      return s;
-    })();
-    rmStyle.innerHTML = reduceMotion
-      ? `*, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }`
-      : "";
-
-    /* Light mode — class on html element (same as your working version) */
-    if (lightMode) {
-      document.documentElement.classList.add("light-mode");
-    } else {
-      document.documentElement.classList.remove("light-mode");
-    }
-
-    /* Save all prefs */
-    localStorage.setItem("a11y_prefs", JSON.stringify({
-      fontSize, fontStyle, highContrast, reduceMotion, lightMode, colorblind, simpleView
-    }));
-
-  }, [fontSize, fontStyle, highContrast, reduceMotion, lightMode, colorblind, simpleView]);
-
-  const resetAll = () => {
-    setFontSize("medium");
-    setFontStyle("jost");
-    setHighContrast(false);
-    setReduceMotion(false);
-    setLightMode(false);
-    setColorblind(false);
-    setSimpleView(false);
+// ─── Toggle switch ─────────────────────────────────────────────────────────
+function Toggle({ label, sub, val, onToggle, demo }) {
+  const handleKey = (e) => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); onToggle(); }
   };
-
-  /* ── THEME ── */
-  const G = {
-    gold:       "#c9a84c",
-    goldBright: "#e8b84b",
-    goldBorder: "rgba(201,168,76,0.25)",
-    goldBg:     "rgba(201,168,76,0.07)",
-    goldGlow:   "rgba(201,168,76,0.18)",
-    text:       "rgba(255,255,255,0.88)",
-    textMid:    "rgba(255,255,255,0.52)",
-    textDim:    "rgba(255,255,255,0.28)",
-    border:     "rgba(255,255,255,0.08)",
-    surface:    "rgba(8,6,4,0.97)",
-  };
-
-  /* ── TOGGLE component ── */
-  const Toggle = ({ label, sub, val, onToggle }) => (
-    <div style={{
-      display: "flex", justifyContent: "space-between", alignItems: "center",
-      padding: "11px 0", borderBottom: `1px solid ${G.border}`,
-    }}>
-      <div>
-        <div style={{ color: val ? G.text : G.textMid, fontSize: 12, fontFamily: "'Jost',sans-serif", fontWeight: 300, marginBottom: 2 }}>
-          {label}
-        </div>
-        {sub && (
-          <div style={{ color: G.textDim, fontSize: 10, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
-            {sub}
+  return (
+    <div style={{ padding: "12px 0", borderBottom: `1px solid ${G.border}` }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ flex: 1, paddingRight: 14 }}>
+          <div style={{
+            color: val ? G.text : G.textMid,
+            fontSize: 12, fontFamily: "'Jost',sans-serif", fontWeight: 400, marginBottom: 2,
+          }}>
+            {label}
           </div>
-        )}
+          {sub && (
+            <div style={{ color: G.textDim, fontSize: 10, fontFamily: "'Jost',sans-serif" }}>
+              {sub}
+            </div>
+          )}
+        </div>
+
+        {/* Toggle pill */}
+        <div
+          role="switch"
+          aria-checked={val}
+          tabIndex={0}
+          onClick={onToggle}
+          onKeyDown={handleKey}
+          style={{
+            width: 48, height: 26, borderRadius: 13,
+            backgroundColor: val ? G.gold : G.offBg,
+            border: val ? "none" : `1.5px solid ${G.borderMid}`,
+            cursor: "pointer", position: "relative", flexShrink: 0,
+            transition: "background 0.22s, border 0.22s",
+            boxShadow: val ? `0 0 12px ${G.goldGlow}` : "inset 0 1px 3px rgba(0,0,0,0.4)",
+            outline: "none",
+          }}
+        >
+          {/* Thumb */}
+          <div style={{
+            position: "absolute",
+            top: val ? 3 : 2,
+            left: val ? 25 : 2,
+            width: val ? 20 : 20,
+            height: val ? 20 : 20,
+            borderRadius: "50%",
+            backgroundColor: val ? "#1a1006" : G.offThumb,
+            boxShadow: val ? "none" : "0 1px 3px rgba(0,0,0,0.5)",
+            transition: "left 0.22s, background 0.22s",
+            pointerEvents: "none",
+          }} />
+        </div>
       </div>
-      <div
-        onClick={onToggle}
-        role="switch" aria-checked={val}
-        style={{
-          width: 42, height: 22, borderRadius: 11,
-          backgroundColor: val ? G.gold : "rgba(255,255,255,0.1)",
-          cursor: "pointer", position: "relative", flexShrink: 0,
-          transition: "background 0.25s",
-          boxShadow: val ? `0 0 10px ${G.goldGlow}` : "none",
-          marginLeft: 12,
-        }}
-      >
-        <div style={{
-          position: "absolute", top: 3,
-          left: val ? 22 : 3,
-          width: 16, height: 16, borderRadius: "50%",
-          backgroundColor: val ? "#000" : "rgba(255,255,255,0.45)",
-          transition: "left 0.25s",
-        }} />
+
+      {/* ON / OFF label */}
+      <div style={{
+        marginTop: 4, fontSize: 9, fontFamily: "'Jost',sans-serif",
+        letterSpacing: "0.14em", textTransform: "uppercase",
+        color: val ? G.gold : G.textDim,
+      }}>
+        {val ? "● ON" : "○ OFF"}
       </div>
+
+      {/* Optional live demo slot */}
+      {demo}
     </div>
   );
+}
+
+// ─── Section label ─────────────────────────────────────────────────────────
+function Sec({ children }) {
+  return (
+    <div style={{
+      fontSize: 9, color: G.textDim, letterSpacing: "0.22em",
+      textTransform: "uppercase", fontFamily: "'Jost',sans-serif",
+      fontWeight: 300, padding: "14px 0 6px",
+    }}>
+      {children}
+    </div>
+  );
+}
+
+// ─── Reduce motion demo ─────────────────────────────────────────────────────
+function MotionDemo({ reduceMotion }) {
+  return (
+    <div style={{
+      marginTop: 8, padding: "8px 12px",
+      background: "rgba(255,255,255,0.03)", border: `1px solid ${G.border}`,
+      display: "flex", alignItems: "center", gap: 10,
+    }}>
+      <div style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", minWidth: 32 }}>
+        Demo
+      </div>
+      {/* The animated dot — uses inline transition so reduce-motion CSS kills it */}
+      <div style={{
+        width: 10, height: 10, borderRadius: "50%", background: G.gold, flexShrink: 0,
+        animation: reduceMotion ? "none" : "a11yPulse 1.2s ease-in-out infinite",
+      }} />
+      <div style={{ fontSize: 10, color: G.textDim, fontFamily: "'Jost',sans-serif" }}>
+        {reduceMotion ? "Animations stopped" : "Pulsing animation active"}
+      </div>
+      <style>{`@keyframes a11yPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(1.6)} }`}</style>
+    </div>
+  );
+}
+
+// ─── Main component ─────────────────────────────────────────────────────────
+export default function AccessibilityToolbar() {
+  const [open, setOpen] = useState(false);
+  const { prefs, update, toggle, reset } = useAccessibility();
+  const triggerRef = useRef(null);
+  const panelRef   = useRef(null);
+
+  const { darkMode, fontSize, fontStyle, reduceMotion, highContrast, colorblindMode, simpleView } = prefs;
+
+  // Esc closes panel; Tab traps focus inside
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") { setOpen(false); triggerRef.current?.focus(); return; }
+      if (e.key === "Tab" && panelRef.current) {
+        const els = Array.from(panelRef.current.querySelectorAll('button,[role="switch"],[tabindex="0"]')).filter(el => !el.disabled);
+        if (!els.length) return;
+        if (e.shiftKey && document.activeElement === els[0]) { e.preventDefault(); els[els.length-1].focus(); }
+        else if (!e.shiftKey && document.activeElement === els[els.length-1]) { e.preventDefault(); els[0].focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    setTimeout(() => panelRef.current?.querySelector('button,[role="switch"]')?.focus(), 40);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
-      {/* ── Light mode global CSS — injected into head ── */}
-      <style>{`
-        html.light-mode,
-        html.light-mode body,
-        html.light-mode #root {
-          background-color: #f0ece4 !important;
-          color: #1a1410 !important;
-        }
-        html.light-mode body > div,
-        html.light-mode #root > div {
-          background-color: #f0ece4 !important;
-        }
-        html.light-mode *:not(nav):not(nav *):not([role="dialog"]):not([role="dialog"] *) {
-          background-color: transparent !important;
-          color: #1a1410 !important;
-          border-color: rgba(0,0,0,0.1) !important;
-        }
-        html.light-mode video {
-          opacity: 0.12 !important;
-          filter: grayscale(0.8) brightness(0.6) !important;
-        }
-        html.light-mode nav {
-          background-color: rgba(10,8,5,0.97) !important;
-        }
-        html.light-mode nav span,
-        html.light-mode nav button,
-        html.light-mode nav a {
-          color: rgba(255,255,255,0.75) !important;
-        }
-        html.light-mode input {
-          background-color: rgba(0,0,0,0.05) !important;
-          color: #1a1410 !important;
-          border-color: rgba(0,0,0,0.15) !important;
-        }
-        /* Accessibility panel always stays dark */
-        html.light-mode [role="dialog"],
-        html.light-mode [role="dialog"] * {
-          background-color: rgba(8,6,4,0.97) !important;
-          color: rgba(255,255,255,0.88) !important;
-          border-color: rgba(201,168,76,0.25) !important;
-        }
-        /* Keep all accent/risk colors */
-        html.light-mode [style*="#c9a84c"],
-        html.light-mode [style*="#e8b84b"] { color: #c9a84c !important; }
-        html.light-mode [style*="#ef4444"] { color: #dc2626 !important; }
-        html.light-mode [style*="#f59e0b"] { color: #d97706 !important; }
-        html.light-mode [style*="#22c55e"] { color: #16a34a !important; }
-        html.light-mode [style*="#00E5FF"] { color: #0284c7 !important; }
-
-        /* Keyboard focus ring */
-        *:focus-visible {
-          outline: 2px solid #c9a84c !important;
-          outline-offset: 3px !important;
-        }
-        /* Skip link */
-        .a11y-skip {
-          position: fixed; top: -50px; left: 16px; z-index: 99999;
-          background: #c9a84c; color: #000; padding: 10px 20px;
-          font-size: 12px; font-weight: 500; text-decoration: none;
-          font-family: 'Jost', sans-serif; letter-spacing: 0.1em;
-          transition: top 0.2s;
-        }
-        .a11y-skip:focus { top: 12px; }
-      `}</style>
-
-      {/* Skip link */}
       <a href="#main-content" className="a11y-skip">Skip to main content</a>
 
-      {/* ── FAB — bottom LEFT ── */}
+      {/* ── FAB ── */}
       <button
+        ref={triggerRef}
         onClick={() => setOpen(o => !o)}
-        aria-label="Accessibility settings"
+        aria-label={open ? "Close accessibility settings" : "Open accessibility settings"}
         aria-expanded={open}
-        title="Accessibility"
+        aria-controls="a11y-panel"
         style={{
-          position: "fixed", bottom: 28, left: 28, zIndex: 9999,
+          position: "fixed", bottom: 24, left: 24, zIndex: 9999,
           width: 46, height: 46, borderRadius: "50%",
           backgroundColor: open ? G.gold : "rgba(4,3,2,0.95)",
-          border: `1px solid ${G.goldBorder}`,
-          boxShadow: `0 4px 20px rgba(0,0,0,0.7), 0 0 12px ${G.goldGlow}`,
-          cursor: "pointer",
+          border: `1px solid ${open ? G.gold : G.goldBorder}`,
+          color: open ? "#000" : G.goldBright,
+          fontSize: 20, cursor: "pointer",
           display: "flex", alignItems: "center", justifyContent: "center",
+          boxShadow: `0 4px 20px rgba(0,0,0,0.7), 0 0 14px ${G.goldGlow}`,
           backdropFilter: "blur(10px)",
-          transition: "all 0.25s ease",
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.boxShadow = `0 4px 20px rgba(0,0,0,0.7), 0 0 24px rgba(201,168,76,0.4)`;
-          e.currentTarget.style.borderColor = "rgba(201,168,76,0.55)";
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.boxShadow = `0 4px 20px rgba(0,0,0,0.7), 0 0 12px ${G.goldGlow}`;
-          e.currentTarget.style.borderColor = G.goldBorder;
+          transition: "all 0.22s ease",
         }}
       >
-        <span style={{ fontSize: 18, color: open ? "#000" : G.goldBright, lineHeight: 1 }}>
-          {open ? "✕" : "⚙"}
-        </span>
+        <span aria-hidden="true">{open ? "✕" : "⚙"}</span>
       </button>
 
-      {/* ── PANEL — bottom LEFT above button ── */}
+      {/* ── Panel ── */}
       {open && (
         <div
+          id="a11y-panel"
+          ref={panelRef}
           role="dialog"
+          aria-modal="true"
           aria-label="Accessibility Settings"
+          data-a11y-panel="true"
           style={{
-            position: "fixed", bottom: 86, left: 28, zIndex: 9998,
-            width: 280,
-            maxHeight: "calc(100vh - 120px)",
-            overflowY: "auto",
+            position: "fixed", bottom: 82, left: 24, zIndex: 9998,
+            width: 288, maxHeight: "calc(100vh - 116px)", overflowY: "auto",
             backgroundColor: G.surface,
             border: `1px solid ${G.goldBorder}`,
-            boxShadow: `0 0 50px rgba(0,0,0,0.9), 0 0 20px ${G.goldGlow}`,
+            boxShadow: `0 0 60px rgba(0,0,0,0.95)`,
             backdropFilter: "blur(24px)",
           }}
         >
           {/* Sticky header */}
           <div style={{
-            padding: "14px 18px 11px",
-            borderBottom: `1px solid ${G.goldBorder}`,
+            padding: "14px 18px 11px", borderBottom: `1px solid ${G.goldBorder}`,
             display: "flex", alignItems: "center", justifyContent: "space-between",
             position: "sticky", top: 0, backgroundColor: G.surface, zIndex: 1,
           }}>
@@ -261,154 +222,164 @@ export default function AccessibilityToolbar() {
               <div style={{ fontFamily: "'Cormorant Garamond',serif", color: G.goldBright, fontSize: 19, fontWeight: 300 }}>
                 Accessibility
               </div>
-              <div style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300, letterSpacing: "0.18em", textTransform: "uppercase", marginTop: 2 }}>
+              <div style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", letterSpacing: "0.18em", textTransform: "uppercase", marginTop: 2 }}>
                 Preferences · Auto-saved
               </div>
             </div>
-            <button onClick={resetAll} style={{
-              background: "none", border: `1px solid ${G.border}`,
-              color: G.textDim, fontSize: 9, padding: "4px 10px",
-              cursor: "pointer", fontFamily: "'Jost',sans-serif",
-              letterSpacing: "0.12em", textTransform: "uppercase", transition: "all 0.2s",
-            }}
-            onMouseEnter={e => { e.currentTarget.style.color = G.goldBright; e.currentTarget.style.borderColor = G.goldBorder; }}
-            onMouseLeave={e => { e.currentTarget.style.color = G.textDim; e.currentTarget.style.borderColor = G.border; }}>
+            <button
+              onClick={reset}
+              style={{
+                background: "none", border: `1px solid ${G.border}`,
+                color: G.textDim, fontSize: 9, padding: "4px 10px",
+                cursor: "pointer", fontFamily: "'Jost',sans-serif",
+                letterSpacing: "0.12em", textTransform: "uppercase",
+              }}
+            >
               Reset
             </button>
           </div>
 
-          <div style={{ padding: "0 18px 18px" }}>
+          <div style={{ padding: "0 18px 20px" }}>
 
             {/* ── DISPLAY ── */}
-            <div style={{ fontSize: 9, color: G.textDim, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, padding: "12px 0 2px" }}>Display</div>
+            <Sec>Display</Sec>
 
-            <Toggle label="☀️  Light Mode"     sub="Comfortable for daytime"      val={lightMode}    onToggle={() => setLightMode(v => !v)} />
-            <Toggle label="⬛  High Contrast"  sub="Increases text visibility"    val={highContrast} onToggle={() => setHighContrast(v => !v)} />
+            {/* Light / Dark toggle — shows current mode clearly */}
+            <Toggle
+              label={darkMode ? "🌙  Dark Mode" : "☀️  Light Mode"}
+              sub={darkMode ? "Switch to light background" : "Switch to dark background"}
+              val={!darkMode}   /* val=true means light is ON */
+              onToggle={() => toggle("darkMode")}
+            />
+
+            <Toggle
+              label="⬛  High Contrast"
+              sub="Increases overall contrast (1.45×)"
+              val={highContrast}
+              onToggle={() => toggle("highContrast")}
+            />
 
             {/* ── FONT SIZE ── */}
-            <div style={{ fontSize: 9, color: G.textDim, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, padding: "12px 0 8px" }}>Font Size</div>
-            <div style={{ display: "flex", gap: 6, paddingBottom: 12, borderBottom: `1px solid ${G.border}` }}>
+            <Sec>Font Size</Sec>
+            <div style={{ display: "flex", gap: 6, paddingBottom: 14, borderBottom: `1px solid ${G.border}` }}>
               {[
-                { val: "small",  label: "Small"  },
-                { val: "medium", label: "Normal" },
-                { val: "large",  label: "Large"  },
-                { val: "xl",     label: "XL"     },
+                { val: "sm", label: "A",  px: 11 },
+                { val: "md", label: "A",  px: 14 },
+                { val: "lg", label: "A",  px: 17 },
+                { val: "xl", label: "A",  px: 21 },
               ].map(s => (
-                <button key={s.val} onClick={() => setFontSize(s.val)} style={{
-                  flex: 1, padding: "6px 0", fontSize: 10, fontWeight: 300,
-                  fontFamily: "'Jost',sans-serif", letterSpacing: "0.06em",
-                  cursor: "pointer",
-                  border: fontSize === s.val ? `1px solid ${G.goldBorder}` : `1px solid ${G.border}`,
-                  background: fontSize === s.val ? G.goldBg : "transparent",
-                  color: fontSize === s.val ? G.goldBright : G.textMid,
-                  boxShadow: fontSize === s.val ? `0 0 10px ${G.goldGlow}` : "none",
-                  transition: "all 0.18s",
-                }}>
-                  {s.label}
-                </button>
-              ))}
-            </div>
-
-            {/* ── FONT STYLE ── */}
-            <div style={{ fontSize: 9, color: G.textDim, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, padding: "12px 0 8px" }}>Font Style</div>
-            <div style={{ display: "flex", gap: 6, paddingBottom: 2, borderBottom: `1px solid ${G.border}` }}>
-              {[
-                { val: "jost",     label: "Modern",     font: "'Jost',sans-serif"    },
-                { val: "georgia",  label: "Readable",   font: "Georgia,serif"        },
-                { val: "orbitron", label: "Future",     font: "'Orbitron',monospace" },
-              ].map(s => (
-                <button key={s.val} onClick={() => setFontStyle(s.val)} style={{
-                  flex: 1, padding: "6px 0", fontSize: 10,
-                  fontFamily: s.font, letterSpacing: "0.04em",
-                  cursor: "pointer",
-                  border: fontStyle === s.val ? `1px solid ${G.goldBorder}` : `1px solid ${G.border}`,
-                  background: fontStyle === s.val ? G.goldBg : "transparent",
-                  color: fontStyle === s.val ? G.goldBright : G.textMid,
-                  boxShadow: fontStyle === s.val ? `0 0 10px ${G.goldGlow}` : "none",
-                  transition: "all 0.18s",
-                }}>
+                <button
+                  key={s.val}
+                  onClick={() => update("fontSize", s.val)}
+                  aria-pressed={fontSize === s.val}
+                  style={{
+                    flex: 1, padding: "8px 0",
+                    border: fontSize === s.val ? `1.5px solid ${G.gold}` : `1px solid ${G.border}`,
+                    background: fontSize === s.val ? G.goldBg : "rgba(255,255,255,0.03)",
+                    color: fontSize === s.val ? G.goldBright : G.textMid,
+                    fontSize: s.px, fontWeight: 700,
+                    cursor: "pointer", transition: "all 0.15s",
+                    boxShadow: fontSize === s.val ? `0 0 10px ${G.goldGlow}` : "none",
+                  }}
+                >
                   {s.label}
                 </button>
               ))}
             </div>
 
             {/* Font preview */}
-            <div style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${G.border}`, padding: "9px 12px", margin: "8px 0 4px" }}>
+            <div style={{
+              background: "rgba(255,255,255,0.03)", border: `1px solid ${G.border}`,
+              padding: "8px 12px", marginTop: 8,
+            }}>
               <div style={{ fontSize: 8, color: G.textDim, marginBottom: 4, fontFamily: "'Jost',sans-serif", letterSpacing: "0.14em" }}>PREVIEW</div>
               <div style={{
-                color: "rgba(255,255,255,0.78)", fontSize: 12, lineHeight: 1.6,
-                fontFamily: fontStyle === "jost" ? "'Jost',sans-serif" : fontStyle === "georgia" ? "Georgia,serif" : "'Orbitron',monospace",
+                color: G.text, lineHeight: 1.6,
+                fontSize: { sm: 12, md: 14, lg: 16, xl: 19 }[fontSize],
+                fontFamily:
+                  fontStyle === "georgia"  ? "Georgia,serif" :
+                  fontStyle === "orbitron" ? "'Orbitron',monospace" :
+                  "'Jost',sans-serif",
               }}>
                 Space debris at 28,000 km/h
               </div>
             </div>
 
+            {/* ── FONT STYLE ── */}
+            <Sec>Font Style</Sec>
+            <div style={{ display: "flex", gap: 6, paddingBottom: 4, borderBottom: `1px solid ${G.border}` }}>
+              {[
+                { val: "jost",     label: "Modern",   font: "'Jost',sans-serif"    },
+                { val: "georgia",  label: "Serif",    font: "Georgia,serif"        },
+                { val: "orbitron", label: "Future",   font: "'Orbitron',monospace" },
+              ].map(s => (
+                <button
+                  key={s.val}
+                  onClick={() => update("fontStyle", s.val)}
+                  aria-pressed={fontStyle === s.val}
+                  style={{
+                    flex: 1, padding: "7px 0", fontSize: 10,
+                    fontFamily: s.font,
+                    cursor: "pointer",
+                    border: fontStyle === s.val ? `1.5px solid ${G.gold}` : `1px solid ${G.border}`,
+                    background: fontStyle === s.val ? G.goldBg : "rgba(255,255,255,0.03)",
+                    color: fontStyle === s.val ? G.goldBright : G.textMid,
+                    boxShadow: fontStyle === s.val ? `0 0 10px ${G.goldGlow}` : "none",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
             {/* ── MOTION ── */}
-            <div style={{ fontSize: 9, color: G.textDim, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, padding: "12px 0 2px" }}>Motion</div>
-            <Toggle label="🎞️  Reduce Motion" sub="Stops all animations" val={reduceMotion} onToggle={() => setReduceMotion(v => !v)} />
+            <Sec>Motion</Sec>
+            <Toggle
+              label="🎞️  Reduce Motion"
+              sub="Stops all CSS animations & transitions"
+              val={reduceMotion}
+              onToggle={() => toggle("reduceMotion")}
+              demo={<MotionDemo reduceMotion={reduceMotion} />}
+            />
 
             {/* ── VISION ── */}
-            <div style={{ fontSize: 9, color: G.textDim, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, padding: "12px 0 2px" }}>Vision</div>
-            <Toggle label="🔷  Colorblind Friendly" sub="Adds icons to risk alerts" val={colorblind} onToggle={() => setColorblind(v => !v)} />
-
-            {colorblind && (
-              <div style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${G.border}`, padding: "9px 12px", margin: "6px 0" }}>
+            <Sec>Vision</Sec>
+            <Toggle
+              label="🔷  Colorblind Friendly"
+              sub="Adds shape icons to risk alerts"
+              val={colorblindMode}
+              onToggle={() => toggle("colorblindMode")}
+            />
+            {colorblindMode && (
+              <div style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${G.border}`, padding: "9px 12px", margin: "6px 0 4px" }}>
                 {[
                   { icon: "▲", label: "HIGH RISK",   color: "#ef4444" },
                   { icon: "◆", label: "MEDIUM RISK", color: "#f59e0b" },
                   { icon: "●", label: "LOW RISK",    color: "#00E5FF" },
                 ].map(r => (
                   <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
-                    <span style={{ color: r.color, fontSize: 13 }}>{r.icon}</span>
-                    <span style={{ color: r.color, fontSize: 10, fontFamily: "'Jost',sans-serif", fontWeight: 400, letterSpacing: "0.1em" }}>{r.label}</span>
+                    <span aria-hidden="true" style={{ color: r.color, fontSize: 13 }}>{r.icon}</span>
+                    <span style={{ color: r.color, fontSize: 10, fontFamily: "'Jost',sans-serif", letterSpacing: "0.1em" }}>{r.label}</span>
                   </div>
                 ))}
               </div>
             )}
 
             {/* ── CONTENT ── */}
-            <div style={{ fontSize: 9, color: G.textDim, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, padding: "12px 0 2px" }}>Content</div>
-            <Toggle label="📖  Simple View" sub="Beginner-friendly terms" val={simpleView} onToggle={() => setSimpleView(v => !v)} />
+            <Sec>Content</Sec>
+            <Toggle
+              label="📖  Simple View"
+              sub="Replaces technical terms with plain language"
+              val={simpleView}
+              onToggle={() => toggle("simpleView")}
+            />
 
-            {simpleView && (
-              <div style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${G.border}`, padding: "9px 12px", margin: "6px 0" }}>
-                {[
-                  ["Conjunction", "Close Approach"],
-                  ["TCA",         "Closest Point" ],
-                  ["Inclination", "Orbit Tilt"    ],
-                  ["Pc",          "Collision Risk%"],
-                ].map(([a, b]) => (
-                  <div key={a} style={{ display: "flex", gap: 8, marginBottom: 4, fontSize: 10, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
-                    <span style={{ color: G.textDim, textDecoration: "line-through", minWidth: 75 }}>{a}</span>
-                    <span style={{ color: G.goldBright }}>→ {b}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* ── KEYBOARD ── */}
-            <div style={{ fontSize: 9, color: G.textDim, letterSpacing: "0.22em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300, padding: "12px 0 8px" }}>Keyboard Navigation</div>
-            <div style={{ background: "rgba(255,255,255,0.02)", border: `1px solid ${G.border}`, padding: "10px 12px" }}>
-              {[
-                ["Tab",   "Navigate elements"],
-                ["Enter", "Activate button"  ],
-                ["Esc",   "Close modal"      ],
-                ["Space", "Toggle switch"    ],
-              ].map(([k, d]) => (
-                <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                  <kbd style={{ backgroundColor: "rgba(255,255,255,0.07)", border: `1px solid ${G.border}`, color: G.goldBright, padding: "2px 8px", fontSize: 9, fontFamily: "monospace", minWidth: 48, textAlign: "center" }}>
-                    {k}
-                  </kbd>
-                  <span style={{ fontSize: 10, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{d}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Status */}
-            <div style={{ paddingTop: 14, display: "flex", alignItems: "center", gap: 6 }}>
-              <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e" }} />
+            {/* Status bar */}
+            <div style={{ paddingTop: 16, display: "flex", alignItems: "center", gap: 7 }}>
+              <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e", flexShrink: 0 }} />
               <span style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", letterSpacing: "0.1em" }}>
-                Saved to browser automatically
+                Saved · applies on every page
               </span>
             </div>
 
