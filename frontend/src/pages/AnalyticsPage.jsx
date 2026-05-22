@@ -204,7 +204,7 @@ const AnalyticsPage = () => {
         background:"rgba(0,0,0,0.85)", backdropFilter:"blur(18px)",
         borderBottom:"1px solid rgba(255,255,255,0.05)",
       }}>
-        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:"#fff", fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
+        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:G.textMid, fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
           onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
           onMouseLeave={e => e.currentTarget.style.opacity="1"}>
           Space Debris Tracker

@@ -108,22 +108,27 @@ def get_model_metrics() -> dict:
     """
     return {
         "logistic_regression": {
-            "accuracy":  0.87,
-            "precision": 0.84,
-            "recall":    0.81,
-            "f1":        0.82,
+            "accuracy":  0.9962,
+            "precision": 0.1287,
+            "recall":    0.7222,
+            "f1":        0.2185,
+            "roc_auc":   0.9950,
         },
         "linear_regression": {
-            "accuracy":  0.79,
-            "precision": 0.76,
-            "recall":    0.74,
-            "f1":        0.75,
+            "accuracy":  0.337,
+            "precision": 0.0,
+            "recall":    0.0,
+            "f1":        0.0,
+            "rmse":      8.71,
+            "mae":       7.58,
+            "r2":        0.337,
         },
         "llm_classifier": {
-            "accuracy":  0.91,
-            "precision": 0.89,
-            "recall":    0.88,
-            "f1":        0.88,
+            "accuracy":  0.833,
+            "precision": 0.917,
+            "recall":    0.733,
+            "f1":        0.815,
+            "roc_auc":   0.833,
         },
     }
 

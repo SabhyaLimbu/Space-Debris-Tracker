@@ -297,7 +297,7 @@ const ManeuversPage = () => {
       }}>
         <div
           onClick={() => navigate("/")}
-          style={{ cursor: "pointer", color: "#fff", fontSize: 14, fontWeight: 500, letterSpacing: "0.18em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", transition: "opacity 0.25s ease" }}
+          style={{ cursor: "pointer", color:G.textMid, fontSize: 14, fontWeight: 500, letterSpacing: "0.18em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", transition: "opacity 0.25s ease" }}
           onMouseEnter={e => e.currentTarget.style.opacity = "0.7"}
           onMouseLeave={e => e.currentTarget.style.opacity = "1"}
         >

@@ -21,7 +21,8 @@ except ImportError:
 
 GOOGLE_CLIENT_ID = "133751148687-4atncj6bcvsli07pm1kjqhh8rri9aldv.apps.googleusercontent.com"
 
-CSV_PATH = r"D:\SpaceDebrisTracker\ml_training\train_data.csv"
+CSV_PATH       = r"D:\SpaceDebrisTracker\ml_training\train_data.csv"  # training only
+TEST_CSV_PATH  = r"D:\SpaceDebrisTracker\ml_training\test_data.csv"   # API + analytics
 
 
 def _get_predictor():
@@ -146,7 +147,7 @@ def collision_data(request):
     """
     try:
         predictor = _get_predictor()
-        df = pd.read_csv(CSV_PATH).fillna(0).head(200)
+        df = pd.read_csv(TEST_CSV_PATH).fillna(0).head(200)
 
         df16 = df.reindex(columns=predictor.FEATURES_16, fill_value=0)
         df17 = df.reindex(columns=predictor.FEATURES_17, fill_value=0)
@@ -221,7 +222,7 @@ def model_analytics(request):
         predictor = _get_predictor()
         metrics   = predictor.get_model_metrics()
 
-        df   = pd.read_csv(CSV_PATH).fillna(0)
+        df = pd.read_csv(TEST_CSV_PATH).fillna(0)
         df16 = df.reindex(columns=predictor.FEATURES_16, fill_value=0)
         preds = predictor.collision_classifier.predict_proba(df16)[:, 1]
 

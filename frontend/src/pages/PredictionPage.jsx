@@ -27,8 +27,8 @@ const PredictionPage = () => {
 
   const models = [
     { id: "logistic", name: "Logistic Regression", status: "READY", accuracy: "99.62%",  type: "Classification", color: "#00E5FF" },
-    { id: "linear",   name: "Linear Regression",   status: "READY", accuracy: "R²=0.218", type: "Regression",    color: "#FFD700" },
-    { id: "llm",      name: "LLM Classifier",       status: "READY", accuracy: "91.00%",  type: "Classification", color: "#9B59B6" },
+    { id: "linear",   name: "Linear Regression",   status: "READY", accuracy: "R²=0.337", type: "Regression",    color: "#FFD700" },
+    { id: "llm",      name: "LLM Classifier",       status: "READY", accuracy: "83.3%",   type: "Zero-Shot",      color: "#9B59B6" },
   ];
 
   const [inputData, setInputData] = useState({
@@ -87,8 +87,7 @@ const PredictionPage = () => {
   const sidebarPaths   = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
   const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
   const sidebarSupport = [{ label:"Help", path:"/help" }];
-
-  const currentPath = window.location.pathname;
+  const currentPath    = window.location.pathname;
 
   const SidebarBtn = ({ label, path, isQuick = false, isSupport = false }) => {
     const isActive = currentPath === path;
@@ -122,6 +121,17 @@ const PredictionPage = () => {
     fontFamily:"monospace", outline:"none", transition:"border-color 0.2s",
   };
 
+  /* ── param tooltips ── */
+  const paramTips = {
+    time_to_tca:         "Days until closest approach between the two objects.",
+    miss_distance:       "Predicted minimum separation distance at closest approach (km).",
+    relative_speed:      "Speed at which the two objects approach each other (m/s).",
+    mahalanobis_distance:"Statistical distance accounting for positional uncertainty.",
+    object_count:        "Number of objects involved in this conjunction event.",
+  };
+
+  const [activeTip, setActiveTip] = useState(null);
+
   return (
     <div style={{ backgroundColor: "#000", minHeight: "100vh", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
       <style>{`
@@ -144,7 +154,7 @@ const PredictionPage = () => {
         background:"rgba(0,0,0,0.78)", backdropFilter:"blur(18px)",
         borderBottom:"1px solid rgba(255,255,255,0.05)",
       }}>
-        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:"#fff", fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
+        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:G.textMid, fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
           onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
           onMouseLeave={e => e.currentTarget.style.opacity="1"}>
           Space Debris Tracker
@@ -226,7 +236,26 @@ const PredictionPage = () => {
       {/* ── CONTENT ── */}
       <div style={{ padding:"28px 46px", display:"flex", flexDirection:"column", gap:20 }}>
 
-        {/* Model cards */}
+        {/* ── HOW IT WORKS ── */}
+        <div style={{ backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:8, padding:"20px 28px" }}>
+          <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>How It Works</p>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
+            {[
+              { step:"01", title:"Input Parameters",     desc:"Enter orbital conjunction data — miss distance, relative speed, time to closest approach." },
+              { step:"02", title:"Select Model",         desc:"Choose between statistical classification, regression scoring, or LLM zero-shot reasoning." },
+              { step:"03", title:"Run Assessment",       desc:"The selected model processes parameters and computes collision probability in real time." },
+              { step:"04", title:"Interpret Results",    desc:"Review risk level, probability score, and trend chart. Plan avoidance manoeuvre if needed." },
+            ].map((s, i) => (
+              <div key={i} style={{ padding:"14px 20px", borderRight: i < 3 ? `1px solid ${G.border}` : "none" }}>
+                <div style={{ fontSize:22, fontWeight:300, color:"rgba(255,255,255,0.08)", fontFamily:"'Cormorant Garamond',serif", marginBottom:6 }}>{s.step}</div>
+                <div style={{ fontSize:12, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:400, marginBottom:6 }}>{s.title}</div>
+                <div style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>{s.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Model cards — EXACTLY as original */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }}>
           {models.map(model => (
             <div key={model.id} onClick={() => setActiveModel(model.id)} style={{
@@ -238,7 +267,7 @@ const PredictionPage = () => {
             }}>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
                 <span style={{ fontSize:13, fontWeight:400, color: activeModel === model.id ? G.goldBright : G.text, fontFamily:"'Jost',sans-serif", letterSpacing:"0.08em" }}>{model.name}</span>
-                <span style={{ color:"#5cd88a", backgroundColor:"rgba(34,197,94,0.08)", border:"1px solid rgba(89, 230, 141, 0.3)", padding:"2px 8px", fontSize:9, fontFamily:"'Jost',sans-serif", letterSpacing:"0.1em", textTransform:"uppercase" }}>{model.status}</span>
+                <span style={{ color:"#5cd88a", backgroundColor:"rgba(34,197,94,0.08)", border:"1px solid rgba(89,230,141,0.3)", padding:"2px 8px", fontSize:9, fontFamily:"'Jost',sans-serif", letterSpacing:"0.1em", textTransform:"uppercase" }}>{model.status}</span>
               </div>
               <div style={{ fontSize:13, color:G.text, fontFamily:"'Jost',sans-serif", marginBottom:10, letterSpacing:"0.1em", textTransform:"uppercase" }}>{model.type}</div>
               <div style={{ display:"flex", justifyContent:"space-between" }}>
@@ -252,7 +281,7 @@ const PredictionPage = () => {
           ))}
         </div>
 
-        {/* Input + Result */}
+        {/* Input + Result — EXACTLY as original */}
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
 
           {/* Input panel */}
@@ -272,8 +301,23 @@ const PredictionPage = () => {
                 { key:"mahalanobis_distance",  label:"Mahalanobis Dist.",  step:0.1  },
                 { key:"object_count",          label:"Object Count",       step:1    },
               ].map(({ key, label, step }) => (
-                <div key={key}>
-                  <label style={{ display:"block", fontSize:9, color:G.text, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300, marginBottom:6 }}>{label}</label>
+                <div key={key} style={{ position:"relative" }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:4, marginBottom:6 }}>
+                    <label style={{ display:"block", fontSize:9, color:G.text, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{label}</label>
+                    {/* tooltip trigger */}
+                    <span
+                      onMouseEnter={() => setActiveTip(key)}
+                      onMouseLeave={() => setActiveTip(null)}
+                      style={{ fontSize:9, color:G.textDim, border:`1px solid ${G.border}`, borderRadius:"50%", width:13, height:13, display:"inline-flex", alignItems:"center", justifyContent:"center", cursor:"help", flexShrink:0 }}>
+                      ?
+                    </span>
+                  </div>
+                  {/* tooltip popup */}
+                  {activeTip === key && (
+                    <div style={{ position:"absolute", top:"-42px", left:0, zIndex:20, backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, padding:"8px 12px", width:200, fontSize:11, color:G.textMid, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.6, pointerEvents:"none", boxShadow:"0 4px 20px rgba(0,0,0,0.8)" }}>
+                      {paramTips[key]}
+                    </div>
+                  )}
                   <input type="number" value={inputData[key]} step={step}
                     onChange={e => setInputData({ ...inputData, [key]: parseFloat(e.target.value) || 0 })}
                     style={inputStyle}
@@ -320,7 +364,7 @@ const PredictionPage = () => {
               cursor: loading ? "not-allowed" : "pointer", fontFamily:"'Jost',sans-serif",
               display:"flex", alignItems:"center", justifyContent:"center", gap:8,
               background: loading ? "transparent" : G.goldBg,
-              color: loading ? G.text : G.text,
+              color: G.text,
               border: loading ? `1px solid ${G.border}` : `1px solid ${G.goldBorder}`,
               boxShadow: loading ? "none" : `0 0 12px ${G.goldGlow}`,
               transition:"all 0.25s",
@@ -328,8 +372,13 @@ const PredictionPage = () => {
             onMouseEnter={e => { if (!loading) { e.currentTarget.style.boxShadow="0 0 22px rgba(201,168,76,0.35)"; e.currentTarget.style.borderColor="rgba(201,168,76,0.5)"; }}}
             onMouseLeave={e => { if (!loading) { e.currentTarget.style.boxShadow=`0 0 12px ${G.goldGlow}`; e.currentTarget.style.borderColor=G.goldBorder; }}}>
               <FaPlay style={{ fontSize:8 }} />
-              {loading ? "Running Model..." : "Run Prediction "}
+              {loading ? "Running Model..." : "Run Prediction"}
             </button>
+
+            {/* Disclaimer */}
+            <div style={{ marginTop:14, padding:"10px 14px", backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:4, fontSize:10, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>
+              Results are based on ML models trained on ESA conjunction event data. This system is for research and simulation purposes — not operational flight safety.
+            </div>
           </div>
 
           {/* Result panel */}
@@ -375,7 +424,7 @@ const PredictionPage = () => {
                       <ResponsiveContainer width="100%" height={120}>
                         <LineChart data={trendData}>
                           <CartesianGrid strokeDasharray="1 4" stroke="rgba(255,255,255,0.04)" vertical={false} />
-                          <XAxis dataKey="tca" stroke="rgba(255,255,255,0.1)" tick={{ fontSize:11, fontFamily:"'Jost',sans-serif", fill:G.text}} axisLine={false} tickLine={false}
+                          <XAxis dataKey="tca" stroke="rgba(255,255,255,0.1)" tick={{ fontSize:11, fontFamily:"'Jost',sans-serif", fill:G.text }} axisLine={false} tickLine={false}
                             label={{ value:"Days to TCA", position:"insideBottom", fill:G.text, fontSize:11, offset:-2 }} />
                           <YAxis stroke="rgba(255,255,255,0.1)" tick={{ fontSize:9, fontFamily:"'Jost',sans-serif", fill:G.text }} axisLine={false} tickLine={false} unit="%" />
                           <Tooltip contentStyle={{ backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, fontFamily:"'Jost',sans-serif", fontSize:11 }}
@@ -397,7 +446,7 @@ const PredictionPage = () => {
                     }}
                     onMouseEnter={e => { e.currentTarget.style.boxShadow="0 0 22px rgba(201,168,76,0.35)"; e.currentTarget.style.borderColor="rgba(201,168,76,0.5)"; }}
                     onMouseLeave={e => { e.currentTarget.style.boxShadow=`0 0 12px ${G.goldGlow}`; e.currentTarget.style.borderColor=G.goldBorder; }}>
-                      Simulate CAM 
+                      Simulate CAM
                     </button>
                     <button onClick={() => navigate("/collisions")} style={{
                       padding:"11px", borderRadius:2, fontSize:13, fontWeight:300,
@@ -413,18 +462,41 @@ const PredictionPage = () => {
                 </div>
               );
             })() : (
-              <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height:260, gap:16 }}>
-                <div style={{ width:64, height:64, borderRadius:"50%", backgroundColor:G.goldBg, border:`1px solid ${G.goldBorder}`, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                  <FaBrain style={{ fontSize:28, color:G.goldBright, opacity:0.4 }} />
+              /* ── IMPROVED EMPTY STATE ── */
+              <div style={{ display:"flex", flexDirection:"column", gap:0 }}>
+                {/* Placeholder visual */}
+                <div style={{ backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:4, padding:"28px 20px", textAlign:"center", marginBottom:16 }}>
+                  <div style={{ width:60, height:60, borderRadius:"50%", backgroundColor:G.goldBg, border:`1px solid ${G.goldBorder}`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+                    <FaBrain style={{ fontSize:26, color:G.goldBright, opacity:0.5 }} />
+                  </div>
+                  <p style={{ fontSize:13, color:G.textMid, fontFamily:"'Jost',sans-serif", fontWeight:300, marginBottom:6 }}>No prediction run yet</p>
+                  <p style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Adjust parameters on the left and click Run Prediction</p>
                 </div>
-                <p style={{ fontSize:10, color:G.textDim, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif" }}>Run a prediction to see results</p>
-                <p style={{ fontSize:10, color:"rgba(255,255,255,0.15)", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Adjust parameters and click Run</p>
+
+                {/* What to expect */}
+                <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                  <p style={{ fontSize:9, color:G.textDim, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:4 }}>Results will include</p>
+                  {[
+                    { icon:"◎", label:"Risk Level",             desc:"HIGH / MEDIUM / LOW classification" },
+                    { icon:"◈", label:"Collision Probability",  desc:"Statistical likelihood as a percentage" },
+                    { icon:"◉", label:"Risk Score",             desc:"Continuous regression score value" },
+                    { icon:"▸", label:"Risk Trend Chart",       desc:"Probability change over time to TCA" },
+                  ].map((item, i) => (
+                    <div key={i} style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 14px", backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:4 }}>
+                      <span style={{ fontSize:14, color:G.textDim, flexShrink:0 }}>{item.icon}</span>
+                      <div>
+                        <div style={{ fontSize:11, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:400, marginBottom:2 }}>{item.label}</div>
+                        <div style={{ fontSize:10, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{item.desc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </div>
 
-        {/* Model Performance */}
+        {/* Model Performance — EXACTLY as original with corrected numbers */}
         <div style={{ ...card, padding:"24px 28px" }}>
           <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
             <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Benchmarks</p>
@@ -440,14 +512,14 @@ const PredictionPage = () => {
                 { label:"ROC-AUC",  value:99.50 },
               ]},
               { model:"Linear Regression", color:"#7dd7e4b2", bars:[
-                { label:"R² Score", value:21.8  },
+                { label:"R² Score", value:33.7  },
                 { label:"RMSE",     value:null, text:"8.71" },
                 { label:"MAE",      value:null, text:"7.58" },
               ]},
-              { model:"LLM Classifier", color:"#9B59B6", bars:[
-                { label:"Accuracy", value:91.0 },
-                { label:"F1 Score", value:88.0 },
-                { label:"ROC-AUC",  value:92.0 },
+              { model:"LLM Classifier (Llama-3.3-70B)", color:"#9B59B6", bars:[
+                { label:"Accuracy",  value:83.3 },
+                { label:"Precision", value:91.7 },
+                { label:"Recall",    value:73.3 },
               ]},
             ].map(({ model, color, bars }) => (
               <div key={model}>
