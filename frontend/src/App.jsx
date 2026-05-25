@@ -62,20 +62,21 @@ function App() {
 
   // Normal login 
   const login = async (username, password) => {
-    try {
-      const res = await API.post("login/", { username, password });
-      if (!res.data?.access) {
-        return { ok: false, errors: { detail: ["Invalid server response"] } };
-      }
-      setToken(res.data.access);
-      return { ok: true };
-    } catch (error) {
-      return {
-        ok: false,
-        errors: error.response?.data || { detail: ["Login failed"] },
-      };
+  try {
+    const res = await API.post("login/", { username, password });
+    if (!res.data?.access) {
+      return { ok: false, errors: { detail: ["Invalid server response"] } };
     }
-  };
+    setToken(res.data.access);
+    return { ok: true };
+  } catch (error) {
+    console.log("RAW ERROR DATA:", JSON.stringify(error.response?.data));
+    return {
+      ok: false,
+      errors: error.response?.data || { detail: ["Login failed"] },
+    };
+  }
+};
 
   //  Google login 
   // Now receives access_token (from oauth2) and optional userInfo

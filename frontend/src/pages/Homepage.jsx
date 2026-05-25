@@ -4,9 +4,7 @@ import RotatingEarth from "../Components/RotatingEarth";
 import MissionVideo from "../Components/MissionVideo";
 import AwarenessVideo from "../Components/AwarenessVideo";
 
-/* ═══════════════════════════════════════════════════
-   STARFIELD
-   ═══════════════════════════════════════════════════ */
+/* STARFIELD */
 function StarfieldCanvas() {
   const ref = useRef(null);
   useEffect(() => {
@@ -54,9 +52,7 @@ function StarfieldCanvas() {
   return <canvas ref={ref} style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none" }} />;
 }
 
-/* ═══════════════════════════════════════════════════
-   SCROLL REVEAL
-   ═══════════════════════════════════════════════════ */
+/* SCROLL REVEAL */
 function useReveal(deps = []) {
   useEffect(() => {
     const observe = () => {
@@ -89,9 +85,7 @@ const Rv = (delay = 0) => ({
   },
 });
 
-/* ═══════════════════════════════════════════════════
-   MAIN HOMEPAGE
-   ═══════════════════════════════════════════════════ */
+/* MAIN HOMEPAGE*/
 const Homepage = ({ onGetStarted }) => {
   const navigate = useNavigate();
   const [news,        setNews]        = useState([]);
@@ -222,9 +216,7 @@ const Homepage = ({ onGetStarted }) => {
       {/* Fixed starfield */}
       <StarfieldCanvas />
 
-      {/* ════════════════════════════════════════════════
-          HERO — Full screen video background
-          ════════════════════════════════════════════════ */}
+      {/* HERO — Full screen video background */}
       <section style={{
         position:   "relative",
         zIndex:     10,
@@ -336,7 +328,7 @@ const Homepage = ({ onGetStarted }) => {
             justifyContent: "center",
           }}>
             {[
-              { v: "28,804", l: "Tracked Objects"    },
+              { v: "30,124", l: "Tracked Objects"    },
               { v: "162K+",  l: "Conjunction Events"  },
               { v: "130M+",  l: "Est. Fragments"      },
             ].map((s, i) => (
@@ -363,12 +355,10 @@ const Homepage = ({ onGetStarted }) => {
         </div>
       </section>
 
-      {/* ════════ DIVIDER ════════ */}
+      {/* DIVIDER  */}
       <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
-      {/* ════════════════════════════════════════════════
-          OUR MISSION
-          ════════════════════════════════════════════════ */}
+      {/* OUR MISSION */}
       <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "clamp(90px,10vw,120px) clamp(24px,5vw,60px)", minHeight: "90vh", display: "flex", alignItems: "center" }}>
         <MissionVideo />
 
@@ -407,9 +397,7 @@ const Homepage = ({ onGetStarted }) => {
 
       <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
-      {/* ════════════════════════════════════════════════
-          GLOBAL AWARENESS
-          ════════════════════════════════════════════════ */}
+      {/* GLOBAL AWARENESS */}
      <section className="page-pad" style={{ position: "relative", overflow: "hidden", zIndex: 10, padding: "120px 72px", minHeight: "90vh", display: "flex", alignItems: "center" }}>
 
         <AwarenessVideo />
@@ -455,9 +443,7 @@ const Homepage = ({ onGetStarted }) => {
       </section>
       <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
-      {/* ════════════════════════════════════════════════
-    HOW IT WORKS
-    ════════════════════════════════════════════════ */}
+      {/* HOW IT WORKS */}
     <section className="page-pad" style={{ position: "relative", overflow: "hidden", zIndex: 10, padding: "140px 72px", background: "radial-gradient(circle at center, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.012) 40%, transparent 75%)", borderTop: "1px solid rgba(255,255,255,0.04)", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
 
       <div style={{ maxWidth: 1250, margin: "0 auto" }}>
@@ -498,9 +484,7 @@ const Homepage = ({ onGetStarted }) => {
 
     </section>
     
-      {/* ════════════════════════════════════════════════
-          LATEST SPACE NEWS
-          ════════════════════════════════════════════════ */}
+      {/* LATEST SPACE NEWS */}
       <section className="page-pad" style={{ position: "relative", zIndex: 10,padding: "80px 48px 56px", maxWidth: 1700, margin: "0 auto" }}>
         <div {...Rv(0)} style={{ ...Rv(0).style, textAlign: "center", marginBottom: 72 }}>
           <div style={{ width: 28, height: 1, background: "rgba(255,255,255,0.2)", margin: "0 auto 20px" }} />
@@ -581,8 +565,7 @@ const Homepage = ({ onGetStarted }) => {
 
       <div style={{ height: 1, background: "rgba(255,255,255,0.05)", margin: "0 72px", position: "relative", zIndex: 10 }} />
 
-      {/* ════════════════════════════════════════════════
-          FINAL CTA*/}
+      {/* FINAL CTA*/}
       <section className="page-pad" style={{ position: "relative", zIndex: 10, padding: "148px 72px", textAlign: "center", overflow: "hidden" }}>
         {[1, 2, 3].map(i => (
           <div key={i} style={{ position: "absolute", top: "50%", left: "50%", width: `${i * 260}px`, height: `${i * 260}px`, borderRadius: "50%", border: "1px solid rgba(255,255,255,0.07)", animation: `rippleOut ${i * 1.6 + 0.8}s ease-out ${i * 0.4}s infinite`, pointerEvents: "none" }} />

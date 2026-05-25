@@ -19,11 +19,14 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Only attempt refresh if we actually have a refresh token
+    // This prevents login attempts (which have no refresh token) from triggering a redirect
+    const refresh = localStorage.getItem("refresh_token");
+
+    if (error.response?.status === 401 && !originalRequest._retry && refresh) {
       originalRequest._retry = true;
 
       try {
-        const refresh = localStorage.getItem("refresh_token");
         const res = await axios.post("http://127.0.0.1:8000/api/token/refresh/", {
           refresh,
         });
@@ -32,15 +35,17 @@ api.interceptors.response.use(
         localStorage.setItem("token", newToken);
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
 
-        return api(originalRequest); // retry original request
+        return api(originalRequest);
       } catch {
-        // Refresh also expired — force logout
+        // Refresh expired — user was logged in but session ended, force logout
         localStorage.removeItem("token");
         localStorage.removeItem("refresh_token");
-        window.location.href = "/login";
+        window.location.href = "/"; // go to homepage, not /login (you have no /login route)
       }
     }
 
+    // For ALL other errors (including failed login with 401/400)
+    // just reject normally so the calling code can handle it
     return Promise.reject(error);
   }
 );
