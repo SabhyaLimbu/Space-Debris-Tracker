@@ -13,6 +13,21 @@ const GoogleIcon = () => (
   </svg>
 );
 
+const EyeOpen = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>
+);
+
+const EyeOff = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/>
+    <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+    <line x1="1" y1="1" x2="23" y2="23"/>
+  </svg>
+);
+
 const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => {
   const [form, setForm] = useState({ username: "", password: "" });
   const [showForgot, setShowForgot] = useState(false);
@@ -113,16 +128,13 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
       return;
     }
 
-    // ✅ Handles string, array, or nested object from any Django REST shape
     const errors = result.errors || {};
-
     const extractMsg = (val) => {
       if (!val) return null;
-      if (Array.isArray(val)) return val[0];       // ["No active account..."] → first item
-      if (typeof val === "string") return val;      // "No active account..."  → whole string
+      if (Array.isArray(val)) return val[0];
+      if (typeof val === "string") return val;
       return String(val);
     };
-
     const msg =
       extractMsg(errors.detail) ||
       extractMsg(errors.non_field_errors) ||
@@ -132,7 +144,6 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
       "Invalid username or password.";
 
     setError(msg);
-    // ✅ Modal stays open — no redirect, no close
   };
 
   return (
@@ -141,6 +152,9 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
       style={{
         background: "rgba(0,0,0,0.78)",
         backdropFilter: "blur(18px)",
+        overflowY: "auto",
+        paddingTop: 24,
+        paddingBottom: 24,
       }}
       onClick={onClose}
     >
@@ -156,39 +170,26 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          style={{
-            position: "absolute",
-            top: "-120px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: 300,
-            height: 300,
-            background: "radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%)",
-            pointerEvents: "none",
-          }}
-        />
+        <div style={{
+          position: "absolute", top: "-120px", left: "50%",
+          transform: "translateX(-50%)", width: 300, height: 300,
+          background: "radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%)",
+          pointerEvents: "none",
+        }} />
 
         <button
           className="absolute top-5 right-5 bg-transparent border-none text-[26px] cursor-pointer"
           style={{ color: "rgba(255,255,255,0.35)" }}
           onClick={onClose}
-        >
-          ×
-        </button>
+        >×</button>
 
         <div style={{ position: "relative", zIndex: 2 }}>
           <div style={{ width: 34, height: 1, background: "rgba(255,255,255,0.14)", margin: "0 auto 22px" }} />
 
           <p style={{
-            color: "rgba(255,255,255,0.35)",
-            fontSize: 9,
-            letterSpacing: "0.32em",
-            marginBottom: 18,
-            textAlign: "center",
-            fontWeight: 300,
-            textTransform: "uppercase",
-            fontFamily: "'Jost',sans-serif",
+            color: "rgba(255,255,255,0.35)", fontSize: 9, letterSpacing: "0.32em",
+            marginBottom: 18, textAlign: "center", fontWeight: 300,
+            textTransform: "uppercase", fontFamily: "'Jost',sans-serif",
           }}>
             Orbital Access
           </p>
@@ -196,50 +197,32 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
           <h2 style={{
             fontFamily: "'Cormorant Garamond', serif",
             fontSize: "clamp(38px,5vw,56px)",
-            fontWeight: 300,
-            lineHeight: 1,
-            textAlign: "center",
-            marginBottom: 32,
-            color: "#fff",
-            letterSpacing: "-0.03em",
+            fontWeight: 300, lineHeight: 1, textAlign: "center",
+            marginBottom: 32, color: "#fff", letterSpacing: "-0.03em",
           }}>
-            Welcome
-            <br />
+            Welcome<br />
             <em style={{ fontStyle: "italic", color: "rgba(255,255,255,0.58)" }}>Back</em>
           </h2>
 
-          {/* ✅ Success banner */}
           {success && (
-            <div
-              className="mb-5 px-4 py-3 rounded-xl text-sm border flex items-center justify-center gap-2"
+            <div className="mb-5 px-4 py-3 rounded-xl text-sm border flex items-center justify-center gap-2"
               style={{
-                background: "rgba(100,255,150,0.05)",
-                borderColor: "rgba(100,255,150,0.2)",
-                color: "rgba(150,255,180,0.9)",
-                fontFamily: "'Jost',sans-serif",
-                letterSpacing: "0.08em",
-                textAlign: "center",
-                animation: "fadeInUp 0.35s ease both",
-              }}
-            >
+                background: "rgba(100,255,150,0.05)", borderColor: "rgba(100,255,150,0.2)",
+                color: "rgba(150,255,180,0.9)", fontFamily: "'Jost',sans-serif",
+                letterSpacing: "0.08em", textAlign: "center", animation: "fadeInUp 0.35s ease both",
+              }}>
               <span style={{ fontSize: 15 }}>✓</span>
               Login successful! Entering orbit...
             </div>
           )}
 
-          {/* ✅ Error banner */}
           {error && !success && (
-            <div
-              className="mb-5 px-4 py-3 rounded-xl text-sm border"
+            <div className="mb-5 px-4 py-3 rounded-xl text-sm border"
               style={{
-                background: "rgba(255,60,60,0.06)",
-                borderColor: "rgba(255,100,100,0.2)",
-                color: "rgba(255,160,160,0.9)",
-                fontFamily: "'Jost',sans-serif",
-                letterSpacing: "0.04em",
-                animation: "fadeInUp 0.3s ease both",
-              }}
-            >
+                background: "rgba(255,60,60,0.06)", borderColor: "rgba(255,100,100,0.2)",
+                color: "rgba(255,160,160,0.9)", fontFamily: "'Jost',sans-serif",
+                letterSpacing: "0.04em", animation: "fadeInUp 0.3s ease both",
+              }}>
               ✕ {error}
             </div>
           )}
@@ -249,19 +232,12 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
               className="w-full py-4 px-5 mb-4 rounded-xl text-white text-[15px]"
               style={{
                 background: "rgba(255,255,255,0.03)",
-                border: error
-                  ? "1px solid rgba(255,100,100,0.3)"
-                  : "1px solid rgba(255,255,255,0.08)",
-                outline: "none",
-                fontFamily: "'Jost',sans-serif",
-                transition: "border-color 0.3s ease",
+                border: error ? "1px solid rgba(255,100,100,0.3)" : "1px solid rgba(255,255,255,0.08)",
+                outline: "none", fontFamily: "'Jost',sans-serif", transition: "border-color 0.3s ease",
               }}
               placeholder="Username"
               value={form.username}
-              onChange={(e) => {
-                setForm({ ...form, username: e.target.value });
-                setError("");
-              }}
+              onChange={(e) => { setForm({ ...form, username: e.target.value }); setError(""); }}
               required
             />
 
@@ -270,40 +246,28 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
                 className="w-full py-4 px-5 pr-14 rounded-xl text-white text-[15px]"
                 style={{
                   background: "rgba(255,255,255,0.03)",
-                  border: error
-                    ? "1px solid rgba(255,100,100,0.3)"
-                    : "1px solid rgba(255,255,255,0.08)",
-                  outline: "none",
-                  fontFamily: "'Jost',sans-serif",
-                  transition: "border-color 0.3s ease",
+                  border: error ? "1px solid rgba(255,100,100,0.3)" : "1px solid rgba(255,255,255,0.08)",
+                  outline: "none", fontFamily: "'Jost',sans-serif", transition: "border-color 0.3s ease",
                 }}
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
                 value={form.password}
-                onChange={(e) => {
-                  setForm({ ...form, password: e.target.value });
-                  setError("");
-                }}
+                onChange={(e) => { setForm({ ...form, password: e.target.value }); setError(""); }}
                 required
               />
               <span
                 className="absolute right-5 top-1/2 -translate-y-1/2 cursor-pointer"
-                style={{ color: "rgba(255,255,255,0.35)" }}
+                style={{ color: "rgba(255,255,255,0.35)", display: "flex", alignItems: "center" }}
                 onClick={() => setShowPassword(!showPassword)}
               >
-                {showPassword ? "🙈" : "👁"}
+                {showPassword ? <EyeOff /> : <EyeOpen />}
               </span>
             </div>
 
-            <p
-              style={{
-                color: "rgba(255,255,255,0.28)",
-                fontSize: 12,
-                marginTop: 12,
-                marginBottom: 26,
-                cursor: "pointer",
-                fontFamily: "'Jost',sans-serif",
-              }}
+            <p style={{
+              color: "rgba(255,255,255,0.28)", fontSize: 12,
+              marginTop: 12, marginBottom: 26, cursor: "pointer", fontFamily: "'Jost',sans-serif",
+            }}
               onClick={() => setShowForgot(true)}
             >
               Forgot Password?
@@ -314,18 +278,11 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
               disabled={loading || success}
               className="w-full py-4 rounded-xl transition-all duration-300"
               style={{
-                background: success
-                  ? "rgba(100,255,150,0.08)"
-                  : "rgba(255,255,255,0.06)",
-                border: success
-                  ? "1px solid rgba(100,255,150,0.2)"
-                  : "1px solid rgba(255,255,255,0.12)",
+                background: success ? "rgba(100,255,150,0.08)" : "rgba(255,255,255,0.06)",
+                border: success ? "1px solid rgba(100,255,150,0.2)" : "1px solid rgba(255,255,255,0.12)",
                 color: success ? "rgba(150,255,180,0.9)" : "#fff",
-                fontFamily: "'Jost',sans-serif",
-                fontSize: 13,
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                fontWeight: 400,
+                fontFamily: "'Jost',sans-serif", fontSize: 13, letterSpacing: "0.22em",
+                textTransform: "uppercase", fontWeight: 400,
                 cursor: loading || success ? "default" : "pointer",
               }}
             >
@@ -335,12 +292,9 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
 
           <div className="flex items-center gap-4 my-7">
             <div className="flex-1 h-px bg-white/10" />
-            <span style={{
-              color: "rgba(255,255,255,0.2)",
-              fontSize: 10,
-              letterSpacing: "0.2em",
-              fontFamily: "'Jost',sans-serif",
-            }}>OR</span>
+            <span style={{ color: "rgba(255,255,255,0.2)", fontSize: 10, letterSpacing: "0.2em", fontFamily: "'Jost',sans-serif" }}>
+              OR
+            </span>
             <div className="flex-1 h-px bg-white/10" />
           </div>
 
@@ -349,47 +303,32 @@ const LoginModal = ({ onClose, login, loginWithGoogle, onSwitchToRegister }) => 
             disabled={googleLoading || success}
             className="w-full py-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-3"
             style={{
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              color: "#fff",
-              fontFamily: "'Jost',sans-serif",
-              fontSize: 13,
-              letterSpacing: "0.08em",
+              background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
+              color: "#fff", fontFamily: "'Jost',sans-serif", fontSize: 13, letterSpacing: "0.08em",
               cursor: googleLoading || success ? "default" : "pointer",
             }}
           >
             {googleLoading ? (
               <>
                 <div style={{
-                  width: 18,
-                  height: 18,
+                  width: 18, height: 18,
                   border: "2px solid rgba(255,255,255,0.15)",
                   borderTopColor: "rgba(255,255,255,0.6)",
-                  borderRadius: "50%",
-                  animation: "spin 0.8s linear infinite",
+                  borderRadius: "50%", animation: "spin 0.8s linear infinite",
                 }} />
                 Signing in...
               </>
             ) : (
-              <>
-                <GoogleIcon />
-                Continue with Google
-              </>
+              <><GoogleIcon /> Continue with Google</>
             )}
           </button>
 
           <p style={{
-            color: "rgba(255,255,255,0.28)",
-            fontSize: 13,
-            textAlign: "center",
-            marginTop: 30,
-            fontFamily: "'Jost',sans-serif",
+            color: "rgba(255,255,255,0.28)", fontSize: 13,
+            textAlign: "center", marginTop: 30, fontFamily: "'Jost',sans-serif",
           }}>
             Don't have an account?{" "}
-            <span
-              onClick={onSwitchToRegister}
-              style={{ color: "rgba(255,255,255,0.75)", cursor: "pointer" }}
-            >
+            <span onClick={onSwitchToRegister} style={{ color: "rgba(255,255,255,0.75)", cursor: "pointer" }}>
               Register
             </span>
           </p>
