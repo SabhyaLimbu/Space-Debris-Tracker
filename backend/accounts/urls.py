@@ -5,6 +5,7 @@ from .views import RegisterView, ProtectedView, google_login, CustomLoginView
 from .views import CustomLoginView
 from .views import forgot_password, verify_reset_otp, reset_password
 from . import views
+
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -23,6 +24,5 @@ urlpatterns = [
     path("verify-reset-otp", verify_reset_otp),
     path("reset-password", reset_password),
     path("profile/", views.user_profile, name="profile"),
-    
 
 ]

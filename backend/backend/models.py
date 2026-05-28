@@ -1,5 +1,30 @@
 from django.db import models
+from django.contrib.auth import get_user_model
 
+User = get_user_model()
+ 
+class AccessibilityPreference(models.Model):
+    THEME_CHOICES    = [('dark','Dark'),('light','Light'),('sepia','Sepia')]
+    CONTRAST_CHOICES = [('normal','Normal'),('high','High'),('low','Low')]
+ 
+    user        = models.OneToOneField(User, on_delete=models.CASCADE,
+                                       related_name='accessibility_pref')
+    theme       = models.CharField(max_length=10, choices=THEME_CHOICES, default='dark')
+    font_size   = models.IntegerField(default=100)
+    contrast    = models.CharField(max_length=10, choices=CONTRAST_CHOICES, default='normal')
+    dyslexia    = models.BooleanField(default=False)
+    pause_anim  = models.BooleanField(default=False)
+    focus_mode  = models.BooleanField(default=False)
+    hide_images = models.BooleanField(default=False)
+    sepia       = models.BooleanField(default=False)
+    hl_headings = models.BooleanField(default=False)
+    line_height = models.FloatField(default=1.5)
+    tts_speed   = models.FloatField(default=1.0)
+    updated     = models.DateTimeField(auto_now=True)
+ 
+    def __str__(self):
+        return f"{self.user.username} accessibility prefs"
+    
 
 class DebrisData(models.Model):
     name           = models.CharField(max_length=255)

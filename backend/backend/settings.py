@@ -181,3 +181,9 @@ EMAIL_HOST_PASSWORD = 'cybo rjbl kuvy ghcc'
 
 SPACETRACK_USER = "sabhya89a@gmail.com"
 SPACETRACK_PASS = "Sabhya_limbu1804*!_"
+
+
+CSRF_COOKIE_HTTPONLY = False      # REQUIRED — lets JS read the CSRF cookie
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_TRUSTED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173']

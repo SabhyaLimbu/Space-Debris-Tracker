@@ -1,6 +1,11 @@
 import os
 import importlib.util
 import pandas as pd
+import json
+from django.http import JsonResponse
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+from .models import AccessibilityPreference
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -276,3 +281,47 @@ def orbital_prediction(request):
 
     except Exception as e:
         return Response({"error": str(e)}, status=500)
+    
+
+class AccessibilityPreferenceView(LoginRequiredMixin, View):
+ 
+    def get(self, request):
+        try:
+            pref, _ = AccessibilityPreference.objects.get_or_create(user=request.user)
+            return JsonResponse({
+                'theme':       pref.theme,
+                'font_size':   pref.font_size,
+                'contrast':    pref.contrast,
+                'dyslexia':    pref.dyslexia,
+                'pause_anim':  pref.pause_anim,
+                'focus_mode':  pref.focus_mode,
+                'hide_images': pref.hide_images,
+                'sepia':       pref.sepia,
+                'hl_headings': pref.hl_headings,
+                'line_height': pref.line_height,
+                'tts_speed':   pref.tts_speed,
+            })
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)
+ 
+    def post(self, request):
+        try:
+            data = json.loads(request.body)
+            pref, _ = AccessibilityPreference.objects.get_or_create(user=request.user)
+            if 'theme'       in data: pref.theme       = str(data['theme'])
+            if 'font_size'   in data: pref.font_size   = int(data['font_size'])
+            if 'contrast'    in data: pref.contrast    = str(data['contrast'])
+            if 'dyslexia'    in data: pref.dyslexia    = bool(data['dyslexia'])
+            if 'pause_anim'  in data: pref.pause_anim  = bool(data['pause_anim'])
+            if 'focus_mode'  in data: pref.focus_mode  = bool(data['focus_mode'])
+            if 'hide_images' in data: pref.hide_images = bool(data['hide_images'])
+            if 'sepia'       in data: pref.sepia       = bool(data['sepia'])
+            if 'hl_headings' in data: pref.hl_headings = bool(data['hl_headings'])
+            if 'line_height' in data: pref.line_height = float(data['line_height'])
+            if 'tts_speed'   in data: pref.tts_speed   = float(data['tts_speed'])
+            pref.save()
+            return JsonResponse({'status': 'ok'})
+        except json.JSONDecodeError:
+            return JsonResponse({'error': 'Invalid JSON'}, status=400)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)
