@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaSatellite, FaExclamationTriangle, FaCheckCircle, FaBolt, FaChartLine, FaSearch } from "react-icons/fa";
+import WelcomeTour, { useTour } from "../Components/WelcomeTour";
 
 const G = {
   gold:       "#c9a84c",
@@ -17,6 +18,7 @@ const G = {
 
 const DetectionPage = () => {
   const navigate = useNavigate();
+  const { showTour, setShowTour, resetTour } = useTour();
   const [sidebarOpen,  setSidebarOpen]  = useState(false);
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [detections,   setDetections]   = useState([]);
@@ -75,10 +77,17 @@ const DetectionPage = () => {
 
   const sidebarMain    = ["Analytics","Detection","Prediction","Comparison","Reports"];
   const sidebarPaths   = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
-  const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
+
+ 
+  const sidebarQuick = [
+    { label:"Homepage",  path:"/"          },
+    { label:"Awareness", path:"/awareness" },
+    { label:"Dashboard", path:"/tracking"  },
+  ];
   const sidebarSupport = [{ label:"Help", path:"/help" }];
   const currentPath    = window.location.pathname;
 
+  /*  SIDEBAR BTN  */
   const SidebarBtn = ({ label, path, isQuick=false, isSupport=false }) => {
     const isActive = currentPath === path;
     return (
@@ -88,23 +97,50 @@ const DetectionPage = () => {
           padding: isQuick||isSupport ? "10px 20px" : "12px 20px",
           background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
           border:"none",
-          borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
-          color:"#fff", fontSize:12, fontWeight: isActive ? 500 : 400,
+          borderLeft: isActive ? `1px solid ${G.goldBright}` : "1px solid transparent",
+          color: isActive ? G.goldBright : "#fff",
+          fontSize:12, fontWeight: isActive ? 500 : 400,
           letterSpacing:"0.16em", textTransform:"uppercase",
           cursor:"pointer", fontFamily:"'Jost',sans-serif",
           textAlign:"left", width:"100%", transition:"all 0.2s",
         }}
         onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
         onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
-        {(isQuick||isSupport) && <span style={{ color:G.textDim }}>&#x2192;</span>}
+        {(isQuick||isSupport) && <span style={{ color:G.textDim }}>→</span>}
         {label}
       </button>
     );
   };
 
+  /*  WELCOME TOUR BTN */
+  const WelcomeTourBtn = () => (
+    <button
+      onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
+      style={{
+        display:"flex", alignItems:"center", gap:10,
+        padding:"10px 20px",
+        background:"transparent", border:"none",
+        borderLeft:"1px solid transparent",
+        color:"#fff", fontSize:12, fontWeight:400,
+        letterSpacing:"0.16em", textTransform:"uppercase",
+        cursor:"pointer", fontFamily:"'Jost',sans-serif",
+        textAlign:"left", width:"100%", transition:"all 0.2s",
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.background="rgba(255,255,255,0.03)";
+        e.currentTarget.style.borderLeftColor=G.goldBorder;
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.background="transparent";
+        e.currentTarget.style.borderLeftColor="transparent";
+      }}>
+      <span style={{ color:G.textDim }}>→</span> Welcome Tour
+    </button>
+  );
+
   const card = { backgroundColor:"rgba(17,17,17,0.8)", border:`1px solid ${G.goldBorder}`, borderRadius:8 };
 
-  /* ── inline tooltip ── */
+  /*  inline tooltip  */
   const Tip = ({ text, children }) => {
     const [show, setShow] = useState(false);
     return (
@@ -133,7 +169,7 @@ const DetectionPage = () => {
         input:focus { outline:none; }
       `}</style>
 
-      {/* ── NAVBAR ── */}
+      {/*  NAVBAR  */}
       <nav style={{ position:"sticky", top:0, zIndex:50, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 46px", height:82, background:"rgba(0,0,0,0.78)", backdropFilter:"blur(18px)", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
         <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:G.textMid, fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
           onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
@@ -156,6 +192,8 @@ const DetectionPage = () => {
               </button>
             );
           })}
+
+          {/*  HAMBURGER  */}
           <button onClick={() => setSidebarOpen(o => !o)} aria-label="Open menu" style={{ background:"none", border:"none", cursor:"pointer", display:"flex", flexDirection:"column", gap:5, padding:"6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition:"opacity 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.opacity="1"}
             onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}>
@@ -166,27 +204,37 @@ const DetectionPage = () => {
         </div>
       </nav>
 
-      {/* Backdrop */}
+      {/*  BACKDROP */}
       <div onClick={() => setSidebarOpen(false)} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s" }} />
 
-      {/* Sidebar */}
+      {/* RIGHT SLIDE-IN SIDEBAR */}
       <div style={{ position:"fixed", top:0, right:0, width:300, height:"100vh", backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`, zIndex:49, transform: sidebarOpen ? "translateX(0)" : "translateX(100%)", transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)", display:"flex", flexDirection:"column", overflowY:"auto" }}>
-        <div style={{ padding:"60px 20px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
-          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s", fontFamily:"'Jost',sans-serif" }}
+
+        <div style={{ padding:"96px 20px 16px", display:"flex", justifyContent:"flex-end", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
-            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>&#x2715;</button>
+            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>✕</button>
         </div>
+
+        {/* Analysis Tools */}
         <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
         {sidebarMain.map(label => <SidebarBtn key={label} label={label} path={sidebarPaths[label]} />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
+        {/* Quick Access */}
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
         {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
+        {/* SUPPORT — Help + Welcome Tour */}
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
         {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
+        <WelcomeTourBtn />
       </div>
 
-      {/* ── PAGE HEADER ── */}
+      {/* PAGE HEADER */}
       <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
         <span style={{ color:G.textMid, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
           Detection System
@@ -199,14 +247,14 @@ const DetectionPage = () => {
         </p>
       </div>
 
-      {/* ── HOW DETECTION WORKS ── */}
+      {/*  HOW DETECTION WORKS */}
       <div style={{ backgroundColor:"rgba(255,255,255,0.015)", borderBottom:`1px solid ${G.border}`, padding:"18px 46px" }}>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
           {[
-            { term:"Fragmentation",  color:"#ef4444", desc:"An object that has broken apart — creating a debris cloud. Often caused by collisions or explosions." },
-            { term:"Re-entry",       color:"#f59e0b", desc:"An object descending from orbit into the atmosphere — may pose risk to populated areas below." },
-            { term:"Miss Distance",  color:G.text,    desc:"The closest predicted separation between two objects. Lower values indicate higher conjunction concern." },
-            { term:"Pc (Collision Probability)", color:G.text, desc:"Statistical likelihood of an actual collision, accounting for positional uncertainty of both objects." },
+            { term:"Fragmentation",             color:"#ef4444", desc:"An object that has broken apart — creating a debris cloud. Often caused by collisions or explosions." },
+            { term:"Re-entry",                  color:"#f59e0b", desc:"An object descending from orbit into the atmosphere — may pose risk to populated areas below." },
+            { term:"Miss Distance",             color:G.text,    desc:"The closest predicted separation between two objects. Lower values indicate higher conjunction concern." },
+            { term:"Pc (Collision Probability)",color:G.text,    desc:"Statistical likelihood of an actual collision, accounting for positional uncertainty of both objects." },
           ].map((item, i) => (
             <div key={i} style={{ padding:"12px 20px", borderRight: i < 3 ? `1px solid ${G.border}` : "none", display:"flex", gap:10 }}>
               <div style={{ width:2, backgroundColor:`${item.color}60`, borderRadius:1, flexShrink:0, alignSelf:"stretch", minHeight:28 }} />
@@ -219,10 +267,10 @@ const DetectionPage = () => {
         </div>
       </div>
 
-      {/* ── CONTENT ── */}
+      {/*  CONTENT  */}
       <div style={{ padding:"28px 46px", display:"flex", flexDirection:"column", gap:20 }}>
 
-        {/* Stats — EXACTLY as original */}
+        {/* Stats */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14 }}>
           {[
             { label:"Total Detections",   value:detections.length, color:G.goldBright },
@@ -260,7 +308,7 @@ const DetectionPage = () => {
               </div>
             </div>
 
-            {/* Filter pills — EXACTLY as original */}
+            {/* Filter pills */}
             <div style={{ display:"flex", gap:8, marginBottom:14, flexWrap:"wrap" }}>
               {["ALL","NEW","FRAGMENTATION","RE-ENTRY"].map(f => (
                 <button key={f} onClick={() => setActiveFilter(f)} style={{
@@ -337,7 +385,6 @@ const DetectionPage = () => {
                           <span style={{ fontSize:10, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Speed: </span>
                           <span style={{ fontSize:10, color:G.text, fontFamily:"monospace" }}>{d.speed}</span>
                         </div>
-                        {/* Why high risk reasoning */}
                         {d.risk === "HIGH" && (
                           <div style={{ width:"100%", marginTop:4, padding:"6px 10px", backgroundColor:"rgba(239,68,68,0.06)", border:"1px solid rgba(239,68,68,0.2)", borderRadius:3, fontSize:10, color:"rgba(239,68,68,0.8)", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>
                             ⚠ Classified HIGH — collision probability exceeds 15% threshold. Immediate conjunction assessment recommended.
@@ -351,7 +398,7 @@ const DetectionPage = () => {
             )}
           </div>
 
-          {/* Side panels — EXACTLY as original */}
+          {/* Side panels */}
           <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
 
             {/* Risk Breakdown */}
@@ -379,7 +426,7 @@ const DetectionPage = () => {
               </div>
             </div>
 
-            {/* Detection Engine — updated numbers */}
+            {/* Detection Engine */}
             <div style={{ ...card, padding:"22px 24px" }}>
               <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>ML Engine</p>
               <h3 style={{ fontSize:18, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:14 }}>
@@ -399,7 +446,6 @@ const DetectionPage = () => {
                   </div>
                 ))}
               </div>
-              {/* Model note */}
               <div style={{ marginTop:12, padding:"8px 12px", backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:4, fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>
                 Trained on 162,634 conjunction events with SMOTE balancing to handle extreme class imbalance (56 collision events vs 162,578 non-collision).
               </div>
@@ -436,11 +482,13 @@ const DetectionPage = () => {
           <button onClick={() => navigate("/")} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontFamily:"'Jost',sans-serif", fontSize:11, letterSpacing:"0.1em", transition:"color 0.2s", fontWeight:300 }}
             onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
             onMouseLeave={e => e.currentTarget.style.color="rgba(255,255,255,0.2)"}>
-            &#x2190; Back to Home
+            ← Back to Home
           </button>
         </div>
-
       </div>
+
+      {/* WELCOME TOUR  */}
+      {showTour && <WelcomeTour onClose={() => setShowTour(false)} />}
     </div>
   );
 };

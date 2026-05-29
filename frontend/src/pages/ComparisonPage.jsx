@@ -6,8 +6,9 @@ import {
   Legend, ResponsiveContainer, RadarChart, Radar,
   PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from "recharts";
+// Added: WelcomeTour component and useTour hook
+import WelcomeTour, { useTour } from "../Components/WelcomeTour";
 
-/* ── THEME — identical to all other pages ── */
 const G = {
   gold:       "#c9a84c",
   goldBright: "#e8b84b",
@@ -21,7 +22,6 @@ const G = {
   surface:    "rgba(255,255,255,0.025)",
 };
 
-/* ── TOOLTIP ── */
 const Tip = ({ text, children }) => {
   const [show, setShow] = useState(false);
   return (
@@ -38,7 +38,6 @@ const Tip = ({ text, children }) => {
   );
 };
 
-/* ── INTEL BAR ── */
 const IntelBar = ({ text }) => (
   <div style={{ borderLeft:"2px solid rgba(201,168,76,0.35)", padding:"9px 16px", margin:"4px 0 14px", backgroundColor:"rgba(201,168,76,0.03)", borderRadius:"0 4px 4px 0" }}>
     <span style={{ fontSize:12, color:G.textMid, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7, fontStyle:"italic" }}>{text}</span>
@@ -47,6 +46,8 @@ const IntelBar = ({ text }) => (
 
 const ComparisonPage = () => {
   const navigate = useNavigate();
+  // Added: destructure tour controls from useTour
+  const { showTour, setShowTour, resetTour } = useTour();
   const [sidebarOpen,    setSidebarOpen]    = useState(false);
   const [activeTab,      setActiveTab]      = useState("objects");
   const [analyticsData,  setAnalyticsData]  = useState(null);
@@ -70,7 +71,6 @@ const ComparisonPage = () => {
       .catch(err => console.error(err));
   }, []);
 
-  /* ── CORRECTED MODEL NUMBERS ── */
   const models = [
     {
       name:"Logistic Regression", short:"LogReg", color:"#00E5FF", type:"Classification",
@@ -92,7 +92,6 @@ const ComparisonPage = () => {
     },
   ];
 
-  /* ── CORRECTED CHART DATA ── */
   const barData = [
     { metric:"Accuracy",  LogReg:99.62, LLM:83.3  },
     { metric:"Precision", LogReg:12.87, LLM:91.7  },
@@ -122,7 +121,6 @@ const ComparisonPage = () => {
     { label:"Status",                keyA:"status",                keyB:"status"                },
   ];
 
-  /* ── tooltip definitions for table headers ── */
   const fieldTips = {
     "Primary Object":        "The main satellite or tracked object involved in the conjunction event.",
     "Secondary Object":      "The second object — typically debris — passing close to the primary.",
@@ -189,9 +187,14 @@ const ComparisonPage = () => {
     { name:"Analytics",  path:"/analytics"  },
   ];
 
-  const sidebarMain    = ["Analytics","Detection","Prediction","Comparison","Reports"];
-  const sidebarPaths   = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
-  const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
+  const sidebarMain  = ["Analytics","Detection","Prediction","Comparison","Reports"];
+  const sidebarPaths = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
+  // Updated: full Quick Access set matching all other pages
+  const sidebarQuick = [
+    { label:"Homepage",  path:"/"          },
+    { label:"Awareness", path:"/awareness" },
+    { label:"Dashboard", path:"/tracking"  },
+  ];
   const sidebarSupport = [{ label:"Help", path:"/help" }];
   const currentPath    = window.location.pathname;
 
@@ -203,18 +206,47 @@ const ComparisonPage = () => {
           display:"flex", alignItems:"center", gap:10,
           padding: isQuick||isSupport ? "10px 20px" : "12px 20px",
           background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
-          border:"none", borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
-          color:"#fff", fontSize:12, fontWeight: isActive ? 500 : 400,
+          border:"none",
+          // Updated: active border uses gold to match all other pages
+          borderLeft: isActive ? `1px solid ${G.goldBright}` : "1px solid transparent",
+          color: isActive ? G.goldBright : "#fff",
+          fontSize:12, fontWeight: isActive ? 500 : 400,
           letterSpacing:"0.16em", textTransform:"uppercase",
           cursor:"pointer", fontFamily:"'Jost',sans-serif", textAlign:"left", width:"100%", transition:"all 0.2s",
         }}
         onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
         onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
-        {(isQuick||isSupport) && <span style={{ color:G.textDim }}>&#x2192;</span>}
+        {(isQuick||isSupport) && <span style={{ color:G.textDim }}>→</span>}
         {label}
       </button>
     );
   };
+
+  // Added: button that resets and reopens the tour overlay
+  const WelcomeTourBtn = () => (
+    <button
+      onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
+      style={{
+        display:"flex", alignItems:"center", gap:10,
+        padding:"10px 20px",
+        background:"transparent", border:"none",
+        borderLeft:"1px solid transparent",
+        color:"#fff", fontSize:12, fontWeight:400,
+        letterSpacing:"0.16em", textTransform:"uppercase",
+        cursor:"pointer", fontFamily:"'Jost',sans-serif",
+        textAlign:"left", width:"100%", transition:"all 0.2s",
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.background="rgba(255,255,255,0.03)";
+        e.currentTarget.style.borderLeftColor=G.goldBorder;
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.background="transparent";
+        e.currentTarget.style.borderLeftColor="transparent";
+      }}>
+      <span style={{ color:G.textDim }}>→</span> Welcome Tour
+    </button>
+  );
 
   const card = { backgroundColor:"rgba(17,17,17,0.8)", border:`1px solid ${G.goldBorder}`, borderRadius:8 };
 
@@ -259,7 +291,7 @@ const ComparisonPage = () => {
         .model-card:hover { border-color:rgba(255,255,255,0.18) !important; box-shadow:0 0 20px rgba(255,255,255,0.04) !important; }
       `}</style>
 
-      {/* ── NAVBAR ── */}
+      {/* NAVBAR */}
       <nav style={{ position:"sticky", top:0, zIndex:50, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 46px", height:82, background:"rgba(0,0,0,0.78)", backdropFilter:"blur(18px)", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
         <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:G.textMid, fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
           onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
@@ -297,22 +329,30 @@ const ComparisonPage = () => {
 
       {/* Sidebar */}
       <div style={{ position:"fixed", top:0, right:0, width:300, height:"100vh", backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`, zIndex:49, transform: sidebarOpen ? "translateX(0)" : "translateX(100%)", transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)", display:"flex", flexDirection:"column", overflowY:"auto" }}>
-        <div style={{ padding:"60px 20px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
-          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s", fontFamily:"'Jost',sans-serif" }}
+        {/* Updated: padding-top 96px so close button clears the navbar height */}
+        <div style={{ padding:"96px 20px 16px", display:"flex", justifyContent:"flex-end", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
-            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>&#x2715;</button>
+            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>✕</button>
         </div>
+
         <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
         {sidebarMain.map(label => <SidebarBtn key={label} label={label} path={sidebarPaths[label]} />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
         {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
         {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
+        {/* Added: Welcome Tour sits below Help in the Support section */}
+        <WelcomeTourBtn />
       </div>
 
-      {/* ── PAGE HEADER ── */}
+      {/* PAGE HEADER */}
       <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
         <span style={{ color:G.text, fontSize:13, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
           Comparison Tool
@@ -325,7 +365,7 @@ const ComparisonPage = () => {
         </p>
       </div>
 
-      {/* ── CONTENT ── */}
+      {/* CONTENT */}
       <div style={{ padding:"28px 46px", display:"flex", flexDirection:"column", gap:20 }}>
 
         {/* Controls row */}
@@ -341,38 +381,28 @@ const ComparisonPage = () => {
           </div>
         </div>
 
-        {/* ── OBJECT COMPARISON ── */}
+        {/* OBJECT COMPARISON */}
         {activeTab === "objects" && (
           <div id="comparison-content" style={{ display:"flex", flexDirection:"column", gap:18 }}>
 
-            {/* Educational note */}
             <div style={{ backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:8, padding:"16px 22px" }}>
               <div style={{ display:"flex", gap:32, flexWrap:"wrap" }}>
-                <div style={{ display:"flex", gap:10, flex:1, minWidth:240 }}>
-                  <div style={{ width:2, backgroundColor:"rgba(201,168,76,0.35)", borderRadius:1, flexShrink:0 }} />
-                  <div>
-                    <div style={{ fontSize:11, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:400, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:3 }}>Primary Object</div>
-                    <div style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.6 }}>The main satellite or active spacecraft involved in the conjunction event — the object whose orbit is being monitored for collision risk.</div>
+                {[
+                  { title:"Primary Object",   desc:"The main satellite or active spacecraft involved in the conjunction event — the object whose orbit is being monitored for collision risk." },
+                  { title:"Secondary Object", desc:"The second orbital object — typically space debris, a defunct satellite, or rocket body — passing close to the primary and triggering the conjunction alert." },
+                  { title:"Conjunction Risk", desc:"When two objects pass within a defined proximity threshold, the event is logged and assessed for collision probability using ML models." },
+                ].map((item, i) => (
+                  <div key={i} style={{ display:"flex", gap:10, flex:1, minWidth:240 }}>
+                    <div style={{ width:2, backgroundColor:"rgba(201,168,76,0.35)", borderRadius:1, flexShrink:0 }} />
+                    <div>
+                      <div style={{ fontSize:11, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:400, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:3 }}>{item.title}</div>
+                      <div style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.6 }}>{item.desc}</div>
+                    </div>
                   </div>
-                </div>
-                <div style={{ display:"flex", gap:10, flex:1, minWidth:240 }}>
-                  <div style={{ width:2, backgroundColor:"rgba(201,168,76,0.35)", borderRadius:1, flexShrink:0 }} />
-                  <div>
-                    <div style={{ fontSize:11, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:400, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:3 }}>Secondary Object</div>
-                    <div style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.6 }}>The second orbital object — typically space debris, a defunct satellite, or rocket body — passing close to the primary and triggering the conjunction alert.</div>
-                  </div>
-                </div>
-                <div style={{ display:"flex", gap:10, flex:1, minWidth:240 }}>
-                  <div style={{ width:2, backgroundColor:"rgba(201,168,76,0.35)", borderRadius:1, flexShrink:0 }} />
-                  <div>
-                    <div style={{ fontSize:11, color:G.text, fontFamily:"'Jost',sans-serif", fontWeight:400, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:3 }}>Conjunction Risk</div>
-                    <div style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.6 }}>When two objects pass within a defined proximity threshold, the event is logged and assessed for collision probability using ML models.</div>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Selectors — now shows all 200 objects */}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
               {[
                 { label:"Object A", obj:objA, setter:setObjA },
@@ -382,7 +412,6 @@ const ComparisonPage = () => {
                   <label style={{ display:"block", fontSize:13, color:G.goldBright, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:10 }}>{label}</label>
                   <select value={obj?.id || ""} onChange={e => setter(collisionData.find(d => d.id === e.target.value))}
                     style={{ width:"100%", backgroundColor:G.goldBg, border:`1px solid ${G.goldBorder}`, borderRadius:2, padding:"9px 12px", color:G.goldBright, fontSize:11, fontFamily:"'Jost',sans-serif", outline:"none", cursor:"pointer" }}>
-                    {/* Show ALL 200 objects not just 50 */}
                     {collisionData.map(d => (
                       <option key={d.id} value={d.id}>{d.id} — {d.primary} ({d.risk_level})</option>
                     ))}
@@ -390,10 +419,10 @@ const ComparisonPage = () => {
                   {obj && (
                     <div style={{ marginTop:14, display:"flex", flexDirection:"column", gap:8 }}>
                       {[
-                        { label:"Risk Level",       value:obj.risk_level,                              color:getRiskColors(obj.risk_level) },
-                        { label:"Collision Prob",   value:obj.collision_probability?.toExponential(2), color:G.text  },
-                        { label:"Miss Distance",    value:`${obj.miss_distance?.toFixed(1)} km`,       color:G.text  },
-                        { label:"Relative Speed",   value:`${obj.relative_speed?.toFixed(1)} m/s`,    color:G.text  },
+                        { label:"Risk Level",     value:obj.risk_level,                              color:getRiskColors(obj.risk_level) },
+                        { label:"Collision Prob", value:obj.collision_probability?.toExponential(2), color:G.text  },
+                        { label:"Miss Distance",  value:`${obj.miss_distance?.toFixed(1)} km`,       color:G.text  },
+                        { label:"Relative Speed", value:`${obj.relative_speed?.toFixed(1)} m/s`,    color:G.text  },
                       ].map(({ label:l, value:v, color:c }) => (
                         <div key={l} style={{ display:"flex", justifyContent:"space-between" }}>
                           <span style={{ fontSize:13, color:G.textMid, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{l}</span>
@@ -406,7 +435,6 @@ const ComparisonPage = () => {
               ))}
             </div>
 
-            {/* Comparison table */}
             {objA && objB && (
               <div style={{ ...card, padding:"24px 28px", overflowX:"auto" }}>
                 <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Side-by-Side</p>
@@ -418,13 +446,7 @@ const ComparisonPage = () => {
                   <thead>
                     <tr>
                       {["Metric", objA.id, objB.id].map((h, i) => (
-                        <th key={h} style={{
-                          textAlign: i === 0 ? "left" : "center", padding:"10px 14px",
-                          fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase",
-                          fontFamily:"'Jost',sans-serif", fontWeight:300, whiteSpace:"nowrap",
-                          color: i === 0 ? G.text : G.text,
-                          borderBottom:`1px solid ${G.goldBorder}`,
-                        }}>{h}</th>
+                        <th key={h} style={{ textAlign: i === 0 ? "left" : "center", padding:"10px 14px", fontSize:10, letterSpacing:"0.2em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300, whiteSpace:"nowrap", color:G.text, borderBottom:`1px solid ${G.goldBorder}` }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -453,11 +475,10 @@ const ComparisonPage = () => {
           </div>
         )}
 
-        {/* ── MODEL COMPARISON ── */}
+        {/* MODEL COMPARISON */}
         {activeTab === "models" && (
           <div id="comparison-content" style={{ display:"flex", flexDirection:"column", gap:18 }}>
 
-            {/* Educational context */}
             <div style={{ backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:8, padding:"16px 22px" }}>
               <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:0 }}>
                 {[
@@ -476,7 +497,6 @@ const ComparisonPage = () => {
               </div>
             </div>
 
-            {/* Model cards */}
             <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16 }}>
               {models.map(m => (
                 <div key={m.name} className="model-card" style={{ backgroundColor:"rgba(17,17,17,0.8)", border:`1px solid rgba(255,255,255,0.07)`, borderRadius:8, padding:"22px" }}>
@@ -493,9 +513,7 @@ const ComparisonPage = () => {
                         { l:"R²",   v:m.r2,   tip:"Coefficient of determination — proportion of variance explained. Higher is better." },
                       ].map(({ l, v, tip }) => (
                         <div key={l} style={{ display:"flex", justifyContent:"space-between" }}>
-                          <span style={{ fontSize:13, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>
-                            <Tip text={tip}>{l}</Tip>
-                          </span>
+                          <span style={{ fontSize:13, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}><Tip text={tip}>{l}</Tip></span>
                           <span style={{ fontSize:13, color:G.text, fontFamily:"monospace" }}>{v}</span>
                         </div>
                       ))}
@@ -511,9 +529,7 @@ const ComparisonPage = () => {
                       ].map(({ l, v, tip }) => (
                         <div key={l}>
                           <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
-                            <span style={{ fontSize:13, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>
-                              <Tip text={tip}>{l}</Tip>
-                            </span>
+                            <span style={{ fontSize:13, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}><Tip text={tip}>{l}</Tip></span>
                             <span style={{ fontSize:13, color:G.text, fontFamily:"monospace" }}>{v?.toFixed(1)}%</span>
                           </div>
                           <div style={{ height:2, background:"rgba(255,255,255,0.06)", borderRadius:1 }}>
@@ -538,7 +554,6 @@ const ComparisonPage = () => {
               ))}
             </div>
 
-            {/* Charts */}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
               <div style={{ ...card, padding:"24px 28px" }}>
                 <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Classification Metrics</p>
@@ -579,7 +594,6 @@ const ComparisonPage = () => {
               </div>
             </div>
 
-            {/* Key findings */}
             <div style={{ ...card, padding:"24px 28px" }}>
               <p style={{ fontSize:13, color:G.textDim, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>Summary</p>
               <h3 style={{ fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", color:G.text, marginBottom:8 }}>
@@ -611,11 +625,13 @@ const ComparisonPage = () => {
           <button onClick={() => navigate("/")} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontFamily:"'Jost',sans-serif", fontSize:11, letterSpacing:"0.1em", transition:"color 0.2s", fontWeight:300 }}
             onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
             onMouseLeave={e => e.currentTarget.style.color="rgba(255,255,255,0.2)"}>
-            &#x2190; Back to Home
+            ← Back to Home
           </button>
         </div>
-
       </div>
+
+      {/* Added: renders the tour overlay when showTour is true */}
+      {showTour && <WelcomeTour onClose={() => setShowTour(false)} />}
     </div>
   );
 };

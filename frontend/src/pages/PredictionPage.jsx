@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBrain, FaPlay, FaChartLine } from "react-icons/fa";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+// Added: WelcomeTour component and useTour hook
+import WelcomeTour, { useTour } from "../Components/WelcomeTour";
 
-/* ── THEME ── */
 const G = {
   gold:       "#c9a84c",
   goldBright: "#e8b84b",
@@ -19,6 +20,8 @@ const G = {
 
 const PredictionPage = () => {
   const navigate = useNavigate();
+  // Added: destructure tour controls from useTour
+  const { showTour, setShowTour, resetTour } = useTour();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeModel, setActiveModel] = useState("logistic");
   const [loading, setLoading] = useState(false);
@@ -85,7 +88,12 @@ const PredictionPage = () => {
 
   const sidebarMain    = ["Analytics","Detection","Prediction","Comparison","Reports"];
   const sidebarPaths   = { Analytics:"/analytics", Detection:"/detection", Prediction:"/prediction", Comparison:"/comparison", Reports:"/reports" };
-  const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
+  // Updated: expanded to match full quick access set across all pages
+  const sidebarQuick   = [
+    { label:"Homepage",  path:"/"          },
+    { label:"Awareness", path:"/awareness" },
+    { label:"Dashboard", path:"/tracking"  },
+  ];
   const sidebarSupport = [{ label:"Help", path:"/help" }];
   const currentPath    = window.location.pathname;
 
@@ -98,19 +106,47 @@ const PredictionPage = () => {
           padding: isQuick || isSupport ? "10px 20px" : "12px 20px",
           background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
           border:"none",
-          borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
-          color:"#fff", fontSize:12, fontWeight: isActive ? 500 : 400,
+          // Updated: active border uses gold to match all other pages
+          borderLeft: isActive ? `1px solid ${G.goldBright}` : "1px solid transparent",
+          color: isActive ? G.goldBright : "#fff",
+          fontSize:12, fontWeight: isActive ? 500 : 400,
           letterSpacing:"0.16em", textTransform:"uppercase",
           cursor:"pointer", fontFamily:"'Jost',sans-serif",
           textAlign:"left", width:"100%", transition:"all 0.2s",
         }}
         onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
         onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
-        {(isQuick || isSupport) && <span style={{ color: G.textDim }}>&#x2192;</span>}
+        {(isQuick || isSupport) && <span style={{ color: G.textDim }}>→</span>}
         {label}
       </button>
     );
   };
+
+  // Added: Welcome Tour button that resets and reopens the tour overlay
+  const WelcomeTourBtn = () => (
+    <button
+      onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
+      style={{
+        display:"flex", alignItems:"center", gap:10,
+        padding:"10px 20px",
+        background:"transparent", border:"none",
+        borderLeft:"1px solid transparent",
+        color:"#fff", fontSize:12, fontWeight:400,
+        letterSpacing:"0.16em", textTransform:"uppercase",
+        cursor:"pointer", fontFamily:"'Jost',sans-serif",
+        textAlign:"left", width:"100%", transition:"all 0.2s",
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.background="rgba(255,255,255,0.03)";
+        e.currentTarget.style.borderLeftColor=G.goldBorder;
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.background="transparent";
+        e.currentTarget.style.borderLeftColor="transparent";
+      }}>
+      <span style={{ color:G.textDim }}>→</span> Welcome Tour
+    </button>
+  );
 
   const card = { backgroundColor: "rgba(17,17,17,0.8)", border: `1px solid ${G.goldBorder}`, borderRadius: 8 };
 
@@ -121,7 +157,6 @@ const PredictionPage = () => {
     fontFamily:"monospace", outline:"none", transition:"border-color 0.2s",
   };
 
-  /* ── param tooltips ── */
   const paramTips = {
     time_to_tca:         "Days until closest approach between the two objects.",
     miss_distance:       "Predicted minimum separation distance at closest approach (km).",
@@ -146,7 +181,7 @@ const PredictionPage = () => {
         details summary::-webkit-details-marker { display: none; }
       `}</style>
 
-      {/* ── NAVBAR ── */}
+      {/* NAVBAR */}
       <nav style={{
         position:"sticky", top:0, zIndex:50,
         display:"flex", alignItems:"center", justifyContent:"space-between",
@@ -205,22 +240,30 @@ const PredictionPage = () => {
         transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",
         display:"flex", flexDirection:"column", overflowY:"auto",
       }}>
-        <div style={{ padding:"60px 20px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
-          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s", fontFamily:"'Jost',sans-serif" }}
+        {/* Updated: padding-top 96px so close button clears the navbar */}
+        <div style={{ padding:"96px 20px 16px", display:"flex", justifyContent:"flex-end", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
-            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>&#x2715;</button>
+            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>✕</button>
         </div>
+
         <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
         {sidebarMain.map(label => <SidebarBtn key={label} label={label} path={sidebarPaths[label]} />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
         {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
         {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
+        {/* Added: Welcome Tour button sits under Help in the Support section */}
+        <WelcomeTourBtn />
       </div>
 
-      {/* ── PAGE HEADER ── */}
+      {/* PAGE HEADER */}
       <div style={{ padding:"52px 46px 32px", borderBottom:`1px solid ${G.border}` }}>
         <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
           Prediction Models
@@ -233,18 +276,18 @@ const PredictionPage = () => {
         </p>
       </div>
 
-      {/* ── CONTENT ── */}
+      {/* CONTENT */}
       <div style={{ padding:"28px 46px", display:"flex", flexDirection:"column", gap:20 }}>
 
-        {/* ── HOW IT WORKS ── */}
+        {/* HOW IT WORKS */}
         <div style={{ backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:8, padding:"20px 28px" }}>
           <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase", marginBottom:6 }}>How It Works</p>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:0 }}>
             {[
-              { step:"01", title:"Input Parameters",     desc:"Enter orbital conjunction data — miss distance, relative speed, time to closest approach." },
-              { step:"02", title:"Select Model",         desc:"Choose between statistical classification, regression scoring, or LLM zero-shot reasoning." },
-              { step:"03", title:"Run Assessment",       desc:"The selected model processes parameters and computes collision probability in real time." },
-              { step:"04", title:"Interpret Results",    desc:"Review risk level, probability score, and trend chart. Plan avoidance manoeuvre if needed." },
+              { step:"01", title:"Input Parameters",  desc:"Enter orbital conjunction data — miss distance, relative speed, time to closest approach." },
+              { step:"02", title:"Select Model",      desc:"Choose between statistical classification, regression scoring, or LLM zero-shot reasoning." },
+              { step:"03", title:"Run Assessment",    desc:"The selected model processes parameters and computes collision probability in real time." },
+              { step:"04", title:"Interpret Results", desc:"Review risk level, probability score, and trend chart. Plan avoidance manoeuvre if needed." },
             ].map((s, i) => (
               <div key={i} style={{ padding:"14px 20px", borderRight: i < 3 ? `1px solid ${G.border}` : "none" }}>
                 <div style={{ fontSize:22, fontWeight:300, color:"rgba(255,255,255,0.08)", fontFamily:"'Cormorant Garamond',serif", marginBottom:6 }}>{s.step}</div>
@@ -255,7 +298,7 @@ const PredictionPage = () => {
           </div>
         </div>
 
-        {/* Model cards — EXACTLY as original */}
+        {/* Model selector cards */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }}>
           {models.map(model => (
             <div key={model.id} onClick={() => setActiveModel(model.id)} style={{
@@ -281,7 +324,7 @@ const PredictionPage = () => {
           ))}
         </div>
 
-        {/* Input + Result — EXACTLY as original */}
+        {/* Input + Result */}
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
 
           {/* Input panel */}
@@ -304,7 +347,6 @@ const PredictionPage = () => {
                 <div key={key} style={{ position:"relative" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:4, marginBottom:6 }}>
                     <label style={{ display:"block", fontSize:9, color:G.text, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{label}</label>
-                    {/* tooltip trigger */}
                     <span
                       onMouseEnter={() => setActiveTip(key)}
                       onMouseLeave={() => setActiveTip(null)}
@@ -312,7 +354,6 @@ const PredictionPage = () => {
                       ?
                     </span>
                   </div>
-                  {/* tooltip popup */}
                   {activeTip === key && (
                     <div style={{ position:"absolute", top:"-42px", left:0, zIndex:20, backgroundColor:"#080604", border:`1px solid ${G.goldBorder}`, padding:"8px 12px", width:200, fontSize:11, color:G.textMid, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.6, pointerEvents:"none", boxShadow:"0 4px 20px rgba(0,0,0,0.8)" }}>
                       {paramTips[key]}
@@ -327,7 +368,6 @@ const PredictionPage = () => {
               ))}
             </div>
 
-            {/* Advanced params */}
             <details style={{ marginBottom:20 }}>
               <summary style={{ fontSize:13, color:G.textDim, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", cursor:"pointer", marginBottom:12, transition:"color 0.2s" }}
                 onMouseEnter={e => e.target.style.color=G.goldBright}
@@ -375,7 +415,6 @@ const PredictionPage = () => {
               {loading ? "Running Model..." : "Run Prediction"}
             </button>
 
-            {/* Disclaimer */}
             <div style={{ marginTop:14, padding:"10px 14px", backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:4, fontSize:10, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>
               Results are based on ML models trained on ESA conjunction event data. This system is for research and simulation purposes — not operational flight safety.
             </div>
@@ -394,7 +433,6 @@ const PredictionPage = () => {
               const rc = getRiskColors(predictionResult.risk_level);
               return (
                 <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
-                  {/* Risk badge */}
                   <div style={{ backgroundColor:rc.bg, border:`1px solid ${rc.border}`, borderRadius:4, padding:"20px", textAlign:"center" }}>
                     <div style={{ fontSize:"clamp(40px,5vw,60px)", fontWeight:300, color:rc.color, fontFamily:"'Cormorant Garamond',serif", textShadow:rc.glow, marginBottom:6 }}>
                       {predictionResult.risk_level}
@@ -402,7 +440,6 @@ const PredictionPage = () => {
                     <div style={{ fontSize:9, color:G.textDim, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif" }}>Risk Level</div>
                   </div>
 
-                  {/* Metrics grid */}
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
                     {[
                       { label:"Collision Probability", value:`${(predictionResult.collision_probability * 100).toFixed(4)}%`, color: predictionResult.collision_probability >= 0.15 ? "#ef4444" : predictionResult.collision_probability >= 0.05 ? "#f59e0b" : "#00E5FF" },
@@ -417,7 +454,6 @@ const PredictionPage = () => {
                     ))}
                   </div>
 
-                  {/* Trend chart */}
                   {trendData.length > 0 && (
                     <div>
                       <p style={{ fontSize:13, color:G.text, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:12 }}>Risk Trend → TCA</p>
@@ -435,7 +471,6 @@ const PredictionPage = () => {
                     </div>
                   )}
 
-                  {/* Action buttons */}
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
                     <button onClick={() => navigate("/maneuvers")} style={{
                       padding:"11px", borderRadius:2, fontSize:13, fontWeight:300,
@@ -462,9 +497,7 @@ const PredictionPage = () => {
                 </div>
               );
             })() : (
-              /* ── IMPROVED EMPTY STATE ── */
               <div style={{ display:"flex", flexDirection:"column", gap:0 }}>
-                {/* Placeholder visual */}
                 <div style={{ backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:4, padding:"28px 20px", textAlign:"center", marginBottom:16 }}>
                   <div style={{ width:60, height:60, borderRadius:"50%", backgroundColor:G.goldBg, border:`1px solid ${G.goldBorder}`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
                     <FaBrain style={{ fontSize:26, color:G.goldBright, opacity:0.5 }} />
@@ -473,14 +506,13 @@ const PredictionPage = () => {
                   <p style={{ fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Adjust parameters on the left and click Run Prediction</p>
                 </div>
 
-                {/* What to expect */}
                 <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
                   <p style={{ fontSize:9, color:G.textDim, letterSpacing:"0.22em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", marginBottom:4 }}>Results will include</p>
                   {[
-                    { icon:"◎", label:"Risk Level",             desc:"HIGH / MEDIUM / LOW classification" },
-                    { icon:"◈", label:"Collision Probability",  desc:"Statistical likelihood as a percentage" },
-                    { icon:"◉", label:"Risk Score",             desc:"Continuous regression score value" },
-                    { icon:"▸", label:"Risk Trend Chart",       desc:"Probability change over time to TCA" },
+                    { icon:"◎", label:"Risk Level",            desc:"HIGH / MEDIUM / LOW classification" },
+                    { icon:"◈", label:"Collision Probability", desc:"Statistical likelihood as a percentage" },
+                    { icon:"◉", label:"Risk Score",            desc:"Continuous regression score value" },
+                    { icon:"▸", label:"Risk Trend Chart",      desc:"Probability change over time to TCA" },
                   ].map((item, i) => (
                     <div key={i} style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 14px", backgroundColor:"rgba(255,255,255,0.015)", border:`1px solid ${G.border}`, borderRadius:4 }}>
                       <span style={{ fontSize:14, color:G.textDim, flexShrink:0 }}>{item.icon}</span>
@@ -496,7 +528,7 @@ const PredictionPage = () => {
           </div>
         </div>
 
-        {/* Model Performance — EXACTLY as original with corrected numbers */}
+        {/* Model Performance */}
         <div style={{ ...card, padding:"24px 28px" }}>
           <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:6 }}>
             <p style={{ fontSize:13, color:G.textMid, letterSpacing:"0.3em", fontFamily:"'Jost',sans-serif", textTransform:"uppercase" }}>Benchmarks</p>
@@ -553,11 +585,13 @@ const PredictionPage = () => {
           <button onClick={() => navigate("/")} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontFamily:"'Jost',sans-serif", fontSize:11, letterSpacing:"0.1em", transition:"color 0.2s", fontWeight:300 }}
             onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
             onMouseLeave={e => e.currentTarget.style.color="rgba(255,255,255,0.2)"}>
-            &#x2190; Back to Home
+            ← Back to Home
           </button>
         </div>
-
       </div>
+
+      {/* Added: renders the tour overlay when showTour is true */}
+      {showTour && <WelcomeTour onClose={() => setShowTour(false)} />}
     </div>
   );
 };
