@@ -260,8 +260,20 @@ const TrackingDashboard = () => {
   ];
 
   const sidebarAnalysis = [{label:"Analytics",path:"/analytics"},{label:"Detection",path:"/detection"},{label:"Prediction",path:"/prediction"},{label:"Comparison",path:"/comparison"},{label:"Reports",path:"/reports"}];
-  const sidebarQuick    = [{label:"Objects",path:"/objects"},{label:"Collisions",path:"/collisions"},{label:"Maneuvers",path:"/maneuvers"}];
-  const currentPath     = window.location.pathname;
+
+  // UPDATED: added Homepage and Awareness to Quick Access ──
+  const sidebarQuick = [
+    {label:"Homepage",   path:"/"},
+    {label:"Awareness",  path:"/awareness"},
+    {label:"Maneuvers",  path:"/maneuvers"},
+  ];
+
+  // UPDATED: added Welcome Tour to Support ──
+  const sidebarSupport = [
+    {label:"Help", path:"/help"},
+  ];
+
+  const currentPath = window.location.pathname;
 
   const SidebarBtn = ({label,path,isQuick=false}) => {
     const active = currentPath===path;
@@ -273,6 +285,32 @@ const TrackingDashboard = () => {
       </button>
     );
   };
+
+  // ── NEW: Welcome Tour button styled identically to SidebarBtn (isQuick style) ──
+  const WelcomeTourBtn = () => (
+    <button
+      onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
+      style={{
+        display:"flex", alignItems:"center", gap:10,
+        padding:"10px 20px",
+        background:"transparent", border:"none",
+        borderLeft:"1px solid transparent",
+        color:"#fff", fontSize:12, fontWeight:400,
+        letterSpacing:"0.16em", textTransform:"uppercase",
+        cursor:"pointer", fontFamily:"'Jost',sans-serif",
+        textAlign:"left", width:"100%", transition:"all 0.2s",
+      }}
+      onMouseEnter={e=>{
+        e.currentTarget.style.background="rgba(255,255,255,0.03)";
+        e.currentTarget.style.borderLeftColor=G.goldBorder;
+      }}
+      onMouseLeave={e=>{
+        e.currentTarget.style.background="transparent";
+        e.currentTarget.style.borderLeftColor="transparent";
+      }}>
+      <span style={{color:G.textDim}}>→</span> Welcome Tour
+    </button>
+  );
 
   const formatSimTime = d => d.toISOString().replace("T"," ").slice(0,19)+" UTC";
 
@@ -341,19 +379,28 @@ const TrackingDashboard = () => {
       {/* ── RIGHT SLIDE-IN SIDEBAR — same as all other pages ── */}
       <div onClick={()=>setSidebarOpen(false)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:48,opacity:sidebarOpen?1:0,pointerEvents:sidebarOpen?"auto":"none",transition:"opacity 0.28s"}}/>
       <div style={{position:"fixed",top:0,right:0,width:300,height:"100vh",backgroundColor:"#050402",borderLeft:`1px solid ${G.goldBorder}`,zIndex:49,transform:sidebarOpen?"translateX(0)":"translateX(100%)",transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",display:"flex",flexDirection:"column",overflowY:"auto"}}>
-        <div style={{padding:"96px 20px 16px",display:"flex",justifyContent:"flex-end",borderBottom:`1px solid ${G.border}`,flexShrink:0}}>
+        <div style={{padding:"60px 20px 10px",display:"flex",justifyContent:"flex-end",borderBottom:`1px solid ${G.border}`,flexShrink:0}}>
           <button onClick={()=>setSidebarOpen(false)} style={{background:"none",border:"none",color:G.textDim,fontSize:16,cursor:"pointer",transition:"color 0.2s"}}
             onMouseEnter={e=>e.currentTarget.style.color=G.goldBright}
             onMouseLeave={e=>e.currentTarget.style.color=G.textDim}>✕</button>
         </div>
+
+        {/* Analysis Tools section — unchanged */}
         <div style={{padding:"20px 20px 8px",fontSize:16,color:G.textDim,letterSpacing:"0.28em",textTransform:"uppercase",fontFamily:"'Jost',sans-serif",fontWeight:300}}>Analysis Tools</div>
         {sidebarAnalysis.map(item=><SidebarBtn key={item.label} label={item.label} path={item.path}/>)}
+
         <div style={{height:1,background:G.border,margin:"12px 20px",flexShrink:0}}/>
+
+        {/* ── UPDATED Quick Access — now includes Homepage + Awareness ── */}
         <div style={{padding:"0 20px 8px",fontSize:16,color:G.textDim,letterSpacing:"0.28em",textTransform:"uppercase",fontFamily:"'Jost',sans-serif",fontWeight:300}}>Quick Access</div>
         {sidebarQuick.map(item=><SidebarBtn key={item.label} label={item.label} path={item.path} isQuick/>)}
+
         <div style={{height:1,background:G.border,margin:"12px 20px",flexShrink:0}}/>
+
+        {/* ── UPDATED Support — now includes Welcome Tour button ── */}
         <div style={{padding:"0 20px 8px",fontSize:16,color:G.textDim,letterSpacing:"0.28em",textTransform:"uppercase",fontFamily:"'Jost',sans-serif",fontWeight:300}}>Support</div>
-        <SidebarBtn label="Help" path="/help" isQuick/>
+        {sidebarSupport.map(item=><SidebarBtn key={item.label} label={item.label} path={item.path} isQuick/>)}
+        <WelcomeTourBtn />
       </div>
 
       {/* ── MAIN LAYOUT ── */}

@@ -5,6 +5,7 @@ import {
   PieChart, Pie, Cell, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
+import WelcomeTour, { useTour } from "../Components/WelcomeTour";
 
 const G = {
   gold:       "#c9a84c",
@@ -125,6 +126,8 @@ const getStatusColors = status => {
 
 const CollisionsPage = () => {
   const navigate = useNavigate();
+  const { showTour, setShowTour, resetTour } = useTour();
+
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [collisionData, setCollisionData] = useState([]);
   const [riskFilter,    setRiskFilter]    = useState("ALL");
@@ -194,49 +197,98 @@ const CollisionsPage = () => {
   const maxPc          = collisionData.length > 0 ? Math.max(...collisionData.map(d => d.collision_probability || 0)).toExponential(2) : "N/A";
   const formatTime     = d => d.toISOString().replace("T"," ").slice(0,19) + " UTC";
 
+  /* ── NAV TABS — matches TrackingDashboard exactly ── */
   const navTabs = [
-    { name:"Dashboard",  path:"/tracking"   },
-    { name:"Objects",    path:"/objects"    },
-    { name:"Collisions", path:"/collisions" },
-    { name:"Maneuvers",  path:"/maneuvers"  },
-    { name:"Analytics",  path:"/analytics"  },
+    { name:"Dashboard",  path:"/tracking",   active:false },
+    { name:"Objects",    path:"/objects",    active:false },
+    { name:"Collisions", path:"/collisions", active:true  },
+    { name:"Maneuvers",  path:"/maneuvers",  active:false },
+    { name:"Analytics",  path:"/analytics",  active:false },
   ];
 
-  const sidebarMain    = [{ label:"Analytics", path:"/analytics" }, { label:"Detection", path:"/detection" }, { label:"Prediction", path:"/prediction" }, { label:"Comparison", path:"/comparison" }, { label:"Reports", path:"/reports" }];
-  const sidebarQuick   = [{ label:"Dashboard", path:"/tracking" }, { label:"Objects", path:"/objects" }, { label:"Maneuvers", path:"/maneuvers" }];
-  const sidebarSupport = [{ label:"Help", path:"/help" }];
-  const currentPath    = window.location.pathname;
+  /* ── SIDEBAR DATA — matches TrackingDashboard ── */
+  const sidebarAnalysis = [
+    { label:"Analytics",  path:"/analytics"  },
+    { label:"Detection",  path:"/detection"  },
+    { label:"Prediction", path:"/prediction" },
+    { label:"Comparison", path:"/comparison" },
+    { label:"Reports",    path:"/reports"    },
+  ];
 
-  const SidebarBtn = ({ label, path, isQuick=false, isSupport=false }) => {
-    const isActive = currentPath === path;
+  const sidebarQuick = [
+    { label:"Homepage",   path:"/"           },
+    { label:"Awareness",  path:"/awareness"  },
+    { label:"Dashboard",  path:"/tracking"   },
+  ];
+
+  const sidebarSupport = [
+    { label:"Help", path:"/help" },
+  ];
+
+  const currentPath = window.location.pathname;
+
+  /* ── SIDEBAR BTN — identical to TrackingDashboard ── */
+  const SidebarBtn = ({ label, path, isQuick=false }) => {
+    const active = currentPath === path;
     return (
-      <button onClick={() => { navigate(path); setSidebarOpen(false); }} style={{
-        display:"flex", alignItems:"center", gap:10,
-        padding: isQuick||isSupport ? "10px 20px" : "12px 20px",
-        background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
-        border:"none",
-        borderLeft: isActive ? `1px solid ${G.goldBright}` : "1px solid transparent",
-        color: isActive ? G.goldBright : "#fff",
-        fontSize:12, fontWeight: isActive ? 500 : 400,
-        letterSpacing:"0.16em", textTransform:"uppercase",
-        cursor:"pointer", fontFamily:"'Jost',sans-serif",
-        textAlign:"left", width:"100%", transition:"all 0.2s",
-      }}
-      onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
-      onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
-        {(isQuick||isSupport) && <span style={{ color:G.textDim }}>→</span>}
+      <button
+        onClick={() => { navigate(path); setSidebarOpen(false); }}
+        style={{
+          display:"flex", alignItems:"center", gap:10,
+          padding: isQuick ? "10px 20px" : "12px 20px",
+          background: active ? "rgba(255,255,255,0.03)" : "transparent",
+          border:"none",
+          borderLeft: active ? `1px solid ${G.goldBright}` : "1px solid transparent",
+          color: active ? G.goldBright : "#fff",
+          fontSize:12, fontWeight: active ? 500 : 400,
+          letterSpacing:"0.16em", textTransform:"uppercase",
+          cursor:"pointer", fontFamily:"'Jost',sans-serif",
+          textAlign:"left", width:"100%", transition:"all 0.2s",
+        }}
+        onMouseEnter={e => { if (!active) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
+        onMouseLeave={e => { if (!active) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
+        {isQuick && <span style={{ color:G.textDim }}>→</span>}
         {label}
       </button>
     );
   };
 
+  /* ── WELCOME TOUR BTN — identical to TrackingDashboard ── */
+  const WelcomeTourBtn = () => (
+    <button
+      onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
+      style={{
+        display:"flex", alignItems:"center", gap:10,
+        padding:"10px 20px",
+        background:"transparent", border:"none",
+        borderLeft:"1px solid transparent",
+        color:"#fff", fontSize:12, fontWeight:400,
+        letterSpacing:"0.16em", textTransform:"uppercase",
+        cursor:"pointer", fontFamily:"'Jost',sans-serif",
+        textAlign:"left", width:"100%", transition:"all 0.2s",
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.background="rgba(255,255,255,0.03)";
+        e.currentTarget.style.borderLeftColor=G.goldBorder;
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.background="transparent";
+        e.currentTarget.style.borderLeftColor="transparent";
+      }}>
+      <span style={{ color:G.textDim }}>→</span> Welcome Tour
+    </button>
+  );
+
   return (
-    <div style={{ backgroundColor:"#000", minHeight:"100vh", color:"#fff", fontFamily:"'Jost',sans-serif" }}>
+    /* ── FIX: use min-height + overflow-x:hidden so nothing gets cut off ── */
+    <div style={{ backgroundColor:"#000", minHeight:"100vh", width:"100%", overflowX:"hidden", color:"#fff", fontFamily:"'Jost',sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
         * { box-sizing:border-box; }
-        @keyframes blink { 0%,100%{opacity:1;}50%{opacity:0.2;} }
-        @keyframes pulseRed { 0%,100%{box-shadow:0 0 8px rgba(239,68,68,0.4);}50%{box-shadow:0 0 22px rgba(239,68,68,0.8);} }
+        @keyframes blink        { 0%,100%{opacity:1;}50%{opacity:0.2;} }
+        @keyframes pulseRed     { 0%,100%{box-shadow:0 0 8px rgba(239,68,68,0.4);}50%{box-shadow:0 0 22px rgba(239,68,68,0.8);} }
+        @keyframes fadeInDown   { from{opacity:0;transform:translateY(-12px);}to{opacity:1;transform:translateY(0);} }
+        @keyframes slideInRight { from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);} }
         ::-webkit-scrollbar { width:3px; height:3px; }
         ::-webkit-scrollbar-track { background:#000; }
         ::-webkit-scrollbar-thumb { background:rgba(201,168,76,0.22); border-radius:2px; }
@@ -245,32 +297,64 @@ const CollisionsPage = () => {
         .high-row { border-left:2px solid rgba(239,68,68,0.5) !important; }
         .high-row:hover { background:rgba(239,68,68,0.05) !important; }
         select option { background:#0a0804; color:#fff; }
+        @media(max-width:768px){
+          .nav-tabs-row { gap:16px !important; }
+          .page-body    { padding:20px 16px !important; }
+          .page-header  { padding:36px 16px 24px !important; }
+          .edu-bar      { padding:12px 16px !important; gap:24px !important; }
+          .sim-bar      { padding:10px 16px !important; }
+          .stat-grid    { grid-template-columns:1fr 1fr !important; }
+          .charts-grid  { grid-template-columns:1fr !important; }
+        }
       `}</style>
 
-      {/* ── NAVBAR ── */}
-      <nav style={{ position:"sticky", top:0, zIndex:50, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 46px", height:82, background:"rgba(0,0,0,0.85)", backdropFilter:"blur(18px)", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
-        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:G.textMid, fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
+      {/* ════════════════════════════════════
+          NAVBAR — matches TrackingDashboard
+      ════════════════════════════════════ */}
+      <nav style={{
+        position:"sticky", top:0, zIndex:50,
+        background:"rgba(0,0,0,0.85)", backdropFilter:"blur(18px)",
+        borderBottom:"1px solid rgba(255,255,255,0.05)",
+        animation:"fadeInDown 0.5s ease",
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        padding:"0 46px", height:82,
+      }}>
+        {/* Logo */}
+        <div
+          onClick={() => navigate("/")}
+          style={{ cursor:"pointer", color:G.textMid, fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
           onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
           onMouseLeave={e => e.currentTarget.style.opacity="1"}>
           Space Debris Tracker
         </div>
-        <div style={{ display:"flex", alignItems:"center", gap:42 }}>
-          {navTabs.map(tab => {
-            const active = tab.name === "Collisions";
-            return (
-              <button key={tab.name} onClick={() => navigate(tab.path)} style={{
-                background:"none", border:"none", cursor:"pointer", padding:0, paddingBottom:8, color:"#fff",
-                borderBottom: active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
-                fontSize:12, fontWeight: active ? 500 : 400, letterSpacing:"0.16em", textTransform:"uppercase",
-                fontFamily:"'Jost',sans-serif", transition:"all 0.25s", opacity: active ? 1 : 0.72,
+
+        {/* Tabs + hamburger */}
+        <div className="nav-tabs-row" style={{ display:"flex", alignItems:"center", gap:42, animation:"slideInRight 0.5s ease" }}>
+          {navTabs.map(tab => (
+            <button
+              key={tab.name}
+              onClick={() => navigate(tab.path)}
+              style={{
+                background:"none", border:"none", cursor:"pointer",
+                padding:0, paddingBottom:8, color:"#fff",
+                borderBottom: tab.active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+                fontSize:12, fontWeight: tab.active ? 500 : 400,
+                letterSpacing:"0.16em", textTransform:"uppercase",
+                fontFamily:"'Jost',sans-serif", transition:"all 0.25s",
+                opacity: tab.active ? 1 : 0.72,
+                position:"relative",
               }}
               onMouseEnter={e => e.currentTarget.style.opacity="1"}
-              onMouseLeave={e => e.currentTarget.style.opacity = active ? "1" : "0.72"}>
-                {tab.name}
-              </button>
-            );
-          })}
-          <button onClick={() => setSidebarOpen(o => !o)} aria-label="Open menu" style={{ background:"none", border:"none", cursor:"pointer", display:"flex", flexDirection:"column", gap:5, padding:"6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition:"opacity 0.2s" }}
+              onMouseLeave={e => e.currentTarget.style.opacity = tab.active ? "1" : "0.72"}>
+              {tab.name}
+            </button>
+          ))}
+
+          {/* Hamburger — identical to TrackingDashboard */}
+          <button
+            onClick={() => setSidebarOpen(o => !o)}
+            aria-label="Open menu"
+            style={{ background:"none", border:"none", cursor:"pointer", display:"flex", flexDirection:"column", gap:5, padding:"6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition:"opacity 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.opacity="1"}
             onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}>
             <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s,opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
@@ -280,28 +364,52 @@ const CollisionsPage = () => {
         </div>
       </nav>
 
-      {/* Backdrop */}
-      <div onClick={() => setSidebarOpen(false)} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s" }} />
+      {/* ════════════════════════════════════
+          RIGHT SLIDE-IN SIDEBAR — matches TrackingDashboard
+      ════════════════════════════════════ */}
+      <div
+        onClick={() => setSidebarOpen(false)}
+        style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s" }} />
 
-      {/* Sidebar */}
-      <div style={{ position:"fixed", top:0, right:0, width:300, height:"100vh", backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`, zIndex:49, transform: sidebarOpen ? "translateX(0)" : "translateX(100%)", transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)", display:"flex", flexDirection:"column", overflowY:"auto" }}>
-        <div style={{ padding:"96px 20px 16px", display:"flex", justifyContent:"flex-end", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
-          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s" }}
+      <div style={{
+        position:"fixed", top:0, right:0, width:300, height:"100vh",
+        backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`,
+        zIndex:49,
+        transform: sidebarOpen ? "translateX(0)" : "translateX(100%)",
+        transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",
+        display:"flex", flexDirection:"column", overflowY:"auto",
+      }}>
+        {/* Close button row */}
+        <div style={{ padding:"60px 20px 10px", display:"flex", justifyContent:"flex-end", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
             onMouseLeave={e => e.currentTarget.style.color=G.textDim}>✕</button>
         </div>
+
+        {/* Analysis Tools */}
         <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
-        {sidebarMain.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} />)}
+        {sidebarAnalysis.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
+        {/* Quick Access — includes Homepage, Awareness, Dashboard, Objects, Maneuvers */}
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
         {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+
         <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
+        {/* Support — includes Help + Welcome Tour */}
         <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
-        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
+        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+        <WelcomeTourBtn />
       </div>
 
-      {/* ── PAGE HEADER ── */}
-      <div style={{ padding:"52px 40px 32px", borderBottom:`1px solid ${G.border}`, position:"relative", overflow:"hidden" }}>
+      {/* ════════════════════════════════════
+          PAGE HEADER
+      ════════════════════════════════════ */}
+      <div className="page-header" style={{ padding:"52px 40px 32px", borderBottom:`1px solid ${G.border}`, position:"relative", overflow:"hidden" }}>
         <div style={{ position:"absolute", inset:0, backgroundImage:`linear-gradient(rgba(239,68,68,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(239,68,68,0.015) 1px, transparent 1px)`, backgroundSize:"60px 60px", pointerEvents:"none" }} />
         <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
           Collision Monitoring
@@ -316,12 +424,12 @@ const CollisionsPage = () => {
       </div>
 
       {/* ── WHAT IS A CONJUNCTION — educational banner ── */}
-      <div style={{ backgroundColor:"rgba(201,168,76,0.03)", borderBottom:`1px solid ${G.goldBorder}`, padding:"14px 40px", display:"flex", flexWrap:"wrap", gap:180, alignItems:"flex-start" }}>
+      <div className="edu-bar" style={{ backgroundColor:"rgba(201,168,76,0.03)", borderBottom:`1px solid ${G.goldBorder}`, padding:"14px 40px", display:"flex", flexWrap:"wrap", gap:48, alignItems:"flex-start" }}>
         {[
-          { term:"Conjunction", def:"When two space objects pass within a defined proximity — triggering collision risk assessment." },
-          { term:"Miss Distance", def:"The predicted closest approach distance between two objects at TCA." },
-          { term:"Pc (Collision Probability)", def:"Statistical probability that two objects will collide, considering positional uncertainty." },
-          { term:"TCA", def:"Time of Closest Approach — the exact predicted moment objects pass nearest each other." },
+          { term:"Conjunction",              def:"When two space objects pass within a defined proximity — triggering collision risk assessment." },
+          { term:"Miss Distance",            def:"The predicted closest approach distance between two objects at TCA." },
+          { term:"Pc (Collision Probability)",def:"Statistical probability that two objects will collide, considering positional uncertainty." },
+          { term:"TCA",                      def:"Time of Closest Approach — the exact predicted moment objects pass nearest each other." },
         ].map(item => (
           <div key={item.term} style={{ display:"flex", gap:8, maxWidth:220 }}>
             <div>
@@ -333,7 +441,7 @@ const CollisionsPage = () => {
       </div>
 
       {/* ── SIMULATION TIME BAR ── */}
-      <div style={{ backgroundColor:"rgba(0,0,0,0.92)", borderBottom:`1px solid ${G.goldBorder}`, padding:"11px 40px", display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:12 }}>
+      <div className="sim-bar" style={{ backgroundColor:"rgba(0,0,0,0.92)", borderBottom:`1px solid ${G.goldBorder}`, padding:"11px 40px", display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:12 }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <span style={{ color:G.text, fontSize:13, textTransform:"uppercase", letterSpacing:"0.12em", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Simulation Time</span>
           <span style={{ color:G.text, fontFamily:"monospace", fontSize:12 }}>{formatTime(simTime)}</span>
@@ -359,11 +467,13 @@ const CollisionsPage = () => {
         </span>
       </div>
 
-      {/* ── BODY ── */}
-      <div style={{ padding:"28px 40px", display:"flex", flexDirection:"column", gap:20 }}>
+      {/* ════════════════════════════════════
+          BODY
+      ════════════════════════════════════ */}
+      <div className="page-body" style={{ padding:"28px 40px", display:"flex", flexDirection:"column", gap:20 }}>
 
         {/* ── STAT CARDS ── */}
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14 }}>
+        <div className="stat-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14 }}>
           {[
             { label:"Active Warnings",    value: riskCounts.HIGH + riskCounts.MEDIUM, color:"#ef4444",    glow:true,  tip:"Objects currently requiring monitoring or avoidance action." },
             { label:"Events This Week",   value: collisionData.length,                color:G.goldBright, glow:false, tip:"Total conjunction events detected in the current 7-day window." },
@@ -381,10 +491,10 @@ const CollisionsPage = () => {
           ))}
         </div>
 
-        {/* ── HIGH RISK ALERT BANNER (only if HIGH events exist) ── */}
+        {/* ── HIGH RISK ALERT BANNER ── */}
         {riskCounts.HIGH > 0 && (
           <div style={{
-            backgroundColor:"rgba(239,68,68,0.07)", border:"1px solid rgba(134, 45, 45, 0.35)",
+            backgroundColor:"rgba(239,68,68,0.07)", border:"1px solid rgba(134,45,45,0.35)",
             borderRadius:4, padding:"14px 20px",
             display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:12,
             animation:"pulseRed 2.5s ease infinite",
@@ -402,7 +512,7 @@ const CollisionsPage = () => {
         )}
 
         {/* ── CHARTS ── */}
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
+        <div className="charts-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
 
           {/* Pie */}
           <Card style={{ padding:"26px 28px" }}>
@@ -494,15 +604,15 @@ const CollisionsPage = () => {
               <thead>
                 <tr>
                   {[
-                    { h:"ID",            tip:null },
-                    { h:"Primary Object",tip:"The main satellite or tracked object in the conjunction." },
-                    { h:"Secondary",     tip:"The second object — often debris — involved in the conjunction." },
-                    { h:"TCA",           tip:"Time of Closest Approach — when the two objects are nearest." },
-                    { h:"Miss Distance", tip:"Predicted separation distance at TCA. Lower = higher concern." },
-                    { h:"Pc",            tip:"Collision Probability — statistical likelihood of an actual collision." },
-                    { h:"Risk",          tip:"Risk level based on Pc threshold: HIGH ≥15%, MEDIUM 5–15%, LOW <5%." },
-                    { h:"Status",        tip:"Current operational status of this conjunction event." },
-                    { h:"",              tip:null },
+                    { h:"ID",             tip:null },
+                    { h:"Primary Object", tip:"The main satellite or tracked object in the conjunction." },
+                    { h:"Secondary",      tip:"The second object — often debris — involved in the conjunction." },
+                    { h:"TCA",            tip:"Time of Closest Approach — when the two objects are nearest." },
+                    { h:"Miss Distance",  tip:"Predicted separation distance at TCA. Lower = higher concern." },
+                    { h:"Pc",             tip:"Collision Probability — statistical likelihood of an actual collision." },
+                    { h:"Risk",           tip:"Risk level based on Pc threshold: HIGH ≥15%, MEDIUM 5–15%, LOW <5%." },
+                    { h:"Status",         tip:"Current operational status of this conjunction event." },
+                    { h:"",               tip:null },
                   ].map(({ h, tip }) => (
                     <th key={h} style={{ textAlign:"left", padding:"11px 14px", fontSize:11, color:G.textMid, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300, whiteSpace:"nowrap", borderBottom:`1px solid ${G.goldBorder}` }}>
                       {tip ? <InfoTip tip={tip}>{h}</InfoTip> : h}
@@ -562,11 +672,16 @@ const CollisionsPage = () => {
 
       </div>
 
-      {/* ── DETAILS MODAL ── */}
+      {/* ════════════════════════════════════
+          DETAILS MODAL
+      ════════════════════════════════════ */}
       {selectedAlert && (
-        <div style={{ position:"fixed", inset:0, zIndex:60, display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(0,0,0,0.88)", backdropFilter:"blur(8px)" }}
+        <div
+          style={{ position:"fixed", inset:0, zIndex:60, display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(0,0,0,0.88)", backdropFilter:"blur(8px)" }}
           onClick={() => setSelectedAlert(null)}>
-          <div onClick={e => e.stopPropagation()} style={{ backgroundColor:"#050402", border:`1px solid ${G.goldBorder}`, boxShadow:`0 0 60px ${G.goldGlow}, 0 0 120px rgba(201,168,76,0.06)`, padding:28, width:"100%", maxWidth:480, margin:"0 16px", maxHeight:"90vh", overflowY:"auto" }}>
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{ backgroundColor:"#050402", border:`1px solid ${G.goldBorder}`, boxShadow:`0 0 60px ${G.goldGlow}, 0 0 120px rgba(201,168,76,0.06)`, padding:28, width:"100%", maxWidth:480, margin:"0 16px", maxHeight:"90vh", overflowY:"auto" }}>
             <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", marginBottom:22, paddingBottom:18, borderBottom:`1px solid ${G.goldBorder}` }}>
               <div>
                 <div style={{ fontFamily:"'Cormorant Garamond',serif", color:G.goldBright, fontSize:24, fontWeight:300, marginBottom:4 }}>{selectedAlert.id}</div>
@@ -587,7 +702,6 @@ const CollisionsPage = () => {
               );
             })()}
 
-            {/* Educational note in modal */}
             <div style={{ backgroundColor:"rgba(201,168,76,0.03)", border:`1px solid ${G.goldBorder}`, padding:"10px 14px", marginBottom:20, fontSize:11, color:G.textDim, fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>
               {selectedAlert.risk === "HIGH"
                 ? "This event has a HIGH collision probability. Immediate assessment and potential collision avoidance manoeuvre planning is recommended."
@@ -624,6 +738,9 @@ const CollisionsPage = () => {
           </div>
         </div>
       )}
+
+      {/* Welcome Tour overlay */}
+      {showTour && <WelcomeTour onClose={() => setShowTour(false)} />}
     </div>
   );
 };

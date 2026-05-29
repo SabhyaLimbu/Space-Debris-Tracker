@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaRocket, FaPlay, FaExclamationTriangle, FaCheckCircle } from "react-icons/fa";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
+import WelcomeTour, { useTour } from "../Components/WelcomeTour";
 
 /* ── THEME (same as CollisionsPage) ── */
 const G = {
@@ -39,6 +40,8 @@ const GlowBtn = ({ children, onClick, primary = false, style = {} }) => (
 
 const ManeuversPage = () => {
   const navigate = useNavigate();
+  const { showTour, setShowTour, resetTour } = useTour();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collisions, setCollisions] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -184,15 +187,17 @@ const ManeuversPage = () => {
     : selectedEvent.collision_probability > 0.0001 ? "MEDIUM" : "LOW"
     : "LOW";
 
+  /* ── NAV TABS — matches TrackingDashboard exactly ── */
   const navTabs = [
-    { name: "Dashboard",  path: "/tracking"   },
-    { name: "Objects",    path: "/objects"    },
-    { name: "Collisions", path: "/collisions" },
-    { name: "Maneuvers",  path: "/maneuvers"  },
-    { name: "Analytics",  path: "/analytics"  },
+    { name: "Dashboard",  path: "/tracking",   active: false },
+    { name: "Objects",    path: "/objects",    active: false },
+    { name: "Collisions", path: "/collisions", active: false },
+    { name: "Maneuvers",  path: "/maneuvers",  active: true  },
+    { name: "Analytics",  path: "/analytics",  active: false },
   ];
 
-  const sidebarMain = [
+  /* ── SIDEBAR DATA — matches TrackingDashboard ── */
+  const sidebarAnalysis = [
     { label: "Analytics",  path: "/analytics"  },
     { label: "Detection",  path: "/detection"  },
     { label: "Prediction", path: "/prediction" },
@@ -201,9 +206,9 @@ const ManeuversPage = () => {
   ];
 
   const sidebarQuick = [
-    { label: "Dashboard", path: "/tracking"   },
-    { label: "Objects",   path: "/objects"    },
-    { label: "Collisions",path: "/collisions" },
+    { label: "Homepage",   path: "/"           },
+    { label: "Awareness",  path: "/awareness"  },
+    { label: "Dashboard",  path: "/tracking"   },
   ];
 
   const sidebarSupport = [
@@ -212,45 +217,51 @@ const ManeuversPage = () => {
 
   const currentPath = window.location.pathname;
 
-  const SidebarBtn = ({ label, path, isQuick = false, isSupport = false }) => {
-    const isActive = currentPath === path;
+  /* ── SIDEBAR BTN — identical to TrackingDashboard ── */
+  const SidebarBtn = ({ label, path, isQuick = false }) => {
+    const active = currentPath === path;
     return (
       <button
         onClick={() => { navigate(path); setSidebarOpen(false); }}
         style={{
           display: "flex", alignItems: "center", gap: 10,
-          padding: isQuick || isSupport ? "10px 20px" : "12px 20px",
-          background: isActive ? "rgba(255,255,255,0.03)" : "transparent",
+          padding: isQuick ? "10px 20px" : "12px 20px",
+          background: active ? "rgba(255,255,255,0.03)" : "transparent",
           border: "none",
-          borderLeft: isActive ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
-          color: "#fff",
-          fontSize: 12,
-          fontWeight: isActive ? 500 : 400,
-          letterSpacing: "0.16em",
-          textTransform: "uppercase",
+          borderLeft: active ? `1px solid ${G.goldBright}` : "1px solid transparent",
+          color: active ? G.goldBright : "#fff",
+          fontSize: 12, fontWeight: active ? 500 : 400,
+          letterSpacing: "0.16em", textTransform: "uppercase",
           cursor: "pointer", fontFamily: "'Jost',sans-serif",
           textAlign: "left", width: "100%", transition: "all 0.2s",
         }}
-        onMouseEnter={e => {
-          if (!isActive) {
-            e.currentTarget.style.background = "rgba(255,255,255,0.03)";
-            e.currentTarget.style.borderLeftColor = G.goldBorder;
-          }
-        }}
-        onMouseLeave={e => {
-          if (!isActive) {
-            e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.borderLeftColor = "transparent";
-          }
-        }}
-      >
-        {(isQuick || isSupport) && (
-          <span style={{ color: G.textDim }}>&#x2192;</span>
-        )}
+        onMouseEnter={e => { if (!active) { e.currentTarget.style.background = "rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor = G.goldBorder; }}}
+        onMouseLeave={e => { if (!active) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderLeftColor = "transparent"; }}}>
+        {isQuick && <span style={{ color: G.textDim }}>→</span>}
         {label}
       </button>
     );
   };
+
+  /* ── WELCOME TOUR BTN — identical to TrackingDashboard ── */
+  const WelcomeTourBtn = () => (
+    <button
+      onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
+      style={{
+        display: "flex", alignItems: "center", gap: 10,
+        padding: "10px 20px",
+        background: "transparent", border: "none",
+        borderLeft: "1px solid transparent",
+        color: "#fff", fontSize: 12, fontWeight: 400,
+        letterSpacing: "0.16em", textTransform: "uppercase",
+        cursor: "pointer", fontFamily: "'Jost',sans-serif",
+        textAlign: "left", width: "100%", transition: "all 0.2s",
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor = G.goldBorder; }}
+      onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderLeftColor = "transparent"; }}>
+      <span style={{ color: G.textDim }}>→</span> Welcome Tour
+    </button>
+  );
 
   const card = {
     backgroundColor: G.surface,
@@ -272,10 +283,15 @@ const ManeuversPage = () => {
   };
 
   return (
-    <div style={{ backgroundColor: "#000", minHeight: "100vh", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
+    /* ── FIX: overflow-x hidden so nothing gets cut off ── */
+    <div style={{ backgroundColor: "#000", minHeight: "100vh", width: "100%", overflowX: "hidden", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
         * { box-sizing: border-box; }
+        @keyframes spin    { to { transform: rotate(360deg); } }
+        @keyframes pulse   { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+        @keyframes fadeInDown   { from{opacity:0;transform:translateY(-12px);}to{opacity:1;transform:translateY(0);} }
+        @keyframes slideInRight { from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);} }
         ::-webkit-scrollbar { width: 3px; height: 3px; }
         ::-webkit-scrollbar-track { background: #000; }
         ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.22); border-radius: 2px; }
@@ -283,124 +299,122 @@ const ManeuversPage = () => {
         input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: ${G.goldBright}; cursor: pointer; border: 1px solid rgba(201,168,76,0.5); box-shadow: 0 0 8px ${G.goldGlow}; }
         select { -webkit-appearance: none; appearance: none; }
         select option { background: #0a0804; color: #fff; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+        @media (max-width: 900px) {
+          .sim-grid     { grid-template-columns: 1fr !important; }
+          .results-grid { grid-template-columns: 1fr !important; }
+          .stats-grid   { grid-template-columns: 1fr 1fr !important; }
+          .cam-info-grid{ grid-template-columns: 1fr 1fr !important; }
+          .nav-tabs-row { gap: 16px !important; }
+          .page-header  { padding: 36px 16px 24px !important; }
+          .page-body    { padding: 20px 16px !important; }
+        }
+        @media (max-width: 560px) {
+          .stats-grid   { grid-template-columns: 1fr !important; }
+          .cam-info-grid{ grid-template-columns: 1fr !important; }
+          .before-after-grid { grid-template-columns: 1fr !important; }
+        }
       `}</style>
 
-      {/* ── NAVBAR (identical to CollisionsPage) ── */}
+      {/* ════════════════════════════════════
+          NAVBAR — matches TrackingDashboard
+      ════════════════════════════════════ */}
       <nav style={{
         position: "sticky", top: 0, zIndex: 50,
         display: "flex", alignItems: "center", justifyContent: "space-between",
         padding: "0 46px", height: 82,
-        background: "rgba(0,0,0,0.78)", backdropFilter: "blur(18px)",
+        background: "rgba(0,0,0,0.85)", backdropFilter: "blur(18px)",
         borderBottom: "1px solid rgba(255,255,255,0.05)",
+        animation: "fadeInDown 0.5s ease",
       }}>
+        {/* Logo */}
         <div
           onClick={() => navigate("/")}
-          style={{ cursor: "pointer", color:G.textMid, fontSize: 14, fontWeight: 500, letterSpacing: "0.18em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", transition: "opacity 0.25s ease" }}
+          style={{ cursor: "pointer", color: G.textMid, fontSize: 14, fontWeight: 500, letterSpacing: "0.18em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", transition: "opacity 0.25s" }}
           onMouseEnter={e => e.currentTarget.style.opacity = "0.7"}
-          onMouseLeave={e => e.currentTarget.style.opacity = "1"}
-        >
+          onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
           Space Debris Tracker
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 42 }}>
-          {navTabs.map(tab => {
-            const active = tab.name === "Maneuvers";
-            return (
-              <button
-                key={tab.name}
-                onClick={() => navigate(tab.path)}
-                style={{
-                  background: "none", border: "none", cursor: "pointer", padding: 0,
-                  paddingBottom: 8, color: "#fff",
-                  borderBottom: active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
-                  fontSize: 12, fontWeight: active ? 500 : 400,
-                  letterSpacing: "0.16em", textTransform: "uppercase",
-                  fontFamily: "'Jost',sans-serif", transition: "all 0.25s ease",
-                  opacity: active ? 1 : 0.72,
-                }}
-                onMouseEnter={e => e.currentTarget.style.opacity = "1"}
-                onMouseLeave={e => e.currentTarget.style.opacity = active ? "1" : "0.72"}
-              >
-                {tab.name}
-              </button>
-            );
-          })}
+        {/* Tabs + hamburger */}
+        <div className="nav-tabs-row" style={{ display: "flex", alignItems: "center", gap: 42, animation: "slideInRight 0.5s ease" }}>
+          {navTabs.map(tab => (
+            <button
+              key={tab.name}
+              onClick={() => navigate(tab.path)}
+              style={{
+                background: "none", border: "none", cursor: "pointer",
+                padding: 0, paddingBottom: 8, color: "#fff",
+                borderBottom: tab.active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+                fontSize: 12, fontWeight: tab.active ? 500 : 400,
+                letterSpacing: "0.16em", textTransform: "uppercase",
+                fontFamily: "'Jost',sans-serif", transition: "all 0.25s",
+                opacity: tab.active ? 1 : 0.72,
+                position: "relative",
+              }}
+              onMouseEnter={e => e.currentTarget.style.opacity = "1"}
+              onMouseLeave={e => e.currentTarget.style.opacity = tab.active ? "1" : "0.72"}>
+              {tab.name}
+            </button>
+          ))}
 
-          {/* Hamburger */}
+          {/* Hamburger — identical to TrackingDashboard */}
           <button
             onClick={() => setSidebarOpen(o => !o)}
             aria-label="Open menu"
-            style={{
-              background: "none", border: "none", cursor: "pointer",
-              display: "flex", flexDirection: "column", gap: 5,
-              padding: "6px 4px", opacity: sidebarOpen ? 1 : 0.72,
-              transition: "opacity 0.2s",
-            }}
+            style={{ background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", gap: 5, padding: "6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition: "opacity 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.opacity = "1"}
-            onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}
-          >
-            <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
+            onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}>
+            <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "transform 0.25s,opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }} />
             <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "opacity 0.25s", opacity: sidebarOpen ? 0 : 1 }} />
-            <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "transform 0.25s, opacity 0.25s", transform: sidebarOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
+            <span style={{ display: "block", width: 20, height: 1, background: "#fff", transition: "transform 0.25s,opacity 0.25s", transform: sidebarOpen ? "translateY(-6px) rotate(-45deg)" : "none" }} />
           </button>
         </div>
       </nav>
 
-      {/* ── SIDEBAR BACKDROP ── */}
+      {/* ════════════════════════════════════
+          RIGHT SLIDE-IN SIDEBAR — matches TrackingDashboard
+      ════════════════════════════════════ */}
       <div
         onClick={() => setSidebarOpen(false)}
-        style={{
-          position: "fixed", inset: 0,
-          background: "rgba(0,0,0,0.6)",
-          zIndex: 48,
-          opacity: sidebarOpen ? 1 : 0,
-          pointerEvents: sidebarOpen ? "auto" : "none",
-          transition: "opacity 0.28s ease",
-        }}
-      />
+        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition: "opacity 0.28s" }} />
 
-      {/* ── SLIDE-IN SIDEBAR ── */}
       <div style={{
-        position: "fixed", top: 0, right: 0,
-        width: 300, height: "100vh",
-        backgroundColor: "#050402",
-        borderLeft: `1px solid ${G.goldBorder}`,
+        position: "fixed", top: 0, right: 0, width: 300, height: "100vh",
+        backgroundColor: "#050402", borderLeft: `1px solid ${G.goldBorder}`,
         zIndex: 49,
         transform: sidebarOpen ? "translateX(0)" : "translateX(100%)",
         transition: "transform 0.28s cubic-bezier(0.4,0,0.2,1)",
-        display: "flex", flexDirection: "column",
-        overflowY: "auto",
+        display: "flex", flexDirection: "column", overflowY: "auto",
       }}>
-        <div style={{
-          padding: "96px 20px 16px",
-          display: "flex", justifyContent: "space-between", alignItems: "center",
-          borderBottom: `1px solid ${G.border}`,
-          flexShrink: 0,
-        }}>
+        {/* Close button row */}
+        <div style={{ padding: "60px 20px 10px", display: "flex", justifyContent: "flex-end", borderBottom: `1px solid ${G.border}`, flexShrink: 0 }}>
           <button
             onClick={() => setSidebarOpen(false)}
-            style={{ background: "none", border: "none", color: G.textDim, fontSize: 16, cursor: "pointer", transition: "color 0.2s", fontFamily: "'Jost',sans-serif" }}
+            style={{ background: "none", border: "none", color: G.textDim, fontSize: 16, cursor: "pointer", transition: "color 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.color = G.goldBright}
-            onMouseLeave={e => e.currentTarget.style.color = G.textDim}
-          >&#x2715;</button>
+            onMouseLeave={e => e.currentTarget.style.color = G.textDim}>✕</button>
         </div>
 
+        {/* Analysis Tools */}
         <div style={{ padding: "20px 20px 8px", fontSize: 16, color: G.textDim, letterSpacing: "0.28em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>Analysis Tools</div>
-        {sidebarMain.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} />)}
+        {sidebarAnalysis.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} />)}
 
         <div style={{ height: 1, background: G.border, margin: "12px 20px", flexShrink: 0 }} />
+
+        {/* Quick Access */}
         <div style={{ padding: "0 20px 8px", fontSize: 16, color: G.textDim, letterSpacing: "0.28em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>Quick Access</div>
         {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
 
         <div style={{ height: 1, background: G.border, margin: "12px 20px", flexShrink: 0 }} />
+
+        {/* Support — Help + Welcome Tour */}
         <div style={{ padding: "0 20px 8px", fontSize: 16, color: G.textDim, letterSpacing: "0.28em", textTransform: "uppercase", fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>Support</div>
-        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isSupport />)}
+        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+        <WelcomeTourBtn />
       </div>
 
       {/* ── PAGE HEADER ── */}
-      <div style={{ padding: "52px 40px 32px", borderBottom: `1px solid ${G.border}` }}>
+      <div className="page-header" style={{ padding: "52px 40px 32px", borderBottom: `1px solid ${G.border}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
           <span style={{ color: G.text, fontSize: 12, letterSpacing: "0.32em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>
             Orbital Operations
@@ -416,10 +430,10 @@ const ManeuversPage = () => {
       </div>
 
       {/* ── CONTENT ── */}
-      <div style={{ padding: "32px 40px", display: "flex", flexDirection: "column", gap: 24 }}>
+      <div className="page-body" style={{ padding: "32px 40px", display: "flex", flexDirection: "column", gap: 24 }}>
 
         {/* Stats */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+        <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
           {[
             { label: "Events Loaded",   value: collisions.length },
             { label: "Simulations Run", value: simulated ? 1 : 0 },
@@ -434,7 +448,7 @@ const ManeuversPage = () => {
         </div>
 
         {/* Sim Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+        <div className="sim-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
 
           {/* Controls */}
           <div style={{ ...card, padding: "28px 32px", display: "flex", flexDirection: "column", gap: 24 }}>
@@ -447,7 +461,7 @@ const ManeuversPage = () => {
               </h2>
             </div>
 
-            {/* Event selector — gold themed */}
+            {/* Event selector */}
             <div>
               <label style={{ display: "block", fontSize: 9, color: G.textMid, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 10 }}>
                 Select Conjunction Event
@@ -462,7 +476,7 @@ const ManeuversPage = () => {
                     border: `1px solid ${G.goldBorder}`,
                     boxShadow: `0 0 12px ${G.goldGlow}`,
                     borderRadius: 2, padding: "10px 14px",
-                    color:G.text,
+                    color: G.text,
                     fontSize: 11,
                     fontFamily: "'Jost',sans-serif", outline: "none", cursor: "pointer",
                   }}>
@@ -478,14 +492,14 @@ const ManeuversPage = () => {
             {/* Event info */}
             {selectedEvent && (
               <div style={{ backgroundColor: G.goldBg, border: `1px solid ${G.goldBorder}`, borderRadius: 2, padding: "16px 18px" }}>
-                <p style={{ fontSize: 14, color:G.textDim, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 12 }}>Current Event</p>
+                <p style={{ fontSize: 14, color: G.textDim, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 12 }}>Current Event</p>
                 {[
-                  { label: "Primary Object",   value: selectedEvent.primary },
-                  { label: "Secondary",        value: selectedEvent.secondary },
-                  { label: "Miss Distance",    value: `${selectedEvent.miss_distance?.toFixed(1)} km` },
-                  { label: "Collision Prob",   value: selectedEvent.collision_probability?.toExponential(2) },
-                  { label: "Relative Speed",   value: `${selectedEvent.relative_speed?.toFixed(0)} m/s` },
-                  { label: "Time to TCA",      value: `${selectedEvent.time_to_tca?.toFixed(2)} days` },
+                  { label: "Primary Object", value: selectedEvent.primary },
+                  { label: "Secondary",      value: selectedEvent.secondary },
+                  { label: "Miss Distance",  value: `${selectedEvent.miss_distance?.toFixed(1)} km` },
+                  { label: "Collision Prob", value: selectedEvent.collision_probability?.toExponential(2) },
+                  { label: "Relative Speed", value: `${selectedEvent.relative_speed?.toFixed(0)} m/s` },
+                  { label: "Time to TCA",    value: `${selectedEvent.time_to_tca?.toFixed(2)} days` },
                 ].map(({ label, value }) => (
                   <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                     <span style={{ fontSize: 13, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
@@ -507,14 +521,14 @@ const ManeuversPage = () => {
               </div>
               <input type="range" min="0.1" max="10" step="0.1" value={deltaV}
                 onChange={e => { setDeltaV(parseFloat(e.target.value)); setSimulated(false); }}
-                style={{width:"100%",appearance:"none",height:2,background:"#f4c542",borderRadius:999,outline:"none",accentColor:"#f4c542",cursor:"pointer"}} />
+                style={{ width: "100%", appearance: "none", height: 2, background: "#f4c542", borderRadius: 999, outline: "none", accentColor: "#f4c542", cursor: "pointer" }} />
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
                 <span style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>0.1 m/s</span>
                 <span style={{ fontSize: 9, color: G.textDim, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>10 m/s</span>
               </div>
             </div>
 
-            {/* Direction buttons — gold themed */}
+            {/* Direction buttons */}
             <div>
               <label style={{ display: "block", fontSize: 13, color: G.text, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 10 }}>
                 Maneuver Direction
@@ -527,19 +541,19 @@ const ManeuversPage = () => {
                       letterSpacing: "0.12em", cursor: "pointer", fontFamily: "'Jost',sans-serif",
                       textTransform: "uppercase", transition: "all 0.2s",
                       background: direction === d ? G.goldBg : "transparent",
-                      color: direction === d ? G.text : G.text,
+                      color: G.text,
                       border: direction === d ? `1px solid ${G.goldBorder}` : `1px solid rgba(255,255,255,0.07)`,
                       boxShadow: direction === d ? `0 0 12px ${G.goldGlow}` : "none",
                     }}
-                    onMouseEnter={e => { if (direction !== d) { e.currentTarget.style.color = G.text; e.currentTarget.style.borderColor = G.goldBorder; }}}
-                    onMouseLeave={e => { if (direction !== d) { e.currentTarget.style.color = G.text; e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)"; }}}>
+                    onMouseEnter={e => { if (direction !== d) { e.currentTarget.style.borderColor = G.goldBorder; }}}
+                    onMouseLeave={e => { if (direction !== d) { e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)"; }}}>
                     {d}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Run button — gold themed */}
+            {/* Run button */}
             <button onClick={runSimulation} disabled={simulating || !selectedEvent}
               style={{
                 width: "100%", padding: "13px", borderRadius: 2, fontSize: 13, fontWeight: 300,
@@ -547,7 +561,7 @@ const ManeuversPage = () => {
                 fontFamily: "'Jost',sans-serif", textTransform: "uppercase", transition: "all 0.25s",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 background: simulating ? "transparent" : G.goldBg,
-                color: simulating ? G.text: G.text,
+                color: G.text,
                 border: simulating ? `1px solid ${G.border}` : `1px solid ${G.goldBorder}`,
                 boxShadow: simulating ? "none" : `0 0 12px ${G.goldGlow}`,
               }}
@@ -570,17 +584,17 @@ const ManeuversPage = () => {
               </h2>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 24,  minHeight: 320 }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 24, minHeight: 320 }}>
               <canvas ref={canvasRef} width={420} height={300}
-                style={{ borderRadius: 2, background: "#020810", border: `1px solid ${G.goldBorder}` }} />
+                style={{ borderRadius: 2, background: "#020810", border: `1px solid ${G.goldBorder}`, maxWidth: "100%" }} />
             </div>
 
             <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
               {[
-                { color: "rgba(239,68,68,0.7)", label: "Original orbit", dashed: true },
-                { color: "rgba(80, 99, 185, 0.5)", label: "Adjusted orbit", dashed: false },
-                { color: "rgba(228, 228, 85, 0.85)", label: "Satellite", dot: true },
-                { color: "rgba(239,68,68,0.8)", label: "Debris", dot: true },
+                { color: "rgba(239,68,68,0.7)",    label: "Original orbit",  dashed: true  },
+                { color: "rgba(80,99,185,0.5)",    label: "Adjusted orbit",  dashed: false },
+                { color: "rgba(228,228,85,0.85)",  label: "Satellite",       dot: true     },
+                { color: "rgba(239,68,68,0.8)",    label: "Debris",          dot: true     },
               ].map((l, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   {l.dot
@@ -590,20 +604,21 @@ const ManeuversPage = () => {
                 </div>
               ))}
             </div>
-            <div style={{ marginTop:18, paddingTop:14, borderTop:`1px solid ${G.border}` }}>
-            <p style={{ fontSize:16, lineHeight:1.8, color:G.textMid, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>
-              This educational simulation illustrates how a Collision Avoidance Maneuver (CAM) can conceptually alter 
-              an orbital trajectory to increase separation distance between nearby space objects, 
-              helping demonstrate how small orbital adjustments may reduce conjunction probability 
-              and improve long-term orbital safety.
-            </p>
-          </div>
+
+            <div style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${G.border}` }}>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: G.textMid, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>
+                This educational simulation illustrates how a Collision Avoidance Maneuver (CAM) can conceptually alter
+                an orbital trajectory to increase separation distance between nearby space objects,
+                helping demonstrate how small orbital adjustments may reduce conjunction probability
+                and improve long-term orbital safety.
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Results */}
         {simulated && result && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+          <div className="results-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
 
             {/* Before / After */}
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -614,7 +629,7 @@ const ManeuversPage = () => {
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="before-after-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 {/* Before */}
                 <div style={{ backgroundColor: "rgba(239,68,68,0.04)", border: "1px solid rgba(239,68,68,0.18)", borderRadius: 4, padding: "18px 20px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
@@ -627,7 +642,7 @@ const ManeuversPage = () => {
                   ].map(({ label, value, accent }) => (
                     <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                       <span style={{ fontSize: 12, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
-                      <span style={{ fontSize: 12, color: accent ? "rgba(255, 255, 255, 0.8)" : G.text, fontFamily: "monospace" }}>{value}</span>
+                      <span style={{ fontSize: 12, color: accent ? "rgba(255,255,255,0.8)" : G.text, fontFamily: "monospace" }}>{value}</span>
                     </div>
                   ))}
                 </div>
@@ -644,7 +659,7 @@ const ManeuversPage = () => {
                   ].map(({ label, value }) => (
                     <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                       <span style={{ fontSize: 12, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
-                      <span style={{ fontSize: 12, color: "rgba(255, 255, 255, 0.8)", fontFamily: "monospace" }}>{value}</span>
+                      <span style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", fontFamily: "monospace" }}>{value}</span>
                     </div>
                   ))}
                 </div>
@@ -655,10 +670,10 @@ const ManeuversPage = () => {
                 <p style={{ fontSize: 13, color: G.goldBright, letterSpacing: "0.22em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 14 }}>Maneuver Details</p>
                 {[
                   { label: "Applied Δv",       value: `${result.deltaV.toFixed(1)} m/s` },
-                  { label: "Direction",        value: direction },
+                  { label: "Direction",        value: direction                          },
                   { label: "Miss Improvement", value: `+${((result.newMiss / result.origMiss - 1) * 100).toFixed(0)}%` },
                   { label: "PC Reduction",     value: `${((1 - result.newPC / result.origPC) * 100).toFixed(1)}%` },
-                  { label: "Est. Fuel Cost",   value: `${result.fuelCost} kg` },
+                  { label: "Est. Fuel Cost",   value: `${result.fuelCost} kg`           },
                 ].map(({ label, value }) => (
                   <div key={label} style={{ display: "flex", justifyContent: "space-between", marginBottom: 9 }}>
                     <span style={{ fontSize: 12, color: G.text, fontFamily: "'Jost',sans-serif", fontWeight: 300 }}>{label}</span>
@@ -708,12 +723,12 @@ const ManeuversPage = () => {
           <p style={{ fontSize: 14, color: G.textMid, lineHeight: 2, fontFamily: "'Jost',sans-serif", fontWeight: 300, maxWidth: 680, marginBottom: 24 }}>
             A Collision Avoidance Maneuver (CAM) is a small orbital adjustment performed when the probability of collision exceeds a safety threshold typically 1×10⁻⁴. This simulation demonstrates how applying a delta-V burn can significantly increase miss distance and reduce collision risk. For educational and awareness purposes only.
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+          <div className="cam-info-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
             {[
-              { label: "PC Threshold",  value: "1×10⁻⁴"    },
-              { label: "Typical Δv",    value: "0.5–5 m/s"  },
-              { label: "Lead Time",     value: "24–48 hrs"  },
-              { label: "Safety Buffer", value: ">5 km"      },
+              { label: "PC Threshold",  value: "1×10⁻⁴"   },
+              { label: "Typical Δv",    value: "0.5–5 m/s" },
+              { label: "Lead Time",     value: "24–48 hrs" },
+              { label: "Safety Buffer", value: ">5 km"     },
             ].map((s, i) => (
               <div key={i} style={{ backgroundColor: G.goldBg, border: `1px solid ${G.goldBorder}`, borderRadius: 2, padding: "16px 18px" }}>
                 <div style={{ fontSize: 13, color: G.text, letterSpacing: "0.2em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase", marginBottom: 8 }}>{s.label}</div>
@@ -732,11 +747,14 @@ const ManeuversPage = () => {
           <button onClick={() => navigate("/")} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.2)", cursor: "pointer", fontFamily: "'Jost',sans-serif", fontSize: 11, letterSpacing: "0.1em", transition: "color 0.2s", fontWeight: 300 }}
             onMouseEnter={e => e.currentTarget.style.color = G.goldBright}
             onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.2)"}>
-            &#x2190; Back to Home
+            ← Back to Home
           </button>
         </div>
 
       </div>
+
+      {/* Welcome Tour overlay */}
+      {showTour && <WelcomeTour onClose={() => setShowTour(false)} />}
     </div>
   );
 };

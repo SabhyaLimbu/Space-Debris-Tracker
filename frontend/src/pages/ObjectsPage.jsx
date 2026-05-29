@@ -7,6 +7,19 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 
+/* ── THEME — matches TrackingDashboard exactly ── */
+const G = {
+  gold:       "#c9a84c",
+  goldBright: "#e8b84b",
+  goldBorder: "rgba(201,168,76,0.22)",
+  goldBg:     "rgba(201,168,76,0.06)",
+  goldGlow:   "rgba(201,168,76,0.16)",
+  text:       "rgba(255,255,255,0.88)",
+  textMid:    "rgba(255,255,255,0.52)",
+  textDim:    "rgba(255,255,255,0.30)",
+  border:     "rgba(255,255,255,0.07)",
+};
+
 const BASE = "http://127.0.0.1:8000/api/satellites";
 
 const velocityCache = {};
@@ -154,7 +167,7 @@ function OrbitBadge({ orbit }) {
 }
 
 /* ── OBJECT DETAIL MODAL ── */
-function ObjectModal({ obj, onClose, isTracked, navigate }) {
+function ObjectModal({ obj, onClose, navigate }) {
   if (!obj) return null;
   const orbit  = getOrbit(obj.apogee || obj.altitude);
   const vel    = getVelocityFromTLE(obj) || obj.velocity || "—";
@@ -164,22 +177,20 @@ function ObjectModal({ obj, onClose, isTracked, navigate }) {
   const oc     = getOrbitColor(orbit);
 
   const fields = [
-    { label:"NORAD ID",       value: obj.norad_id || obj.id || "—", tip: null },
-    { label:"Object Type",    value: getTypeLabel(obj.object_type || obj.type || ""), tip: null },
-    { label:"Orbit Type",     value: orbit,       tip: ORBIT_INFO[orbit]?.desc },
+    { label:"NORAD ID",          value: obj.norad_id || obj.id || "—",                                  tip: null },
+    { label:"Object Type",       value: getTypeLabel(obj.object_type || obj.type || ""),                 tip: null },
+    { label:"Orbit Type",        value: orbit,                                                            tip: ORBIT_INFO[orbit]?.desc },
     { label:"Altitude (Apogee)", value: obj.apogee ? `${obj.apogee} km` : obj.altitude ? `${obj.altitude} km` : "—", tip:"Highest point in the object's elliptical orbit above Earth's surface." },
-    { label:"Altitude (Perigee)", value: obj.perigee ? `${obj.perigee} km` : "—", tip:"Lowest point in the orbit — where atmospheric drag is greatest." },
-    { label:"Orbital Velocity", value: vel, tip:"Speed of the object in orbit. LEO objects travel at ~7-8 km/s — fast enough to circle Earth in 90 minutes." },
-    { label:"Inclination",    value: obj.inclination ? `${parseFloat(obj.inclination).toFixed(1)}°` : obj.inc ? `${obj.inc}°` : "—", tip:"Angle of the orbit relative to Earth's equator. 0° = equatorial, 90° = polar orbit." },
-    { label:"Status",         value: status, tip: null },
+    { label:"Altitude (Perigee)",value: obj.perigee ? `${obj.perigee} km` : "—",                        tip:"Lowest point in the orbit — where atmospheric drag is greatest." },
+    { label:"Orbital Velocity",  value: vel,                                                              tip:"Speed of the object in orbit. LEO objects travel at ~7-8 km/s — fast enough to circle Earth in 90 minutes." },
+    { label:"Inclination",       value: obj.inclination ? `${parseFloat(obj.inclination).toFixed(1)}°` : obj.inc ? `${obj.inc}°` : "—", tip:"Angle of the orbit relative to Earth's equator. 0° = equatorial, 90° = polar orbit." },
+    { label:"Status",            value: status,                                                           tip: null },
   ];
 
   return (
     <div style={{ position:"fixed", inset:0, zIndex:60, display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(0,0,0,0.88)", backdropFilter:"blur(8px)" }}
       onClick={onClose}>
       <div onClick={e => e.stopPropagation()} style={{ backgroundColor:"#050402", border:"1px solid rgba(201,168,76,0.22)", boxShadow:"0 0 60px rgba(201,168,76,0.1)", padding:28, width:"100%", maxWidth:480, margin:"0 16px", maxHeight:"90vh", overflowY:"auto" }}>
-
-        {/* Header */}
         <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", marginBottom:20, paddingBottom:16, borderBottom:"1px solid rgba(201,168,76,0.15)" }}>
           <div>
             <div style={{ fontFamily:"'Cormorant Garamond',serif", color:"rgba(255,255,255,0.88)", fontSize:22, fontWeight:300, marginBottom:4 }}>{obj.name || "Unknown Object"}</div>
@@ -190,13 +201,11 @@ function ObjectModal({ obj, onClose, isTracked, navigate }) {
             onMouseLeave={e => e.currentTarget.style.color="rgba(255,255,255,0.3)"}>✕</button>
         </div>
 
-        {/* Orbit band */}
         <div style={{ backgroundColor:`${oc}15`, border:`1px solid ${oc}40`, padding:"12px 16px", marginBottom:18, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <span style={{ color:oc, fontSize:18, fontFamily:"'Cormorant Garamond',serif", fontWeight:300 }}>{ORBIT_INFO[orbit]?.full || orbit}</span>
           <span style={{ color:"rgba(255,255,255,0.45)", fontSize:11, fontFamily:"'Jost',sans-serif", fontWeight:300 }}>{ORBIT_INFO[orbit]?.alt}</span>
         </div>
 
-        {/* Fields */}
         <div style={{ marginBottom:20 }}>
           {fields.map(({ label, value, tip }) => (
             <div key={label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 0", borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
@@ -209,7 +218,6 @@ function ObjectModal({ obj, onClose, isTracked, navigate }) {
           ))}
         </div>
 
-        {/* Orbit description */}
         <div style={{ backgroundColor:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.06)", borderRadius:4, padding:"12px 16px", marginBottom:18, fontSize:11, color:"rgba(255,255,255,0.38)", fontFamily:"'Jost',sans-serif", fontWeight:300, lineHeight:1.7 }}>
           {ORBIT_INFO[orbit]?.desc}
         </div>
@@ -229,6 +237,10 @@ function ObjectModal({ obj, onClose, isTracked, navigate }) {
 const ObjectsPage = () => {
   const navigate  = useNavigate();
   const location  = useLocation();
+
+  /* ── SIDEBAR STATE — matches TrackingDashboard ── */
+  const [sidebarOpen,      setSidebarOpen]      = useState(false);
+
   const [searchQuery,    setSearchQuery]    = useState("");
   const [filterType,     setFilterType]     = useState("ALL");
   const [filterOrbit,    setFilterOrbit]    = useState("ALL");
@@ -289,7 +301,6 @@ const ObjectsPage = () => {
     return matchType && (filterOrbit === "ALL" || orbit === filterOrbit);
   });
 
-  /* ── SORT ── */
   const sortedObjects = useMemo(() => {
     if (!sortKey) return filteredObjects;
     return [...filteredObjects].sort((a, b) => {
@@ -353,6 +364,76 @@ const ObjectsPage = () => {
     { name:"Analytics",  path:"/analytics"  },
   ];
 
+  /* ── SIDEBAR SECTIONS — matches TrackingDashboard exactly ── */
+  const sidebarAnalysis = [
+    {label:"Analytics",  path:"/analytics"},
+    {label:"Detection",  path:"/detection"},
+    {label:"Prediction", path:"/prediction"},
+    {label:"Comparison", path:"/comparison"},
+    {label:"Reports",    path:"/reports"},
+  ];
+  const sidebarQuick = [
+    {label:"Homepage",   path:"/"},
+    {label:"Awareness",  path:"/awareness"},
+    {label:"Dashboard",  path:"/tracking"},
+  ];
+  const sidebarSupport = [
+    {label:"Help", path:"/help"},
+  ];
+
+  const currentPath = window.location.pathname;
+
+  const SidebarBtn = ({label, path, isQuick=false}) => {
+    const active = currentPath === path;
+    return (
+      <button
+        onClick={() => { navigate(path); setSidebarOpen(false); }}
+        style={{
+          display:"flex", alignItems:"center", gap:10,
+          padding: isQuick ? "10px 20px" : "12px 20px",
+          background: active ? "rgba(255,255,255,0.03)" : "transparent",
+          border:"none",
+          borderLeft: active ? `1px solid ${G.goldBright}` : "1px solid transparent",
+          color: active ? G.goldBright : "#fff",
+          fontSize:12, fontWeight: active ? 500 : 400,
+          letterSpacing:"0.16em", textTransform:"uppercase",
+          cursor:"pointer", fontFamily:"'Jost',sans-serif",
+          textAlign:"left", width:"100%", transition:"all 0.2s",
+        }}
+        onMouseEnter={e => { if (!active) { e.currentTarget.style.background="rgba(255,255,255,0.03)"; e.currentTarget.style.borderLeftColor=G.goldBorder; }}}
+        onMouseLeave={e => { if (!active) { e.currentTarget.style.background="transparent"; e.currentTarget.style.borderLeftColor="transparent"; }}}>
+        {isQuick && <span style={{color:G.textDim}}>→</span>}{label}
+      </button>
+    );
+  };
+
+  // ── NEW: Welcome Tour button styled identically to SidebarBtn (isQuick style) ──
+  const WelcomeTourBtn = () => (
+    <button
+      onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
+      style={{
+        display:"flex", alignItems:"center", gap:10,
+        padding:"10px 20px",
+        background:"transparent", border:"none",
+        borderLeft:"1px solid transparent",
+        color:"#fff", fontSize:12, fontWeight:400,
+        letterSpacing:"0.16em", textTransform:"uppercase",
+        cursor:"pointer", fontFamily:"'Jost',sans-serif",
+        textAlign:"left", width:"100%", transition:"all 0.2s",
+      }}
+      onMouseEnter={e=>{
+        e.currentTarget.style.background="rgba(255,255,255,0.03)";
+        e.currentTarget.style.borderLeftColor=G.goldBorder;
+      }}
+      onMouseLeave={e=>{
+        e.currentTarget.style.background="transparent";
+        e.currentTarget.style.borderLeftColor="transparent";
+      }}>
+      <span style={{color:G.textDim}}>→</span> Welcome Tour
+    </button>
+  );
+
+
   const displayList = showTracked ? trackedObjects : pagedObjects;
   const card = { backgroundColor:"rgba(255,255,255,0.025)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:4 };
   const th   = { textAlign:"left", padding:"12px 16px", fontSize:10, color:"rgba(255,255,255,0.38)", letterSpacing:"0.2em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300, whiteSpace:"nowrap", borderBottom:"1px solid rgba(255,255,255,0.07)", cursor:"pointer", userSelect:"none" };
@@ -363,6 +444,7 @@ const ObjectsPage = () => {
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
         * { box-sizing:border-box; }
         @keyframes spin { to { transform:rotate(360deg); } }
+        @keyframes fadeInDown { from{opacity:0;transform:translateY(-12px);}to{opacity:1;transform:translateY(0);} }
         ::-webkit-scrollbar { width:3px; height:3px; }
         ::-webkit-scrollbar-track { background:#000; }
         ::-webkit-scrollbar-thumb { background:rgba(201,168,76,0.2); border-radius:2px; }
@@ -382,29 +464,85 @@ const ObjectsPage = () => {
         }
       `}</style>
 
-      {/* ── NAVBAR ── */}
-      <nav style={{ background:"rgba(0,0,0,0.82)", borderBottom:"1px solid rgba(255,255,255,0.06)", position:"sticky", top:0, zIndex:50, backdropFilter:"blur(18px)", display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 42px", height:82 }}>
-        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:"rgba(255,255,255,0.55)", fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
+      {/* ── NAVBAR — matches TrackingDashboard exactly ── */}
+      <nav style={{
+        background:"rgba(0,0,0,0.85)", borderBottom:"1px solid rgba(255,255,255,0.05)",
+        position:"sticky", top:0, zIndex:50, backdropFilter:"blur(18px)",
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        padding:"0 46px", height:82, animation:"fadeInDown 0.5s ease",
+      }}>
+        <div onClick={() => navigate("/")} style={{ cursor:"pointer", color:G.textMid, fontSize:14, fontWeight:500, letterSpacing:"0.18em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"opacity 0.25s" }}
           onMouseEnter={e => e.currentTarget.style.opacity="0.7"}
           onMouseLeave={e => e.currentTarget.style.opacity="1"}>
           Space Debris Tracker
         </div>
+
         <div className="nav-tabs" style={{ display:"flex", alignItems:"center", gap:42 }}>
           {navTabs.map(tab => {
             const active = tab.name === "Objects";
             return (
-              <button key={tab.name} onClick={() => navigate(tab.path)} style={{ background:"none", border:"none", cursor:"pointer", padding:0, paddingBottom:8, color:"#fff", borderBottom:active ? "1px solid rgba(255,255,255,0.75)" : "1px solid transparent", fontSize:12, fontWeight:active?500:400, letterSpacing:"0.16em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"all 0.25s", opacity:active?1:0.7 }}
-                onMouseEnter={e => e.currentTarget.style.opacity="1"}
-                onMouseLeave={e => e.currentTarget.style.opacity = active?"1":"0.7"}>
+              <button key={tab.name} onClick={() => navigate(tab.path)} style={{
+                background:"none", border:"none", cursor:"pointer", padding:0, paddingBottom:8,
+                color:"#fff",
+                borderBottom: active ? "1px solid rgba(255,255,255,0.7)" : "1px solid transparent",
+                fontSize:12, fontWeight: active ? 500 : 400,
+                letterSpacing:"0.16em", textTransform:"uppercase",
+                fontFamily:"'Jost',sans-serif", transition:"all 0.25s",
+                opacity: active ? 1 : 0.72,
+              }}
+              onMouseEnter={e => e.currentTarget.style.opacity="1"}
+              onMouseLeave={e => e.currentTarget.style.opacity = active ? "1" : "0.72"}>
                 {tab.name}
               </button>
             );
           })}
-          <button onClick={() => navigate("/help")} style={{ background:"none", border:"none", cursor:"pointer", padding:0, color:"#fff", fontSize:12, fontWeight:400, letterSpacing:"0.16em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", transition:"all 0.25s", opacity:0.7 }}
+
+          {/* ── HAMBURGER — identical to TrackingDashboard ── */}
+          <button
+            onClick={() => setSidebarOpen(o => !o)}
+            aria-label="Open menu"
+            style={{ background:"none", border:"none", cursor:"pointer", display:"flex", flexDirection:"column", gap:5, padding:"6px 4px", opacity: sidebarOpen ? 1 : 0.72, transition:"opacity 0.2s" }}
             onMouseEnter={e => e.currentTarget.style.opacity="1"}
-            onMouseLeave={e => e.currentTarget.style.opacity="0.7"}>Help</button>
+            onMouseLeave={e => e.currentTarget.style.opacity = sidebarOpen ? "1" : "0.72"}>
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s,opacity 0.25s", transform: sidebarOpen ? "translateY(6px) rotate(45deg)" : "none" }}/>
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"opacity 0.25s", opacity: sidebarOpen ? 0 : 1 }}/>
+            <span style={{ display:"block", width:20, height:1, background:"#fff", transition:"transform 0.25s,opacity 0.25s", transform: sidebarOpen ? "translateY(-6px) rotate(-45deg)" : "none" }}/>
+          </button>
         </div>
       </nav>
+
+      {/* ── RIGHT SLIDE-IN SIDEBAR — identical to TrackingDashboard ── */}
+      <div
+        onClick={() => setSidebarOpen(false)}
+        style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s" }}
+      />
+      <div style={{
+        position:"fixed", top:0, right:0, width:300, height:"100vh",
+        backgroundColor:"#050402", borderLeft:`1px solid ${G.goldBorder}`,
+        zIndex:49,
+        transform: sidebarOpen ? "translateX(0)" : "translateX(100%)",
+        transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",
+        display:"flex", flexDirection:"column", overflowY:"auto",
+      }}>
+        <div style={{ padding:"60px 20px 10px", display:"flex", justifyContent:"flex-end", borderBottom:`1px solid ${G.border}`, flexShrink:0 }}>
+          <button onClick={() => setSidebarOpen(false)} style={{ background:"none", border:"none", color:G.textDim, fontSize:16, cursor:"pointer", transition:"color 0.2s" }}
+            onMouseEnter={e => e.currentTarget.style.color=G.goldBright}
+            onMouseLeave={e => e.currentTarget.style.color=G.textDim}>✕</button>
+        </div>
+
+        <div style={{ padding:"20px 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Analysis Tools</div>
+        {sidebarAnalysis.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} />)}
+
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Quick Access</div>
+        {sidebarQuick.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+
+        <div style={{ height:1, background:G.border, margin:"12px 20px", flexShrink:0 }} />
+
+        <div style={{ padding:"0 20px 8px", fontSize:16, color:G.textDim, letterSpacing:"0.28em", textTransform:"uppercase", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Support</div>
+        {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
+      </div>
 
       {/* ── PAGE HEADER ── */}
       <div className="page-header" style={{ padding:"72px 40px 44px", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
@@ -435,8 +573,6 @@ const ObjectsPage = () => {
 
         {/* ── CHARTS ── */}
         <div className="charts-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
-
-          {/* Pie */}
           <div style={{ ...card, padding:"32px" }}>
             <span style={{ color:"rgba(255,255,255,0.38)", fontSize:13, letterSpacing:"0.28em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>Object Types</span>
             <h3 style={{ color:"rgba(255,255,255,0.88)", fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", margin:"8px 0 24px" }}>
@@ -468,7 +604,6 @@ const ObjectsPage = () => {
             </div>
           </div>
 
-          {/* Bar — with orbit tooltips */}
           <div style={{ ...card, padding:"32px" }}>
             <span style={{ color:"rgba(255,255,255,0.38)", fontSize:13, letterSpacing:"0.28em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>Orbit Distribution</span>
             <h3 style={{ color:"rgba(255,255,255,0.88)", fontSize:20, fontWeight:300, fontFamily:"'Cormorant Garamond',serif", margin:"8px 0 8px" }}>
@@ -661,7 +796,6 @@ const ObjectsPage = () => {
                     const status = obj.is_active?"ACTIVE":obj.decay_date?"DECAYING":"INACTIVE";
                     const tc = getTypeColor(obj.object_type);
                     const sc = getStatusColor(status);
-                    const oc = getOrbitColor(orbit);
                     return (
                       <tr key={obj.norad_id||obj.id||i} className="obj-row" style={{ borderBottom:"1px solid rgba(255,255,255,0.04)" }} onClick={() => setSelectedObj(obj)}>
                         <td style={{ padding:"12px 16px", fontSize:11, color:"rgba(255,255,255,0.42)", fontFamily:"monospace" }}>{obj.norad_id||obj.id||"—"}</td>

@@ -31,10 +31,13 @@ import AccessibilityToolbar from "./Components/AccessibilityToolbar";
 
 import "./index.css";
 
+/* ── key used by useTour in WelcomeTour.jsx ── */
+const FRESH_LOGIN_KEY = "spacetracker_fresh_login";
+
 function App() {
-  const [token, setToken] = useState(localStorage.getItem("token"));
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
-  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [token,             setToken]             = useState(localStorage.getItem("token"));
+  const [isLoggedIn,        setIsLoggedIn]        = useState(!!localStorage.getItem("token"));
+  const [showLoginModal,    setShowLoginModal]    = useState(false);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
 
   useEffect(() => {
@@ -47,7 +50,7 @@ function App() {
     }
   }, [token]);
 
-  // Normal signup 
+  /* ── Normal signup ── */
   const signup = async (username, email, password, password2) => {
     try {
       const res = await API.post("register/", { username, email, password, password2 });
@@ -60,26 +63,27 @@ function App() {
     }
   };
 
-  // Normal login 
+  /* ── Normal login ── */
   const login = async (username, password) => {
-  try {
-    const res = await API.post("login/", { username, password });
-    if (!res.data?.access) {
-      return { ok: false, errors: { detail: ["Invalid server response"] } };
+    try {
+      const res = await API.post("login/", { username, password });
+      if (!res.data?.access) {
+        return { ok: false, errors: { detail: ["Invalid server response"] } };
+      }
+      /* ✅ Set fresh login flag — tour will show on /tracking */
+      sessionStorage.setItem(FRESH_LOGIN_KEY, "true");
+      setToken(res.data.access);
+      return { ok: true };
+    } catch (error) {
+      console.log("RAW ERROR DATA:", JSON.stringify(error.response?.data));
+      return {
+        ok: false,
+        errors: error.response?.data || { detail: ["Login failed"] },
+      };
     }
-    setToken(res.data.access);
-    return { ok: true };
-  } catch (error) {
-    console.log("RAW ERROR DATA:", JSON.stringify(error.response?.data));
-    return {
-      ok: false,
-      errors: error.response?.data || { detail: ["Login failed"] },
-    };
-  }
-};
+  };
 
-  //  Google login 
-  // Now receives access_token (from oauth2) and optional userInfo
+  /* ── Google login ── */
   const loginWithGoogle = async (accessToken, userInfo) => {
     try {
       const res = await API.post("google/login/", {
@@ -90,15 +94,19 @@ function App() {
         throw new Error("Invalid Google login response");
       }
 
+      /* ✅ Set fresh login flag — tour will show on /tracking */
+      sessionStorage.setItem(FRESH_LOGIN_KEY, "true");
       setToken(res.data.access);
     } catch (err) {
       console.error("Google login error:", err.response?.data || err.message);
-      throw err; // re-throw so modal can show error
+      throw err;
     }
   };
 
-  // Logout 
+  /* ── Logout ── */
   const logout = () => {
+    /* Clear fresh login flag on logout */
+    sessionStorage.removeItem(FRESH_LOGIN_KEY);
     setToken(null);
   };
 
@@ -141,11 +149,15 @@ function App() {
           <Route path="/privacy-history"          element={<PrivacyHistory />} />
           <Route path="/vulnerability-disclosure" element={<VulnerabilityDisclosure />} />
           <Route path="/security"                 element={<Security />} />
-          <Route path="/awareness" element={<AwarenessModule
-           isLoggedIn={isLoggedIn}onRegisterClick={() => setShowRegisterModal(true)}/>} />
-          <Route path="/mission"                  element={<MissionPage />} />
-          <Route path="/help"                     element={<HelpPage />} />
-          <Route path="*"                         element={<Navigate to="/" replace />} />
+          <Route path="/awareness"                element={
+            <AwarenessModule
+              isLoggedIn={isLoggedIn}
+              onRegisterClick={() => setShowRegisterModal(true)}
+            />}
+          />
+          <Route path="/mission"   element={<MissionPage />} />
+          <Route path="/help"      element={<HelpPage />} />
+          <Route path="*"          element={<Navigate to="/" replace />} />
         </Routes>
 
         {showLoginModal && (
