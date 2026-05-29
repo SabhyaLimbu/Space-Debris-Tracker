@@ -5,6 +5,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.routers import DefaultRouter
 from .views import AccessibilityPreferenceView
+from django.conf import settings
+from django.conf.urls.static import static
 from backend.views import (
     google_login,
     SatelliteViewSet,
@@ -50,4 +52,4 @@ urlpatterns = [
     path("api/assess/",             assess_collision,   name="assess"),
     path("api/analytics/",          model_analytics,    name="analytics"),
     path("api/orbital-prediction/", orbital_prediction, name="orbital-prediction"),
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) 

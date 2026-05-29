@@ -69,11 +69,22 @@ def user_profile(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'GET':
-        serializer = UserProfileSerializer(profile)
+        serializer = UserProfileSerializer(profile, context={"request": request})
         return Response(serializer.data)
 
-    # PATCH — partial update
-    serializer = UserProfileSerializer(profile, data=request.data, partial=True)
+    # Handle remove avatar
+    if request.data.get("remove_avatar") == "true":
+        if profile.avatar:
+            profile.avatar.delete(save=False)
+            profile.avatar = None
+            profile.save()
+        serializer = UserProfileSerializer(profile, context={"request": request})
+        return Response(serializer.data)
+
+    # Normal PATCH
+    serializer = UserProfileSerializer(
+        profile, data=request.data, partial=True, context={"request": request}
+    )
     if serializer.is_valid():
         serializer.save()
         return Response(serializer.data)
