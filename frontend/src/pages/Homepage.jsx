@@ -72,7 +72,6 @@ function useReveal(deps = []) {
     const obs = observe();
     const t = setTimeout(() => { obs.disconnect(); observe(); }, 400);
     return () => { obs.disconnect(); clearTimeout(t); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
 

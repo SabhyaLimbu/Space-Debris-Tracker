@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-// ── Data ──────────────────────────────────────────────────────────────────────
+//  Data 
 
 const SECTIONS = [
   {
@@ -341,7 +341,7 @@ const FAQ = [
   { q: "Can I use this on mobile?", a: "The platform is designed for desktop use. Most features work on large tablets but the 3D globe and analytics charts are best experienced on a desktop or laptop with a modern browser." },
 ];
 
-// ── Component ─────────────────────────────────────────────────────────────────
+//  Component 
 
 export default function HelpPage() {
   const navigate = useNavigate();
@@ -483,7 +483,7 @@ export default function HelpPage() {
         }
       `}</style>
 
-      {/* ── Navbar — matches homepage style ── */}
+      {/* Navbar */}
       <nav style={{
         position:       "fixed",
         top:            0, left: 0, right: 0,
@@ -561,10 +561,10 @@ export default function HelpPage() {
         </div>
       </nav>
 
-      {/* ── Layout ── */}
+      {/*  Layout  */}
       <div className="help-layout" style={{ display: "flex", minHeight: "100vh", paddingTop: 68 }}>
 
-        {/* ── Sidebar ── */}
+        {/*  Sidebar  */}
         <div
           className="help-sidebar"
           style={{
@@ -614,7 +614,7 @@ export default function HelpPage() {
           </button>
         </div>
 
-        {/* ── Main content ── */}
+        {/*  Main content  */}
         <div
           className="help-main"
           style={{
@@ -625,7 +625,7 @@ export default function HelpPage() {
           }}
         >
 
-          {/* ── FAQ ── */}
+          {/*  FAQ */}
           {activeSection === "faq" ? (
             <div className="content-animate" key="faq">
 
@@ -704,7 +704,7 @@ export default function HelpPage() {
 
           ) : current ? (
 
-            /* ── Section content ── */
+            /* Section content  */
             <div className="content-animate" key={activeSection}>
 
               {/* Section header */}

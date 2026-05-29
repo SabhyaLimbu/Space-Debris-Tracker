@@ -65,15 +65,6 @@ const Terms = () => {
           indicates acceptance of the revised terms.
         </p>
 
-        {/* <h2 className="text-3xl font-semibold mt-12 mb-5">9. Contact</h2>
-        <p className="text-lg text-gray-400 leading-relaxed">
-          For questions regarding these Terms of Use, please contact us at{" "}
-          <span className="text-white font-medium">termsSpacedebris@email.com</span>.
-        </p> */}
-
-        {/* <p className="mt-20 text-sm text-gray-500">
-          Last updated: 2025
-        </p> */}
 
       </div>
     </div>

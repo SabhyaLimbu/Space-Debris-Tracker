@@ -7,7 +7,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from "recharts";
 
-/* ── THEME — matches TrackingDashboard exactly ── */
+/*  THEME */
 const G = {
   gold:       "#c9a84c",
   goldBright: "#e8b84b",
@@ -139,7 +139,7 @@ function StatCard({ label, value, highlight, color }) {
   );
 }
 
-/* ── ORBIT TOOLTIP ── */
+/* ORBIT TOOLTIP  */
 const ORBIT_INFO = {
   LEO: { full:"Low Earth Orbit", alt:"160 – 2,000 km", desc:"Most satellites and debris. Home to ISS, Starlink, and the majority of tracked objects. Highest conjunction risk due to density." },
   MEO: { full:"Medium Earth Orbit", alt:"2,000 – 35,786 km", desc:"GPS, Galileo, and navigation satellites operate here. Less congested but objects have long orbital lifetimes." },
@@ -166,7 +166,7 @@ function OrbitBadge({ orbit }) {
   );
 }
 
-/* ── OBJECT DETAIL MODAL ── */
+/* OBJECT DETAIL MODAL */
 function ObjectModal({ obj, onClose, navigate }) {
   if (!obj) return null;
   const orbit  = getOrbit(obj.apogee || obj.altitude);
@@ -233,12 +233,12 @@ function ObjectModal({ obj, onClose, navigate }) {
   );
 }
 
-/* ══════════════════════════════════════════════════════ */
+
 const ObjectsPage = () => {
   const navigate  = useNavigate();
   const location  = useLocation();
 
-  /* ── SIDEBAR STATE — matches TrackingDashboard ── */
+  /*SIDEBAR STATE*/
   const [sidebarOpen,      setSidebarOpen]      = useState(false);
 
   const [searchQuery,    setSearchQuery]    = useState("");
@@ -364,7 +364,7 @@ const ObjectsPage = () => {
     { name:"Analytics",  path:"/analytics"  },
   ];
 
-  /* ── SIDEBAR SECTIONS — matches TrackingDashboard exactly ── */
+  /* SIDEBAR SECTIONS  */
   const sidebarAnalysis = [
     {label:"Analytics",  path:"/analytics"},
     {label:"Detection",  path:"/detection"},
@@ -407,7 +407,7 @@ const ObjectsPage = () => {
     );
   };
 
-  // ── NEW: Welcome Tour button styled identically to SidebarBtn (isQuick style) ──
+  // Welcome Tour button 
   const WelcomeTourBtn = () => (
     <button
       onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
@@ -464,7 +464,7 @@ const ObjectsPage = () => {
         }
       `}</style>
 
-      {/* ── NAVBAR — matches TrackingDashboard exactly ── */}
+      {/* NAVBAR */}
       <nav style={{
         background:"rgba(0,0,0,0.85)", borderBottom:"1px solid rgba(255,255,255,0.05)",
         position:"sticky", top:0, zIndex:50, backdropFilter:"blur(18px)",
@@ -497,7 +497,7 @@ const ObjectsPage = () => {
             );
           })}
 
-          {/* ── HAMBURGER — identical to TrackingDashboard ── */}
+          {/*  HAMBURGER  */}
           <button
             onClick={() => setSidebarOpen(o => !o)}
             aria-label="Open menu"
@@ -511,7 +511,7 @@ const ObjectsPage = () => {
         </div>
       </nav>
 
-      {/* ── RIGHT SLIDE-IN SIDEBAR — identical to TrackingDashboard ── */}
+      {/* RIGHT SLIDE-IN SIDEBAR*/}
       <div
         onClick={() => setSidebarOpen(false)}
         style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s" }}
@@ -544,7 +544,7 @@ const ObjectsPage = () => {
         {sidebarSupport.map(item => <SidebarBtn key={item.label} label={item.label} path={item.path} isQuick />)}
       </div>
 
-      {/* ── PAGE HEADER ── */}
+      {/* PAGE HEADER */}
       <div className="page-header" style={{ padding:"72px 40px 44px", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
         <span style={{ color:"rgba(255,255,255,0.38)", fontSize:13, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
           Orbital Awareness Platform
@@ -563,7 +563,7 @@ const ObjectsPage = () => {
 
       <div className="page-content" style={{ padding:"36px 40px", display:"flex", flexDirection:"column", gap:24 }}>
 
-        {/* ── STAT CARDS ── */}
+        {/*  STAT CARDS  */}
         <div className="stats-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:16 }}>
           <StatCard label="Total Objects"     value={totalCount.toLocaleString()} />
           <StatCard label="Active Satellites" value={satelliteCount.toLocaleString()} color="#22c55e" />
@@ -571,7 +571,7 @@ const ObjectsPage = () => {
           <StatCard label="Tracked by You"    value={trackedObjects.length.toString()} highlight />
         </div>
 
-        {/* ── CHARTS ── */}
+        {/*  CHARTS  */}
         <div className="charts-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
           <div style={{ ...card, padding:"32px" }}>
             <span style={{ color:"rgba(255,255,255,0.38)", fontSize:13, letterSpacing:"0.28em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>Object Types</span>
@@ -639,7 +639,7 @@ const ObjectsPage = () => {
           </div>
         </div>
 
-        {/* ── CONTROLS ── */}
+        {/*  CONTROLS  */}
         <div style={{ ...card, padding:"22px 26px" }}>
           <div className="filters-row" style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:showTracked?0:20, paddingBottom:showTracked?0:20, borderBottom:showTracked?"none":"1px solid rgba(255,255,255,0.06)" }}>
             {[
@@ -696,7 +696,7 @@ const ObjectsPage = () => {
           )}
         </div>
 
-        {/* ── TABLE ── */}
+        {/*  TABLE  */}
         <div style={{ ...card, padding:"28px 32px" }}>
           <div style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", marginBottom:16, flexWrap:"wrap", gap:8 }}>
             <div>
@@ -820,7 +820,7 @@ const ObjectsPage = () => {
                 </tbody>
               </table>
 
-              {/* ── PAGINATION ── */}
+              {/*  PAGINATION */}
               {!showTracked && totalPages > 1 && (
                 <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginTop:18, paddingTop:16, borderTop:"1px solid rgba(255,255,255,0.06)", flexWrap:"wrap", gap:10 }}>
                   <span style={{ fontSize:11, color:"rgba(255,255,255,0.28)", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>
@@ -852,7 +852,7 @@ const ObjectsPage = () => {
           )}
         </div>
 
-        {/* ── FOOTER ── */}
+        {/*  FOOTER  */}
         <div style={{ height:1, background:"rgba(255,255,255,0.05)" }} />
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", paddingBottom:28, flexWrap:"wrap", gap:12 }}>
           <p style={{ color:"rgba(255,255,255,0.12)", fontSize:10, letterSpacing:"0.2em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
@@ -866,7 +866,7 @@ const ObjectsPage = () => {
         </div>
       </div>
 
-      {/* ── OBJECT DETAIL MODAL ── */}
+      {/*  OBJECT DETAIL MODAL  */}
       {selectedObj && (
         <ObjectModal
           obj={selectedObj}

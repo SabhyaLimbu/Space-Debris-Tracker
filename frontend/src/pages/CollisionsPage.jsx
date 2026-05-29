@@ -197,7 +197,7 @@ const CollisionsPage = () => {
   const maxPc          = collisionData.length > 0 ? Math.max(...collisionData.map(d => d.collision_probability || 0)).toExponential(2) : "N/A";
   const formatTime     = d => d.toISOString().replace("T"," ").slice(0,19) + " UTC";
 
-  /* ── NAV TABS — matches TrackingDashboard exactly ── */
+  /*  NAV TABS */
   const navTabs = [
     { name:"Dashboard",  path:"/tracking",   active:false },
     { name:"Objects",    path:"/objects",    active:false },
@@ -206,7 +206,7 @@ const CollisionsPage = () => {
     { name:"Analytics",  path:"/analytics",  active:false },
   ];
 
-  /* ── SIDEBAR DATA — matches TrackingDashboard ── */
+  /* SIDEBAR DATA  */
   const sidebarAnalysis = [
     { label:"Analytics",  path:"/analytics"  },
     { label:"Detection",  path:"/detection"  },
@@ -227,7 +227,7 @@ const CollisionsPage = () => {
 
   const currentPath = window.location.pathname;
 
-  /* ── SIDEBAR BTN — identical to TrackingDashboard ── */
+  /* SIDEBAR BTN */
   const SidebarBtn = ({ label, path, isQuick=false }) => {
     const active = currentPath === path;
     return (
@@ -253,7 +253,7 @@ const CollisionsPage = () => {
     );
   };
 
-  /* ── WELCOME TOUR BTN — identical to TrackingDashboard ── */
+  /*  WELCOME TOUR BTN  */
   const WelcomeTourBtn = () => (
     <button
       onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
@@ -280,7 +280,6 @@ const CollisionsPage = () => {
   );
 
   return (
-    /* ── FIX: use min-height + overflow-x:hidden so nothing gets cut off ── */
     <div style={{ backgroundColor:"#000", minHeight:"100vh", width:"100%", overflowX:"hidden", color:"#fff", fontFamily:"'Jost',sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
@@ -308,9 +307,7 @@ const CollisionsPage = () => {
         }
       `}</style>
 
-      {/* ════════════════════════════════════
-          NAVBAR — matches TrackingDashboard
-      ════════════════════════════════════ */}
+      {/*  NAVBAR */}
       <nav style={{
         position:"sticky", top:0, zIndex:50,
         background:"rgba(0,0,0,0.85)", backdropFilter:"blur(18px)",
@@ -350,7 +347,7 @@ const CollisionsPage = () => {
             </button>
           ))}
 
-          {/* Hamburger — identical to TrackingDashboard */}
+          {/* Hamburger */}
           <button
             onClick={() => setSidebarOpen(o => !o)}
             aria-label="Open menu"
@@ -364,9 +361,7 @@ const CollisionsPage = () => {
         </div>
       </nav>
 
-      {/* ════════════════════════════════════
-          RIGHT SLIDE-IN SIDEBAR — matches TrackingDashboard
-      ════════════════════════════════════ */}
+      {/* RIGHT SLIDE-IN SIDEBAR */}
       <div
         onClick={() => setSidebarOpen(false)}
         style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.6)", zIndex:48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition:"opacity 0.28s" }} />
@@ -406,9 +401,7 @@ const CollisionsPage = () => {
         <WelcomeTourBtn />
       </div>
 
-      {/* ════════════════════════════════════
-          PAGE HEADER
-      ════════════════════════════════════ */}
+      {/*  PAGE HEADER */}
       <div className="page-header" style={{ padding:"52px 40px 32px", borderBottom:`1px solid ${G.border}`, position:"relative", overflow:"hidden" }}>
         <div style={{ position:"absolute", inset:0, backgroundImage:`linear-gradient(rgba(239,68,68,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(239,68,68,0.015) 1px, transparent 1px)`, backgroundSize:"60px 60px", pointerEvents:"none" }} />
         <span style={{ color:G.text, fontSize:12, letterSpacing:"0.32em", fontFamily:"'Jost',sans-serif", fontWeight:300, textTransform:"uppercase" }}>
@@ -423,7 +416,7 @@ const CollisionsPage = () => {
         </p>
       </div>
 
-      {/* ── WHAT IS A CONJUNCTION — educational banner ── */}
+      {/*  WHAT IS A CONJUNCTION — educational banner */}
       <div className="edu-bar" style={{ backgroundColor:"rgba(201,168,76,0.03)", borderBottom:`1px solid ${G.goldBorder}`, padding:"14px 40px", display:"flex", flexWrap:"wrap", gap:48, alignItems:"flex-start" }}>
         {[
           { term:"Conjunction",              def:"When two space objects pass within a defined proximity — triggering collision risk assessment." },
@@ -440,7 +433,7 @@ const CollisionsPage = () => {
         ))}
       </div>
 
-      {/* ── SIMULATION TIME BAR ── */}
+      {/*  SIMULATION TIME BAR  */}
       <div className="sim-bar" style={{ backgroundColor:"rgba(0,0,0,0.92)", borderBottom:`1px solid ${G.goldBorder}`, padding:"11px 40px", display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:12 }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <span style={{ color:G.text, fontSize:13, textTransform:"uppercase", letterSpacing:"0.12em", fontFamily:"'Jost',sans-serif", fontWeight:300 }}>Simulation Time</span>
@@ -467,12 +460,10 @@ const CollisionsPage = () => {
         </span>
       </div>
 
-      {/* ════════════════════════════════════
-          BODY
-      ════════════════════════════════════ */}
+      {/* BODY */}
       <div className="page-body" style={{ padding:"28px 40px", display:"flex", flexDirection:"column", gap:20 }}>
 
-        {/* ── STAT CARDS ── */}
+        {/*  STAT CARDS  */}
         <div className="stat-grid" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:14 }}>
           {[
             { label:"Active Warnings",    value: riskCounts.HIGH + riskCounts.MEDIUM, color:"#ef4444",    glow:true,  tip:"Objects currently requiring monitoring or avoidance action." },
@@ -491,7 +482,7 @@ const CollisionsPage = () => {
           ))}
         </div>
 
-        {/* ── HIGH RISK ALERT BANNER ── */}
+        {/*  HIGH RISK ALERT BANNER */}
         {riskCounts.HIGH > 0 && (
           <div style={{
             backgroundColor:"rgba(239,68,68,0.07)", border:"1px solid rgba(134,45,45,0.35)",
@@ -511,7 +502,7 @@ const CollisionsPage = () => {
           </div>
         )}
 
-        {/* ── CHARTS ── */}
+        {/*  CHARTS  */}
         <div className="charts-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:18 }}>
 
           {/* Pie */}
@@ -565,7 +556,7 @@ const CollisionsPage = () => {
           </Card>
         </div>
 
-        {/* ── ALERTS TABLE ── */}
+        {/* ALERTS TABLE  */}
         <Card style={{ padding:"26px 28px" }}>
           <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", justifyContent:"space-between", gap:12, marginBottom:8 }}>
             <div>
@@ -672,9 +663,7 @@ const CollisionsPage = () => {
 
       </div>
 
-      {/* ════════════════════════════════════
-          DETAILS MODAL
-      ════════════════════════════════════ */}
+      {/* DETAILS MODAL*/}
       {selectedAlert && (
         <div
           style={{ position:"fixed", inset:0, zIndex:60, display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(0,0,0,0.88)", backdropFilter:"blur(8px)" }}

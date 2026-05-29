@@ -70,7 +70,7 @@ function App() {
       if (!res.data?.access) {
         return { ok: false, errors: { detail: ["Invalid server response"] } };
       }
-      /* ✅ Set fresh login flag — tour will show on /tracking */
+      /* Set fresh login flag — tour will show on /tracking */
       sessionStorage.setItem(FRESH_LOGIN_KEY, "true");
       setToken(res.data.access);
       return { ok: true };
@@ -94,7 +94,7 @@ function App() {
         throw new Error("Invalid Google login response");
       }
 
-      /* ✅ Set fresh login flag — tour will show on /tracking */
+      /* Set fresh login flag — tour will show on /tracking */
       sessionStorage.setItem(FRESH_LOGIN_KEY, "true");
       setToken(res.data.access);
     } catch (err) {

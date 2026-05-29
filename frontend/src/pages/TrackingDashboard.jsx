@@ -5,7 +5,7 @@ import { FaSearch, FaFilter, FaTimes, FaChartLine, FaFileAlt } from "react-icons
 import CesiumEarth from "../Components/CesiumEarth";
 import WelcomeTour, { useTour } from "../Components/WelcomeTour";
 
-/* ── THEME — matches all other pages ── */
+/*  THEME — matching all other pages  */
 const G = {
   gold:       "#c9a84c",
   goldBright: "#e8b84b",
@@ -18,7 +18,7 @@ const G = {
   border:     "rgba(255,255,255,0.07)",
 };
 
-/* ── TLE PARSER — fixes debris/rocket/country/rcs fields ── */
+/* TLE PARSER — fixes debris/rocket/country/rcs fields  */
 function parseTLE(obj) {
   const name    = obj.name || "—";
   const rawType = (obj.object_type || obj.type || "UNKNOWN").toUpperCase().trim();
@@ -47,13 +47,13 @@ function parseTLE(obj) {
     status:  obj.ops_status_decoded || obj.status || (obj.is_active ? "ACTIVE" : "—"),
     altitude, velocity,
     inc: inclination, period,
-    /* ── FIX: risk based on altitude ── */
+    /*  FIX: risk based on altitude  */
     risk: calculateRisk(altitude),
     tle1: obj.tle1, tle2: obj.tle2,
   };
 }
 
-/* ── FIX: medium = 600-2000, high = <600 ── */
+/*  FIX: medium = 600-2000, high = <600  */
 function calculateRisk(altKm) {
   const a = parseFloat(altKm);
   if (isNaN(a) || a <= 0) return "low";
@@ -103,13 +103,13 @@ const TrackingDashboard = () => {
   const [simPlaying,       setSimPlaying]        = useState(false);
   const [simSpeed,         setSimSpeed]          = useState(1);
 
-  /* ── debounce search ── */
+  /* debounce search  */
   useEffect(() => {
     const t = setTimeout(() => fetchSatellites(debouncedQuery), 400);
     return () => clearTimeout(t);
   }, [debouncedQuery]);
 
-  /* ── loading progress ── */
+  /* loading progress  */
   useEffect(() => {
     let prog = 0;
     const timer = setInterval(() => {
@@ -120,13 +120,13 @@ const TrackingDashboard = () => {
     return () => clearInterval(timer);
   }, []);
 
-  /* ── scan line ── */
+  /* scan line  */
   useEffect(() => {
     const t = setInterval(() => setScanPos(p => (p+0.4)%100), 16);
     return () => clearInterval(t);
   }, []);
 
-  /* ── time simulation ── */
+  /*  time simulation  */
   useEffect(() => {
     if (!simPlaying) return;
     const t = setInterval(() => setSimTime(p => new Date(p.getTime() + simSpeed*60000)), 1000);
@@ -172,7 +172,6 @@ const TrackingDashboard = () => {
     if (q) { setSearchQuery(q); setDebouncedQuery(q); }
   }, []);
 
-  /* ── FIX: use includes() for type matching ── */
   const stats = {
     total:        totalCount || objects.length,
     satellites:   objects.filter(o => (o.object_type||o.type||"").toUpperCase().trim() === "PAYLOAD").length,
@@ -181,7 +180,6 @@ const TrackingDashboard = () => {
     unknown:      objects.filter(o => { const t=(o.object_type||o.type||"").toUpperCase().trim(); return !t||t==="UNKNOWN"; }).length,
   };
 
-  /* ── FIX: use includes() in filter too ── */
   const filteredObjects = objects.filter(obj => {
     const t = (obj.object_type||obj.type||"").toUpperCase().trim();
     const none = !selectedFilters.activeSatellites && !selectedFilters.debris && !selectedFilters.rocketBodies && !selectedFilters.unknown;
@@ -261,14 +259,13 @@ const TrackingDashboard = () => {
 
   const sidebarAnalysis = [{label:"Analytics",path:"/analytics"},{label:"Detection",path:"/detection"},{label:"Prediction",path:"/prediction"},{label:"Comparison",path:"/comparison"},{label:"Reports",path:"/reports"}];
 
-  // UPDATED: added Homepage and Awareness to Quick Access ──
+ 
   const sidebarQuick = [
     {label:"Homepage",   path:"/"},
     {label:"Awareness",  path:"/awareness"},
     {label:"Maneuvers",  path:"/maneuvers"},
   ];
 
-  // UPDATED: added Welcome Tour to Support ──
   const sidebarSupport = [
     {label:"Help", path:"/help"},
   ];
@@ -286,7 +283,7 @@ const TrackingDashboard = () => {
     );
   };
 
-  // ── NEW: Welcome Tour button styled identically to SidebarBtn (isQuick style) ──
+  // Welcome Tour button 
   const WelcomeTourBtn = () => (
     <button
       onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
@@ -343,7 +340,7 @@ const TrackingDashboard = () => {
         }
       `}</style>
 
-      {/* ── NAVBAR — matches all other pages exactly ── */}
+      {/* NAVBAR  */}
       <nav style={{position:"absolute",top:0,left:0,right:0,zIndex:40,background:"rgba(0,0,0,0.85)",backdropFilter:"blur(18px)",borderBottom:"1px solid rgba(255,255,255,0.05)",animation:"fadeInDown 0.5s ease",display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 46px",height:82}}>
         <div onClick={()=>navigate("/")} style={{cursor:"pointer",color:G.textMid,fontSize:14,fontWeight:500,letterSpacing:"0.18em",textTransform:"uppercase",fontFamily:"'Jost',sans-serif",transition:"opacity 0.25s"}}
           onMouseEnter={e=>e.currentTarget.style.opacity="0.7"}
@@ -365,7 +362,7 @@ const TrackingDashboard = () => {
             </button>
           ))}
 
-          {/* Hamburger — same as all other pages */}
+          {/* Hamburger*/}
           <button onClick={()=>setSidebarOpen(o=>!o)} aria-label="Open menu" style={{background:"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",gap:5,padding:"6px 4px",opacity:sidebarOpen?1:0.72,transition:"opacity 0.2s"}}
             onMouseEnter={e=>e.currentTarget.style.opacity="1"}
             onMouseLeave={e=>e.currentTarget.style.opacity=sidebarOpen?"1":"0.72"}>
@@ -376,7 +373,7 @@ const TrackingDashboard = () => {
         </div>
       </nav>
 
-      {/* ── RIGHT SLIDE-IN SIDEBAR — same as all other pages ── */}
+      {/*  RIGHT SLIDE-IN SIDEBAR  */}
       <div onClick={()=>setSidebarOpen(false)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:48,opacity:sidebarOpen?1:0,pointerEvents:sidebarOpen?"auto":"none",transition:"opacity 0.28s"}}/>
       <div style={{position:"fixed",top:0,right:0,width:300,height:"100vh",backgroundColor:"#050402",borderLeft:`1px solid ${G.goldBorder}`,zIndex:49,transform:sidebarOpen?"translateX(0)":"translateX(100%)",transition:"transform 0.28s cubic-bezier(0.4,0,0.2,1)",display:"flex",flexDirection:"column",overflowY:"auto"}}>
         <div style={{padding:"60px 20px 10px",display:"flex",justifyContent:"flex-end",borderBottom:`1px solid ${G.border}`,flexShrink:0}}>
@@ -385,19 +382,19 @@ const TrackingDashboard = () => {
             onMouseLeave={e=>e.currentTarget.style.color=G.textDim}>✕</button>
         </div>
 
-        {/* Analysis Tools section — unchanged */}
+        {/* Analysis Tools section */}
         <div style={{padding:"20px 20px 8px",fontSize:16,color:G.textDim,letterSpacing:"0.28em",textTransform:"uppercase",fontFamily:"'Jost',sans-serif",fontWeight:300}}>Analysis Tools</div>
         {sidebarAnalysis.map(item=><SidebarBtn key={item.label} label={item.label} path={item.path}/>)}
 
         <div style={{height:1,background:G.border,margin:"12px 20px",flexShrink:0}}/>
 
-        {/* ── UPDATED Quick Access — now includes Homepage + Awareness ── */}
+        {/*  UPDATED Quick Access */}
         <div style={{padding:"0 20px 8px",fontSize:16,color:G.textDim,letterSpacing:"0.28em",textTransform:"uppercase",fontFamily:"'Jost',sans-serif",fontWeight:300}}>Quick Access</div>
         {sidebarQuick.map(item=><SidebarBtn key={item.label} label={item.label} path={item.path} isQuick/>)}
 
         <div style={{height:1,background:G.border,margin:"12px 20px",flexShrink:0}}/>
 
-        {/* ── UPDATED Support — now includes Welcome Tour button ── */}
+        {/*  UPDATED Support  */}
         <div style={{padding:"0 20px 8px",fontSize:16,color:G.textDim,letterSpacing:"0.28em",textTransform:"uppercase",fontFamily:"'Jost',sans-serif",fontWeight:300}}>Support</div>
         {sidebarSupport.map(item=><SidebarBtn key={item.label} label={item.label} path={item.path} isQuick/>)}
         <WelcomeTourBtn />

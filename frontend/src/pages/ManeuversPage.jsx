@@ -4,7 +4,7 @@ import { FaRocket, FaPlay, FaExclamationTriangle, FaCheckCircle } from "react-ic
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import WelcomeTour, { useTour } from "../Components/WelcomeTour";
 
-/* ── THEME (same as CollisionsPage) ── */
+/* THEME  */
 const G = {
   gold:       "#c9a84c",
   goldBright: "#e8b84b",
@@ -18,7 +18,7 @@ const G = {
   surface:    "rgba(255,255,255,0.025)",
 };
 
-/* ── GLOW BUTTON ── */
+/* GLOW BUTTON  */
 const GlowBtn = ({ children, onClick, primary = false, style = {} }) => (
   <button onClick={onClick} style={{
     background: primary ? G.goldBg : "transparent",
@@ -187,7 +187,7 @@ const ManeuversPage = () => {
     : selectedEvent.collision_probability > 0.0001 ? "MEDIUM" : "LOW"
     : "LOW";
 
-  /* ── NAV TABS — matches TrackingDashboard exactly ── */
+  /*  NAV TABS*/
   const navTabs = [
     { name: "Dashboard",  path: "/tracking",   active: false },
     { name: "Objects",    path: "/objects",    active: false },
@@ -196,7 +196,7 @@ const ManeuversPage = () => {
     { name: "Analytics",  path: "/analytics",  active: false },
   ];
 
-  /* ── SIDEBAR DATA — matches TrackingDashboard ── */
+  /*  SIDEBAR DATA  */
   const sidebarAnalysis = [
     { label: "Analytics",  path: "/analytics"  },
     { label: "Detection",  path: "/detection"  },
@@ -217,7 +217,7 @@ const ManeuversPage = () => {
 
   const currentPath = window.location.pathname;
 
-  /* ── SIDEBAR BTN — identical to TrackingDashboard ── */
+  /* SIDEBAR BTN */
   const SidebarBtn = ({ label, path, isQuick = false }) => {
     const active = currentPath === path;
     return (
@@ -243,7 +243,7 @@ const ManeuversPage = () => {
     );
   };
 
-  /* ── WELCOME TOUR BTN — identical to TrackingDashboard ── */
+  /*  WELCOME TOUR BTN */
   const WelcomeTourBtn = () => (
     <button
       onClick={() => { resetTour(); setShowTour(true); setSidebarOpen(false); }}
@@ -283,7 +283,7 @@ const ManeuversPage = () => {
   };
 
   return (
-    /* ── FIX: overflow-x hidden so nothing gets cut off ── */
+    /*  overflow-x hidden so nothing gets cut off ── */
     <div style={{ backgroundColor: "#000", minHeight: "100vh", width: "100%", overflowX: "hidden", color: "#fff", fontFamily: "'Jost',sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap');
@@ -315,9 +315,7 @@ const ManeuversPage = () => {
         }
       `}</style>
 
-      {/* ════════════════════════════════════
-          NAVBAR — matches TrackingDashboard
-      ════════════════════════════════════ */}
+      {/* NAVBAR */}
       <nav style={{
         position: "sticky", top: 0, zIndex: 50,
         display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -357,7 +355,7 @@ const ManeuversPage = () => {
             </button>
           ))}
 
-          {/* Hamburger — identical to TrackingDashboard */}
+          {/* Hamburger*/}
           <button
             onClick={() => setSidebarOpen(o => !o)}
             aria-label="Open menu"
@@ -371,9 +369,7 @@ const ManeuversPage = () => {
         </div>
       </nav>
 
-      {/* ════════════════════════════════════
-          RIGHT SLIDE-IN SIDEBAR — matches TrackingDashboard
-      ════════════════════════════════════ */}
+      {/* RIGHT SLIDE-IN SIDEBAR  */}
       <div
         onClick={() => setSidebarOpen(false)}
         style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 48, opacity: sidebarOpen ? 1 : 0, pointerEvents: sidebarOpen ? "auto" : "none", transition: "opacity 0.28s" }} />
@@ -413,7 +409,7 @@ const ManeuversPage = () => {
         <WelcomeTourBtn />
       </div>
 
-      {/* ── PAGE HEADER ── */}
+      {/*  PAGE HEADER  */}
       <div className="page-header" style={{ padding: "52px 40px 32px", borderBottom: `1px solid ${G.border}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
           <span style={{ color: G.text, fontSize: 12, letterSpacing: "0.32em", fontFamily: "'Jost',sans-serif", fontWeight: 300, textTransform: "uppercase" }}>
@@ -429,7 +425,7 @@ const ManeuversPage = () => {
         </p>
       </div>
 
-      {/* ── CONTENT ── */}
+      {/* CONTENT  */}
       <div className="page-body" style={{ padding: "32px 40px", display: "flex", flexDirection: "column", gap: 24 }}>
 
         {/* Stats */}

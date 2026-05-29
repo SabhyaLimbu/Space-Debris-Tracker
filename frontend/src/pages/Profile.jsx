@@ -3,13 +3,6 @@ import api from "../api/axios";
 
 const TABS = ["Profile", "Edit", "Password"];
 
-//  Theme tokens (matching login modal exactly) 
-// bg:       #0a0b0f  (near-black with blue tint, same as modal backdrop)
-// panel:    linear-gradient(145deg, #0f1520, #0c1118)
-// input bg: #0d1420
-// border:   rgba(255,255,255,0.07–0.10)
-// accent:   #f5c518  (IMDb yellow — same as modal title & CTA)
-// text:     white / rgba(255,255,255,0.4)
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);

@@ -22,7 +22,7 @@ const AccessibilityToolbar = () => {
   const rulerRef                        = useRef(null);
   const styleRef                        = useRef(null);
 
-  // ── Inject one controlled <style> tag into <head> ────────────────────────
+  //  Inject one controlled <style> tag into <head>
   useEffect(() => {
     const el = document.createElement("style");
     el.id = "a11y-dynamic";
@@ -31,12 +31,12 @@ const AccessibilityToolbar = () => {
     return () => { el.remove(); };
   }, []);
 
-  // ── Re-write all page-level overrides whenever settings change ───────────
+ 
   useEffect(() => {
     if (!styleRef.current) return;
 
-    // ── THEME ──────────────────────────────────────────────────────────────
-    // Your CSS already has html.light-mode { filter: invert(1) hue-rotate(180deg) }
+    //  THEME 
+    // CSS already has html.light-mode { filter: invert(1) hue-rotate(180deg) }
     // and keeps images normal. We reuse that exact mechanism.
     const root = document.documentElement;
 
@@ -44,14 +44,14 @@ const AccessibilityToolbar = () => {
     root.classList.remove("light-mode", "a11y-sepia");
 
     if (theme === "light") {
-      root.classList.add("light-mode");        // your own CSS handles this ✓
+      root.classList.add("light-mode");        // own CSS handles this
     } else if (theme === "sepia") {
       root.classList.add("a11y-sepia");
     }
     // dark = default, no class needed
 
-    // ── FONT SIZE ──────────────────────────────────────────────────────────
-    // Your :root sets color + font but body/components use px classes.
+    //  FONT SIZE
+    // root sets color + font but body/components use px classes.
     // We target every text element explicitly with px values.
     // Toolbar (#a11y-root) is excluded via :not() selectors.
     const base = Math.round((fontSize / 100) * 16); // 100% = 16px
@@ -71,7 +71,7 @@ const AccessibilityToolbar = () => {
       body h4:not(#a11y-root *) { font-size: ${Math.round(base * 1.15)}px !important; }
     `;
 
-    // ── LINE HEIGHT ────────────────────────────────────────────────────────
+    // LINE HEIGHT 
     const lhCSS = lineHeight === 1.5 ? "" : `
       body p:not(#a11y-root *),
       body li:not(#a11y-root *),
@@ -80,14 +80,14 @@ const AccessibilityToolbar = () => {
       }
     `;
 
-    // ── CONTRAST ──────────────────────────────────────────────────────────
+    // CONTRAST 
     // Applied on <html> but only for contrast — doesn't break theme
     let contrastCSS = "";
     if (contrast === "high") contrastCSS = `html { filter: contrast(1.5) brightness(1.08) !important; }`;
     if (contrast === "low")  contrastCSS = `html { filter: contrast(0.6) brightness(0.9) !important; }`;
     // Note: sepia + contrast both set filter on html, sepia handled via class below
 
-    // ── SEPIA ─────────────────────────────────────────────────────────────
+    // SEPIA 
     const sepiaCSS = `
       html.a11y-sepia,
       html.a11y-sepia body,
@@ -100,7 +100,7 @@ const AccessibilityToolbar = () => {
       html.a11y-sepia video { filter: sepia(0.3); }
     `;
 
-    // ── DYSLEXIA ──────────────────────────────────────────────────────────
+    // DYSLEXIA
     const dyslexiaCSS = dyslexia ? `
       @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap');
       body p:not(#a11y-root *),
@@ -118,7 +118,7 @@ const AccessibilityToolbar = () => {
       }
     ` : "";
 
-    // ── PAUSE ANIMATIONS ─────────────────────────────────────────────────
+    // PAUSE ANIMATIONS 
     const pauseCSS = pauseAnim ? `
       body *:not(#a11y-root):not(#a11y-root *) {
         animation-play-state: paused !important;
@@ -127,8 +127,8 @@ const AccessibilityToolbar = () => {
       }
     ` : "";
 
-    // ── FOCUS MODE ────────────────────────────────────────────────────────
-    // FIXED: only dim specific text tags, NOT whole containers/divs
+    // FOCUS MODE 
+    //  only dim specific text tags, NOT whole containers/divs
     // This prevents the blank white page issue
     const focusCSS = focusMode ? `
       body p:not(#a11y-root *),
@@ -150,7 +150,7 @@ const AccessibilityToolbar = () => {
       }
     ` : "";
 
-    // ── HIDE IMAGES ───────────────────────────────────────────────────────
+    //  HIDE IMAGES 
     const hideImgCSS = hideImages ? `
       body img:not(#a11y-root img) {
         opacity: 0.07 !important;
@@ -159,7 +159,7 @@ const AccessibilityToolbar = () => {
       }
     ` : "";
 
-    // ── HIGHLIGHT HEADINGS ────────────────────────────────────────────────
+    //  HIGHLIGHT HEADINGS 
     const hlCSS = hlHeadings ? `
       body h1:not(#a11y-root *),
       body h2:not(#a11y-root *),
@@ -179,7 +179,7 @@ const AccessibilityToolbar = () => {
   }, [theme, fontSize, lineHeight, contrast, dyslexia,
       pauseAnim, focusMode, hideImages, hlHeadings]);
 
-  // ── Reading Ruler ─────────────────────────────────────────────────────────
+  // Reading Ruler 
   useEffect(() => {
     const ruler = rulerRef.current;
     if (!ruler) return;
@@ -190,7 +190,7 @@ const AccessibilityToolbar = () => {
     return () => window.removeEventListener("mousemove", move);
   }, [readingRuler]);
 
-  // ── TTS ───────────────────────────────────────────────────────────────────
+  // TTS 
   useEffect(() => {
     if (!ttsActive) { window.speechSynthesis?.cancel(); setTtsSpeaking(false); return; }
     const handle = () => {
@@ -208,7 +208,7 @@ const AccessibilityToolbar = () => {
     return () => document.removeEventListener("mouseup", handle);
   }, [ttsActive, ttsSpeed]);
 
-  // ── Dictionary ────────────────────────────────────────────────────────────
+  //  Dictionary 
   useEffect(() => {
     if (!dictActive) { setDictWord(null); return; }
     const handle = async (e) => {
@@ -235,7 +235,7 @@ const AccessibilityToolbar = () => {
     return () => { clearTimeout(t); document.removeEventListener("mousedown", close); };
   }, [dictWord]);
 
-  // ── Load from Django ──────────────────────────────────────────────────────
+  //  Load from Django 
   useEffect(() => {
     (async () => {
       try {
@@ -256,8 +256,8 @@ const AccessibilityToolbar = () => {
     })();
   }, []);
 
-  // ── Save — 403 fix ────────────────────────────────────────────────────────
-  // Your site uses Django's CSRF cookie. We read it three ways as fallback.
+ 
+  // Django's CSRF cookie.  read it three ways as fallback.
   const getCsrf = () => {
     const fromCookie = document.cookie
       .split("; ")
@@ -336,7 +336,7 @@ const AccessibilityToolbar = () => {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  // ── Tiny sub-components (use inline fontSize to stay immune to scaling) ───
+  //  Tiny sub-components (use inline fontSize to stay immune to scaling) 
   const Label = ({ children }) => (
     <p style={{ fontSize: 10, lineHeight: "normal" }}
       className="font-semibold uppercase tracking-widest text-zinc-600 mb-1.5">
@@ -432,7 +432,7 @@ const AccessibilityToolbar = () => {
         </div>
       )}
 
-      {/* ══ TOOLBAR ROOT — completely immune to all page-level CSS ══ */}
+      {/* TOOLBAR ROOT — completely immune to all page-level CSS  */}
       <div id="a11y-root">
 
         {/* FAB */}
@@ -481,7 +481,7 @@ const AccessibilityToolbar = () => {
 
             <div className="a11y-scroll overflow-y-auto p-3 space-y-4" style={{ maxHeight: "78vh" }}>
 
-              {/* ── THEME ── */}
+              {/*  THEME  */}
               <section>
                 <Label>Theme</Label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -506,7 +506,7 @@ const AccessibilityToolbar = () => {
                 </div>
               </section>
 
-              {/* ── FONT SIZE ── */}
+              {/*  FONT SIZE  */}
               <section>
                 <Label>Font Size — <span className="text-zinc-300 font-bold">{fontSize}%</span></Label>
                 <div className="flex items-center gap-2">
@@ -535,7 +535,7 @@ const AccessibilityToolbar = () => {
                 </div>
               </section>
 
-              {/* ── LINE SPACING ── */}
+              {/*  LINE SPACING  */}
               <section>
                 <Label>Line Spacing — <span className="text-zinc-300 font-bold">{lineHeight}×</span></Label>
                 <div className="flex gap-1">
@@ -552,7 +552,7 @@ const AccessibilityToolbar = () => {
                 </div>
               </section>
 
-              {/* ── CONTRAST ── */}
+              {/*  CONTRAST  */}
               <section>
                 <Label>Contrast</Label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -575,7 +575,7 @@ const AccessibilityToolbar = () => {
 
               <Divider/>
 
-              {/* ── READING AIDS ── */}
+              {/*  READING AIDS  */}
               <section className="space-y-3">
                 <Label>Reading Aids</Label>
                 <Toggle label="Dyslexia Font" desc="Lexend — easier letter recognition"
@@ -594,7 +594,7 @@ const AccessibilityToolbar = () => {
 
               <Divider/>
 
-              {/* ── FOCUS & ATTENTION ── */}
+              {/*  FOCUS & ATTENTION  */}
               <section className="space-y-3">
                 <Label>Focus & Attention</Label>
                 <Toggle label="Focus Mode" desc="Dims other text, highlights hovered"
@@ -607,7 +607,7 @@ const AccessibilityToolbar = () => {
 
               <Divider/>
 
-              {/* ── TEXT TO SPEECH ── */}
+              {/* TEXT TO SPEECH  */}
               <section className="space-y-2.5">
                 <Label>Text to Speech</Label>
                 <div className="flex items-center justify-between">
@@ -679,7 +679,7 @@ const AccessibilityToolbar = () => {
 
               <Divider/>
 
-              {/* ── DICTIONARY ── */}
+              {/*  DICTIONARY */}
               <section>
                 <Label>Learning Tool</Label>
                 <Toggle label="Dictionary Lookup" desc="Select any word for its definition"
