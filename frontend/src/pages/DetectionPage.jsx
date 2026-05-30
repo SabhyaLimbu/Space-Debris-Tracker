@@ -27,7 +27,7 @@ const DetectionPage = () => {
   const [search,       setSearch]       = useState("");
 
   useEffect(() => {
-    fetch("${import.meta.env.VITE_API_URL}/api/collisions/")
+    fetch(`${import.meta.env.VITE_API_URL}/api/collisions/`)
       .then(res => res.json())
       .then(data => {
         const results = data.results || [];

@@ -7,7 +7,7 @@ const ForgotPasswordModal = ({ onClose }) => {
   const [newPassword, setNewPassword] = useState("");
 
   // Django backend base URL
-  const BASE = "${import.meta.env.VITE_API_URL}/api";
+  const BASE = `${import.meta.env.VITE_API_URL}/api";
 
 
   const sendOtp = async () => {

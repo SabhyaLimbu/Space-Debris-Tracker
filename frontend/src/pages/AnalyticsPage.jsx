@@ -68,7 +68,7 @@ const AnalyticsPage = () => {
   const [activeModel,   setActiveModel]   = useState("LogReg");
 
   useEffect(() => {
-    fetch("${import.meta.env.VITE_API_URL}/api/analytics/")
+    fetch(`${import.meta.env.VITE_API_URL}/api/analytics/")
       .then(r => r.json())
       .then(d => setAnalyticsData(d))
       .catch(() => {});

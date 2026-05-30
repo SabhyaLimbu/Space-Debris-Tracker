@@ -24,7 +24,7 @@ function TrainModel() {
 
     try {
       const res = await axios.post(
-        "${import.meta.env.VITE_API_URL}/api/ml/train/",
+        `${import.meta.env.VITE_API_URL}/api/ml/train/",
         formData,
         {
           headers: {
