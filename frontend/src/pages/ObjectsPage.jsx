@@ -20,7 +20,7 @@ const G = {
   border:     "rgba(255,255,255,0.07)",
 };
 
-const BASE = `${import.meta.env.VITE_API_URL}/api/satellites";
+const BASE = `${import.meta.env.VITE_API_URL}/api/satellites`;
 
 const velocityCache = {};
 function getVelocityFromTLE(obj) {

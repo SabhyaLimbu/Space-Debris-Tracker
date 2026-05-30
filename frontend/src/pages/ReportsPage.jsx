@@ -28,11 +28,11 @@ const ReportsPage = () => {
   const [recentReports,     setRecentReports]     = useState([]);
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/api/collisions/")
+    fetch(`${import.meta.env.VITE_API_URL}/api/collisions/`)
       .then(res => res.json())
       .then(data => setCollisionData(data.results || []))
       .catch(err => console.error(err));
-    fetch(`${import.meta.env.VITE_API_URL}/api/analytics/")
+    fetch(`${import.meta.env.VITE_API_URL}/api/analytics/`)
       .then(res => res.json())
       .then(data => setAnalyticsData(data))
       .catch(err => console.error(err));
