@@ -1,9 +1,8 @@
 /// <reference types="vite/client" />
-
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api/`,
+  baseURL: "https://space-debris-tracker-o6u9.onrender.com/api/",
 });
 
 // Attach access token to every request
@@ -20,21 +19,16 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-
     const refresh = localStorage.getItem("refresh_token");
-
     if (error.response?.status === 401 && !originalRequest._retry && refresh) {
       originalRequest._retry = true;
-
       try {
-        const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/token/refresh/`, {
+        const res = await axios.post("https://space-debris-tracker-o6u9.onrender.com/api/token/refresh/", {
           refresh,
         });
-
         const newToken = res.data.access;
         localStorage.setItem("token", newToken);
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
-
         return api(originalRequest);
       } catch {
         localStorage.removeItem("token");
@@ -42,7 +36,6 @@ api.interceptors.response.use(
         window.location.href = "/";
       }
     }
-
     return Promise.reject(error);
   }
 );
