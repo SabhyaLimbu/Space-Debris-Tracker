@@ -52,7 +52,7 @@ const ManeuversPage = () => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/collisions/")
+    fetch("${import.meta.env.VITE_API_URL}/api/collisions/")
       .then(res => res.json())
       .then(data => {
         const results = data.results || [];

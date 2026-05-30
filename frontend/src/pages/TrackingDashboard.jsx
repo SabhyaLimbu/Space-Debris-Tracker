@@ -140,12 +140,12 @@ const TrackingDashboard = () => {
   }, [simPlaying]);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/satellites/?page_size=1")
+    fetch("${import.meta.env.VITE_API_URL}/api/satellites/?page_size=1")
       .then(r=>r.json()).then(d=>setTotalCount(d.count||0)).catch(()=>{});
   }, []);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/collisions/")
+    fetch("${import.meta.env.VITE_API_URL}/api/collisions/")
       .then(r=>r.json()).then(d=>setHighRiskCount(d.risk_distribution?.HIGH||0)).catch(()=>{});
   }, []);
 
@@ -155,8 +155,8 @@ const TrackingDashboard = () => {
 
   const fetchSatellites = useCallback(async (search="") => {
     const url = search
-      ? `http://127.0.0.1:8000/api/satellites/?search=${encodeURIComponent(search)}&page_size=20000`
-      : `http://127.0.0.1:8000/api/satellites/?page_size=20000`;
+      ? `${import.meta.env.VITE_API_URL}/api/satellites/?search=${encodeURIComponent(search)}&page_size=20000`
+      : `${import.meta.env.VITE_API_URL}/api/satellites/?page_size=20000`;
     try {
       const res  = await fetch(url);
       if (!res.ok) return;
@@ -211,7 +211,7 @@ const TrackingDashboard = () => {
         c_sigma_r:alt<600?40:200, c_sigma_t:alt<600?50:250, c_sigma_n:alt<600?35:180,
         object_count:3,
       };
-      const res = await fetch("http://127.0.0.1:8000/api/assess/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const res = await fetch("${import.meta.env.VITE_API_URL}/api/assess/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
       setAssessResult(await res.json());
     } catch { setAssessResult({error:"Assessment failed — check Django server"}); }
     finally { setAssessing(false); }

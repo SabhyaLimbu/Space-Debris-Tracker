@@ -149,7 +149,7 @@ const CollisionsPage = () => {
   }, [playing]);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/collisions/")
+    fetch("${import.meta.env.VITE_API_URL}/api/collisions/")
       .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
       .then(data => setCollisionData(data.results || []))
       .catch(err => console.warn("Collisions API:", err.message));

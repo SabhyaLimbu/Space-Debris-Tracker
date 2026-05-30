@@ -51,7 +51,7 @@ const PredictionPage = () => {
   const runPrediction = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:8000/api/assess/", {
+      const res = await fetch("${import.meta.env.VITE_API_URL}/api/assess/", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(inputData),
       });
@@ -59,7 +59,7 @@ const PredictionPage = () => {
       if (result.risk_score !== undefined) result.risk_score = Math.abs(result.risk_score);
       setPredictionResult(result);
 
-      const trendRes = await fetch("http://localhost:8000/api/orbital-prediction/", {
+      const trendRes = await fetch("${import.meta.env.VITE_API_URL}/api/orbital-prediction/", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(inputData),
       });

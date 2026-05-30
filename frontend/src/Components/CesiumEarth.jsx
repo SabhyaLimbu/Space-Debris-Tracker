@@ -148,7 +148,7 @@ export default function CesiumEarth({
   async function loadSatellites() {
     const lib   = await import("satellite.js");
     let allData = [];
-    let nextUrl = "http://127.0.0.1:8000/api/satellites/?page_size=1000";
+    let nextUrl = "${import.meta.env.VITE_API_URL}/api/satellites/?page_size=1000";
 
     while (nextUrl) {
       if (destroyedRef.current) return;
