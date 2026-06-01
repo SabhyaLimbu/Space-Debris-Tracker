@@ -41,7 +41,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             if request:
                 rep["avatar"] = request.build_absolute_uri(instance.avatar.url)
             else:
-                rep["avatar"] = f"http://127.0.0.1:8000{instance.avatar.url}"
+                rep["avatar"] = f"https://space-debris-tracker-o6u9.onrender.com{instance.avatar.url}"
         else:
             rep["avatar"] = None
         return rep
