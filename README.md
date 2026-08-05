@@ -1,7 +1,59 @@
-Space Debris Tracker is a web-based platform designed to improve awareness and risk assessment of orbital debris through interactive visualization and machine learning. 
-The system combines a 3D satellite visualization interface with predictive analytics to help users understand collision risks and the growing challenge of space debris.
-Built using Python, Django, React.js, and CesiumJS, the platform analyzes a dataset of 266000 orbital event records.
-Machine learning models developed with Scikit-learn use orbital parameters such as miss distance, relative velocity, and time to closest approach to estimate collision probability. 
-A Groq-hosted LLaMA 3.3 70B model was also evaluated as a benchmark for prediction accuracy, interpretability, and flexibility. 
-The logistic regression model achieved a ROC-AUC score of 0.9983, while the LLM-based classifier achieved 83.3% accuracy and an 81.5% F1-score on a balanced evaluation set.
-The application includes an interactive 3D orbital visualization module, a collision risk dashboard, and an educational awareness section covering debris mitigation techniques and space sustainability regulations. Designed for students, researchers, educators, and policymakers, Space Debris Tracker provides an accessible alternative for exploring orbital debris without requiring professional satellite-tracking infrastructure.
+# Space Debris Tracker
+
+A web-based platform designed to improve awareness and risk assessment of orbital debris through interactive 3D visualization and machine learning. The application combines satellite visualization with predictive analytics to help users understand collision risks and the growing challenge of space debris.
+
+## Overview
+
+Space Debris Tracker is built using Python, Django, React.js, CesiumJS, and Scikit-learn. The platform analyzes a dataset of 266,000 orbital event records and predicts collision probability using orbital parameters such as miss distance, relative velocity, and time to closest approach. A Groq-hosted LLaMA 3.3 70B model was also evaluated as a benchmark for prediction accuracy, interpretability, and flexibility.
+
+### Results
+
+- Logistic Regression ROC-AUC: **0.9983**
+- LLM Accuracy: **83.3%**
+- LLM F1-Score: **81.5%**
+
+---
+
+## Features
+
+- Interactive 3D Earth and satellite visualization
+- Orbital debris tracking and visualization
+- Collision probability prediction using machine learning
+- Collision risk dashboard
+- Educational awareness module on space sustainability
+- Dataset analysis and visualization
+
+---
+
+## Technology Stack
+
+### Frontend
+
+- React.js
+- CesiumJS
+- HTML
+- CSS
+- JavaScript
+
+### Backend
+
+- Python
+- Django
+
+### Machine Learning
+
+- Scikit-learn
+- Logistic Regression
+- Linear Regression
+- Groq API (LLaMA 3.3 70B)
+
+---
+
+## Dataset
+
+- Dataset Size: 266,000 orbital event records
+- Features:
+  - Miss Distance
+  - Relative Velocity
+  - Time to Closest Approach
+  - Collision Probability
