@@ -56,7 +56,7 @@ Space Debris Tracker is built using Python, Django, React.js, CesiumJS, and Scik
   - Time to Closest Approach
   - Collision Probability
  
-  - 
+    
 ## Future Improvements
 
 - Real-time satellite tracking using live APIs
