@@ -8,9 +8,7 @@ Space Debris Tracker is built using Python, Django, React.js, CesiumJS, and Scik
 
 ### Results
 
-- Logistic Regression ROC-AUC: **0.9983**
-- LLM Accuracy: **83.3%**
-- LLM F1-Score: **81.5%**
+- Accuracy 99%
 
 ---
 
@@ -22,6 +20,8 @@ Space Debris Tracker is built using Python, Django, React.js, CesiumJS, and Scik
 - Collision risk dashboard
 - Educational awareness module on space sustainability
 - Dataset analysis and visualization
+- Simulated Collision Maneuver
+- Responsive 
 
 ---
 
@@ -31,9 +31,7 @@ Space Debris Tracker is built using Python, Django, React.js, CesiumJS, and Scik
 
 - React.js
 - CesiumJS
-- HTML
-- CSS
-- JavaScript
+- Tailwind CSS
 
 ### Backend
 
@@ -45,7 +43,7 @@ Space Debris Tracker is built using Python, Django, React.js, CesiumJS, and Scik
 - Scikit-learn
 - Logistic Regression
 - Linear Regression
-- Groq API (LLaMA 3.3 70B)
+- Groq API (LLaMA 3.3 70B)demonstration purpose only to see which performs better
 
 ---
 
@@ -57,3 +55,10 @@ Space Debris Tracker is built using Python, Django, React.js, CesiumJS, and Scik
   - Relative Velocity
   - Time to Closest Approach
   - Collision Probability
+ 
+  - 
+## Future Improvements
+
+- Real-time satellite tracking using live APIs
+- Deep learning models for improved prediction
+- Advanced data analytics and reporting
